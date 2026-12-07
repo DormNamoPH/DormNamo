@@ -1,0 +1,59 @@
+/* tokens.css - design tokens only. Values come from the original site (dormnamo/);
+   the file each one was taken from is noted beside it. */
+
+:root {
+  /* colour: brand palette (dormnamo/shared/css/base/base.css :root) */
+  --bg: #fff;
+  --ink: #0a2f73;
+  --mute: #3d63a0;
+  --brand: #0a47a9;
+  --line: #d6e2f5;
+  --gold: #ffc83d;
+  --goldink: #5a4100;
+  --on: #fff;
+
+  /* colour: surfaces and states */
+  --tint: #eef4fd; /* hover and field background, components/home.css */
+  --tabs-bg: #f3f7fd; /* segmented nav track, components/hero.css */
+  --hero-top: #f7faff; /* hero gradient start, components/hero.css */
+  --rooms-bg: #f1f6ff; /* Rooms section, base/polish.css #finder */
+  --foot-bg: #f7faff; /* footer, base/brand.css footer.site-foot */
+  --gold-hover: #ffbe1a; /* Search button hover, components/hero.css */
+  --glow-blue: rgba(10, 71, 169, 0.07); /* hero light, components/hero.css */
+  --glow-gold: rgba(255, 200, 61, 0.22); /* hero light, components/hero.css */
+  --gold-ring: rgba(255, 200, 61, 0.4); /* search bar focus ring, components/hero.css */
+  --dot-ring: rgba(255, 200, 61, 0.28); /* eyebrow dot halo, components/hero.css */
+  --on-ink-mute: #cfe0ff; /* text on navy, base/polish.css footer */
+
+  /* shadows (components/hero.css, components/home.css) */
+  --shadow-chip: 0 2px 10px rgba(10, 47, 115, 0.08);
+  --shadow-tab: 0 2px 8px rgba(10, 47, 115, 0.25);
+  --shadow-bar: 0 14px 34px rgba(10, 47, 115, 0.12), 0 2px 6px rgba(10, 47, 115, 0.06);
+  --shadow-bar-hover: 0 16px 40px rgba(10, 47, 115, 0.15), 0 2px 6px rgba(10, 47, 115, 0.06);
+  --shadow-stats: 0 4px 16px rgba(10, 47, 115, 0.06);
+  --shadow-card-hover: 0 12px 26px rgba(10, 47, 115, 0.14); /* components/ui.css */
+  --shadow-header: 0 4px 18px rgba(10, 47, 115, 0.1);
+
+  /* fonts. The original loads Bricolage Grotesque (headings) and Figtree (body) from
+     Google Fonts; this rebuild makes no third-party requests, so both use the system stack. */
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font);
+  --fs-body: 16px; /* base/base.css body */
+  --lh-body: 1.55;
+  --fw-body: 400;
+  --fw-semi: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800; /* headings, logo, stats, prices */
+
+  /* radii */
+  --r-pill: 99px; /* pills and chips, components/home.css */
+  --r-card: 14px; /* cards, base/base.css */
+  --r-stats: 16px; /* stats strip, components/hero.css */
+  --r-bar-sm: 22px; /* search bar on phones, components/hero.css */
+
+  /* layout */
+  --wrap: 1120px; /* base/base.css .wrap */
+  --gutter: 20px;
+  --header-h: 72px; /* components/home.css .nav */
+  --section-y: 48px; /* base/base.css section */
+}
