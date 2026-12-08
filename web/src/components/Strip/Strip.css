@@ -1,0 +1,146 @@
+/* Strip.css - the band of listing names under the hero. */
+
+/* ---------- listing strip: every listing's name, drifting slowly like a band of logos ----------
+   Hairlines above and below, no box. The names are set like wordmarks in a quiet blue-grey and
+   darken to ink on hover or focus. The track holds the set twice (the copy is aria-hidden and
+   inert) and slides by half its width, so the loop has no seam. Strip.jsx sets --strip-dur from
+   the set's width (about 40px a second) and adds the pause button's state. */
+.strip {
+  display: flex;
+  align-items: center;
+  margin-top: 56px;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.strip[hidden] {
+  display: none;
+}
+.strip-view {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip; /* focus cannot scroll it; Strip.jsx brings a focused name into view instead */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.strip-track {
+  display: flex;
+  width: max-content;
+  animation: strip var(--strip-dur, 90s) linear infinite;
+}
+.strip-set {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 52px;
+  margin: 0;
+  padding: 16px 52px 16px 0; /* the gap after the last name, so both halves are the same width */
+  list-style: none;
+}
+.strip-name {
+  display: block;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: var(--fw-bold) var(--fs-21) / 1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--mute);
+  color: color-mix(in srgb, var(--mute) 78%, transparent);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.strip-name:hover,
+.strip-name:focus-visible {
+  color: var(--ink);
+}
+/* stop while the pointer is over the names, while one has keyboard focus, or when paused */
+.strip-view:hover .strip-track,
+.strip.is-paused .strip-track {
+  animation-play-state: paused;
+}
+/* keyboard focus also lifts the edge fade, so a name at either end is never half hidden */
+.strip-view:has(:focus-visible) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.strip-view:has(:focus-visible) .strip-track {
+  animation-play-state: paused;
+}
+@keyframes strip {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* pause / play: a small hairline circle at the end of the strip (WCAG 2.2.2) */
+.strip-pause {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 var(--gutter) 0 8px;
+  padding: 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.strip-pause:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+.strip-pause .ic {
+  width: 16px;
+  height: 16px;
+}
+.strip-pause .ic-play,
+.strip.is-paused .strip-pause .ic-pause {
+  display: none;
+}
+.strip.is-paused .strip-pause .ic-play {
+  display: block;
+}
+/* reduced motion: one still row of names that scrolls sideways inside itself; no copy, no button */
+@media (prefers-reduced-motion: reduce) {
+  .strip-view {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-mask-image: none;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+  .strip-track {
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    animation: none;
+  }
+  .strip-track .strip-set {
+    padding-right: 0; /* beats the phone padding below */
+  }
+  .strip-set[aria-hidden="true"],
+  .strip-pause {
+    display: none;
+  }
+}
+
+@media (max-width: 734px) {
+  .strip {
+    margin-top: 40px;
+  }
+  .strip-set {
+    gap: 32px;
+    padding: 12px 32px 12px 0;
+  }
+  .strip-name {
+    font-size: var(--fs-19);
+  }
+  .strip-pause {
+    margin-right: 12px;
+  }
+}

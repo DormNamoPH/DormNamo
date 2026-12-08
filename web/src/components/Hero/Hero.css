@@ -1,0 +1,135 @@
+/* Hero.css - headline, subhead and the search bar (a white pill that stacks on phones). */
+
+/* the original's pale blue-to-white wash, with its warm glow toned right down */
+.hero {
+  padding: 64px 0 var(--section-y);
+  text-align: center;
+  background:
+    radial-gradient(circle at 86% 50%, var(--hero-glow), transparent 28%),
+    linear-gradient(180deg, var(--hero-top) 0%, var(--bg) 100%);
+}
+
+.hero h1 {
+  max-width: 14ch;
+  margin: 0 auto;
+  font-size: var(--fs-64);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+/* thick rounded gold underline that sweeps in under the second "home" */
+.scribble {
+  position: relative;
+  padding: 0 4px;
+}
+.scribble::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0.02em;
+  height: 0.085em;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  transform-origin: left center;
+  animation: sweep 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  pointer-events: none;
+}
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.lead {
+  max-width: 30em;
+  margin: 16px auto 0;
+  font-size: var(--fs-19);
+  line-height: 1.47;
+  color: var(--mute);
+}
+
+/* ---------- search bar: a white pill with one soft shadow, under the subhead ---------- */
+.search {
+  display: flex;
+  align-items: center;
+  max-width: 820px;
+  margin: 36px auto 0;
+  padding: 8px;
+  text-align: left;
+  background: var(--bg);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-pill);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  padding: 9px 22px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.field:hover {
+  background: var(--tint);
+}
+/* each field shows its own focus ring; the bar as a whole never glows */
+.field:focus-within {
+  background: var(--tint);
+  outline: 3px solid var(--brand);
+  outline-offset: -3px;
+}
+/* hide the dividers next to a tinted field, so the tint reads as one segment */
+.sep:has(+ .field:hover),
+.field:hover + .sep,
+.sep:has(+ .field:focus-within),
+.field:focus-within + .sep {
+  opacity: 0;
+}
+.pl {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+/* a gap between the last field and Search, so a tinted or focused field never runs into it */
+.search-go {
+  flex: none;
+  margin-left: 8px;
+}
+
+@media (max-width: 1023px) {
+  .hero h1 {
+    font-size: var(--fs-48);
+  }
+}
+@media (max-width: 734px) {
+  .hero {
+    padding-top: 56px;
+  }
+  .hero h1 {
+    font-size: var(--fs-40);
+  }
+  .lead {
+    font-size: var(--fs-17);
+  }
+  /* search stacks into a card with a full-width gold button */
+  .search {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 28px;
+    padding: 6px;
+    border-radius: var(--r-bar-sm);
+  }
+  .sep {
+    display: none;
+  }
+  .field {
+    padding: 10px 18px;
+    border-radius: var(--r-card);
+  }
+  .search-go {
+    min-height: 50px;
+    margin: 4px 0 0;
+  }
+}
