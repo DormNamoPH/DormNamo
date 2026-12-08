@@ -13,7 +13,7 @@ Every feature serves one of these. A feature that serves none waits.
 | 1 | Find a room by budget, type, distance and must-haves | Student | Built on `data.js`; moving to the database |
 | 2 | See a listing's details and contact the owner | Student | Details dialog built; contact is a phone link |
 | 3 | Save rooms to come back to | Student | Built in `localStorage`; moves to the database after logins |
-| 4 | List a place | Landowner | Not started; needs logins |
+| 4 | List a place | Landowner | API built (`POST /api/listings`); no page for it yet |
 | 5 | Message a landowner | Both | Not started |
 
 ## Rules that never bend
@@ -98,10 +98,10 @@ The full contract (inputs, outputs, errors, JSON shapes) is in [api.md](api.md);
 | Method and path | Status | Returns |
 | --- | --- | --- |
 | `GET /api/health` | Built | `ok` once the database answers; an error otherwise |
-| `GET /api/listings` | Built | Published listings as JSON, closest first |
-| `GET /api/listings/:id` | Planned | One listing |
-| `POST /api/listings` | Planned | Creates a listing; owner login required |
-| `PATCH /api/listings/:id` | Planned | Owner of that listing only |
+| `GET /api/listings` | Built | Published listings as JSON, in id order |
+| `GET /api/listings/mine` | Built | The signed-in owner's own listings, any status |
+| `POST /api/listings` | Built | Creates a listing as `pending`; owner login required |
+| `PATCH /api/listings/:id` | Built | Owner of that listing, or an admin |
 | `/api/auth/*` | Planned | Better Auth sign-up, sign-in, sign-out |
 | `GET`, `PUT`, `DELETE /api/saved` | Planned | The signed-in student's saved rooms |
 
@@ -175,13 +175,13 @@ The page also works with the server stopped: it falls back to `houses.js`. Befor
 
 | # | Milestone | Done when | Status |
 | --- | --- | --- | --- |
-| 1 | Server and database talk | `/api/health` says `ok` | Built; confirm after the `.env` password fix |
-| 2 | Listings table and endpoint | `/api/listings` returns the test dorm | Built; confirm after the `.env` password fix |
-| 3 | Full listing columns | Migration `002` runs | Written; run it |
-| 4 | Real data imported | The 13 places are in the database; the test dorm is gone | Written (`003`); run it |
-| 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | `USE_API = true`; test after `003` |
-| 6 | Logins | A landowner can sign up and sign in | |
-| 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | |
+| 1 | Server and database talk | `/api/health` says `ok` | Done |
+| 2 | Listings table and endpoint | `/api/listings` returns the test dorm | Done |
+| 3 | Full listing columns | Migration `002` runs | Done |
+| 4 | Real data imported | The 13 places are in the database; the test dorm is gone | Done |
+| 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | Done |
+| 6 | Logins | A landowner can sign up and sign in | Done: Better Auth (`004`), sign-in dialog and avatar menu; tested in the browser |
+| 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | API done (`005`, zod); the owner's page is next |
 | 8 | Photos | Upload with a size limit; the credit stays visible | |
 | 9 | Saved rooms, then messages | Hearts follow the account across devices | |
 

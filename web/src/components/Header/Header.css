@@ -137,58 +137,115 @@ a.tab:hover {
 .owner-link:hover {
   background: var(--fill);
 }
-/* menu: a white pill holding the hamburger, as in the original (no avatar: there are no accounts) */
+/* menu: a white pill holding the hamburger and the avatar (your initial, or a person for guests) */
 .menu-btn {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 40px;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 4px 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   background: var(--bg);
   color: var(--ink);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
 }
 .menu-btn:hover,
 .menu-btn[aria-expanded="true"] {
-  background: var(--fill);
+  box-shadow: var(--shadow-menu);
 }
-.menu-btn .ic {
+.menu-btn > .ic {
+  width: 18px;
+  height: 18px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+}
+.avatar.is-guest {
+  background: var(--track);
+  color: var(--mute);
+}
+.avatar .ic {
   width: 18px;
   height: 18px;
 }
 
-/* menu: a disclosure of plain links, not an ARIA menu */
+/* menu: a disclosure of links and buttons, not an ARIA menu */
 .menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  min-width: 200px;
-  padding: 6px;
+  width: 260px;
+  padding: 8px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: var(--r-box);
   box-shadow: var(--shadow-menu);
+}
+.menu-who {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.menu-who strong {
+  font-size: var(--fs-17);
+}
+.menu-who small {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  color: var(--mute);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .menu ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.menu a {
-  display: block;
-  padding: 10px 14px;
-  font-size: var(--fs-14);
+.menu a,
+.menu li > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-15);
   font-weight: var(--fw-semi);
-  letter-spacing: var(--track-small);
   color: var(--ink);
+  text-align: left;
   text-decoration: none;
-  border-radius: 8px;
+  cursor: pointer;
 }
-.menu a:hover {
+.menu a:hover,
+.menu li > button:hover {
   background: var(--fill);
+}
+.menu a .ic,
+.menu li > button .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+}
+.menu-gap {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--line);
 }
 .menu-sm {
   display: none;

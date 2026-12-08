@@ -14,7 +14,11 @@ function SoonTab({ icon, label }) {
   );
 }
 
-export default function Header() {
+const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
+
+// `auth` comes from useAuth (who is signed in); `onAuth("signin" | "signup")` opens the login dialog.
+export default function Header({ auth, onAuth }) {
+  const { user, ready } = auth;
   const [menuOpen, setMenuOpen] = useState(false);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
@@ -37,6 +41,13 @@ export default function Header() {
       document.removeEventListener("click", onClick);
     };
   }, [menuOpen]);
+
+  // a menu button closes the menu, then does its job; `refocus` keeps focus on the menu button
+  function pick(action, refocus = false) {
+    setMenuOpen(false);
+    if (refocus) buttonRef.current.focus();
+    action();
+  }
 
   return (
     <header className="site-header">
@@ -76,30 +87,80 @@ export default function Header() {
           </a>
           <button
             ref={buttonRef}
+            id="menuBtn"
             className="menu-btn"
             type="button"
             aria-expanded={menuOpen}
             aria-controls="menu"
-            aria-label="Menu"
+            aria-label={user ? `Menu, signed in as ${user.name}` : "Menu"}
             onClick={() => setMenuOpen(!menuOpen)}
           >
             <Icon name="menu" />
+            {/* the avatar: your first letter once signed in, a person outline for guests */}
+            <span className={user ? "avatar" : "avatar is-guest"} aria-hidden="true">
+              {user ? user.name.trim().charAt(0).toUpperCase() : <Icon name="user" />}
+            </span>
           </button>
           {/* a click on any link closes the menu */}
           <nav ref={menuRef} className="menu" id="menu" aria-label="Site" hidden={!menuOpen} onClick={(e) => e.target.closest("a") && setMenuOpen(false)}>
+            {/* who you are: a name and email once signed in, "Guest" before */}
+            <div className="menu-who">
+              <strong>{user ? user.name : "Guest"}</strong>
+              <small>{user ? `${ROLE_NAME[user.role] ?? "Member"} · ${user.email}` : "Saved rooms stay on this device"}</small>
+            </div>
             <ul>
+              {ready && !user && (
+                <>
+                  <li>
+                    <button type="button" onClick={() => pick(() => onAuth("signin"))}>
+                      <Icon name="signin" />
+                      Sign in
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => pick(() => onAuth("signup"))}>
+                      <Icon name="user" />
+                      Create account
+                    </button>
+                  </li>
+                  <li className="menu-gap" aria-hidden="true" />
+                </>
+              )}
               <li className="menu-sm">
-                <a href="#owners">List your place</a>
+                <a href="#owners">
+                  <Icon name="people" />
+                  List your place
+                </a>
               </li>
               <li>
-                <a href="#rooms">Rooms</a>
+                <a href="#rooms">
+                  <Icon name="home" />
+                  Rooms
+                </a>
               </li>
               <li>
-                <a href="#owners">Landowners</a>
+                <a href="#owners">
+                  <Icon name="people" />
+                  Landowners
+                </a>
               </li>
               <li>
-                <a href="#footer">About</a>
+                <a href="#footer">
+                  <Icon name="info" />
+                  About
+                </a>
               </li>
+              {user && (
+                <>
+                  <li className="menu-gap" aria-hidden="true" />
+                  <li>
+                    <button type="button" onClick={() => pick(auth.signOut, true)}>
+                      <Icon name="signout" />
+                      Log out
+                    </button>
+                  </li>
+                </>
+              )}
             </ul>
           </nav>
         </div>

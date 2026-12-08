@@ -7,7 +7,7 @@ The shape of the DormNamo database: its tables, their columns and the rules the 
 
 ## `listings`
 
-One row per place a student can rent. Created by `server/sql/001_listings.sql`; `002_listing_details.sql` added the last six columns.
+One row per place a student can rent. Created by `server/sql/001_listings.sql`; `002_listing_details.sql` added the detail columns and `005_listing_owner.sql` the last two.
 
 | Column | Type | Rule | Meaning |
 | --- | --- | --- | --- |
@@ -25,6 +25,12 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 | `school` | `text` | `NOT NULL`, defaults to `MSU-IIT` | The campus it is near |
 | `description` | `text` | | The listing's own words |
 | `maps_url` | `text` | | Link to the place on Google Maps |
+| `owner_id` | `text` | Points at `user."id"` | Who may edit it. `NULL` on the 13 places taken from Google Maps |
+| `status` | `text` | `NOT NULL`, one of `draft`, `pending`, `published` | Only `published` ones appear on the site |
+
+**Why `status` exists:** anyone with a landowner account can add a place, so a new listing starts as `pending` and is checked before students see it. Editing a published listing sends it back to `pending`.
+
+**Deleting a person deletes their listings** (`ON DELETE CASCADE`). The Google Maps places have no owner, so they are never touched.
 
 **Why `amenities` is a list, not a string:** the filter asks "does this place have Aircon?". With a list, the answer is a clean `'Aircon' = ANY(amenities)`. With one long string, "Aircon" would also match "No aircon".
 
@@ -49,7 +55,7 @@ Deleting a user deletes their sessions and accounts too (`ON DELETE CASCADE`).
 
 | Migration | Change |
 | --- | --- |
-| Later | `owner_id` and `status` on `listings`; `saved`; `photos`; `messages` |
+| Later | `saved`; `photos`; `messages` |
 
 ## Rules for changing it
 

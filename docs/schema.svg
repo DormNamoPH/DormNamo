@@ -49,8 +49,8 @@
   <text x="50" y="258" >school</text>
   <text x="50" y="274" >description</text>
   <text x="50" y="290" >maps_url</text>
-  <text x="50" y="306" class="plan">owner_id</text>
-  <text x="50" y="322" class="plan">status</text>
+  <text x="50" y="306" >owner_id</text>
+  <text x="50" y="322" >status</text>
 
   <!-- saved (planned) -->
   <g filter="url(#shadow)">

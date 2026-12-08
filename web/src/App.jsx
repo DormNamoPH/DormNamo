@@ -4,10 +4,12 @@ import Hero from "./components/Hero/Hero.jsx";
 import Strip from "./components/Strip/Strip.jsx";
 import Rooms from "./components/Rooms/Rooms.jsx";
 import DetailsDialog from "./components/DetailsDialog/DetailsDialog.jsx";
+import AuthDialog from "./components/AuthDialog/AuthDialog.jsx";
 import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
+import { useAuth } from "./hooks/useAuth.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 
 // Every listing today is near MSU-IIT, so the hero's Where starts there.
@@ -19,6 +21,8 @@ const TYPING_DELAY = 150; // ms to wait after the last key before filtering
 export default function App() {
   const listings = useListings();
   const saved = useSaved();
+  const auth = useAuth();
+  const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
   const [searchText, setSearchText] = useState(""); // what is in the Rooms search box right now
@@ -62,7 +66,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header auth={auth} onAuth={setAuthMode} />
       <main id="top">
         <Hero search={search} onSearchChange={setSearch} onSubmit={runSearch} roomTypes={types}>
           <Strip listings={listings} onOpen={openDetails} />
@@ -81,6 +85,15 @@ export default function App() {
           titleRef={roomsTitle}
         />
         <DetailsDialog listing={details?.listing} opener={details?.opener} onClose={() => setDetails(null)} />
+        <AuthDialog
+          mode={authMode}
+          onMode={setAuthMode}
+          auth={auth}
+          onClose={() => {
+            setAuthMode(null);
+            document.getElementById("menuBtn")?.focus(); // back to where the dialog was opened from
+          }}
+        />
         <OwnerBand />
       </main>
       <Footer />

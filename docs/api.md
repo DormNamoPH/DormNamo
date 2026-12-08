@@ -32,7 +32,9 @@ Used by `web/public/health.html`.
 
 ## GET /api/listings
 
-All listings, in `id` order. The page sorts them itself (Recommended, closest, price), so the API keeps the same order as the fallback data.
+Published listings, in `id` order. The page sorts them itself (Recommended, closest, price), so the API keeps the same order as the fallback data.
+
+Listings waiting to be checked (`pending`) are not here. Their owner sees them through `GET /api/listings/mine`.
 
 - **Who:** anyone.
 - **Input:** none for now. Filtering happens on the page.
@@ -53,7 +55,8 @@ All listings, in `id` order. The page sorts them itself (Recommended, closest, p
     "amenities": ["CR inside"],
     "school": "MSU-IIT",
     "description": "Dormitory near MSU-IIT. Contact the owner for rent.",
-    "mapsUrl": "https://maps.google.com/?cid=..."
+    "mapsUrl": "https://maps.google.com/?cid=...",
+    "status": "published"
   }
 ]
 ```
@@ -72,10 +75,58 @@ All listings, in `id` order. The page sorts them itself (Recommended, closest, p
 | `amenities` | array of strings | Empty `[]` when none are published, never `null` |
 | `school` | string | The campus it is near, `"MSU-IIT"` by default |
 | `description` | string or `null` | The listing's own words |
-| `mapsUrl` | string or `null` | Link to the place on Google Maps |
+| `mapsUrl` | string or `null` | Link to the place on Google Maps, `http` or `https` only |
+| `status` | string | `draft`, `pending` or `published`. This route only ever returns `published` |
 
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
+
+## GET /api/listings/mine
+
+The signed-in person's own listings, at any status, so an owner can see what is still waiting to be checked.
+
+- **Who:** anyone signed in.
+- **200:** the same shape as above, including `pending` and `draft` rows.
+- **401:** `{ "error": "Sign in first." }`
+
+## POST /api/listings
+
+Adds a place. It starts as `pending`, so nobody else sees it until it is checked.
+
+- **Who:** a signed-in account whose role is `owner` (or `admin`).
+- **Input (JSON):**
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `name` | string | Required, 2 to 120 characters |
+| `type` | string | Required: `Dormitory`, `Boarding house` or `Apartment` |
+| `area` | string or `null` | Up to 120 characters |
+| `school` | string | Up to 80 characters, `"MSU-IIT"` if left out |
+| `distanceKm` | number or `null` | 0 to 99.99 |
+| `rent` | integer or `null` | Above 0. Leave it out or send `null` when it is not published: never 0, never a guess |
+| `contact` | string or `null` | Up to 40 characters |
+| `amenities` | array of strings | Up to 10, `[]` if left out |
+| `description` | string or `null` | Up to 2000 characters |
+| `mapsUrl` | string or `null` | A `http` or `https` link, up to 500 characters |
+
+Any other key, such as `id`, `rating`, `status` or `ownerId`, is refused with `400`. Text is trimmed.
+
+- **201:** the listing as created, with `"status": "pending"`.
+- **400:** `{ "error": "name: Too small: expected string to have >=2 characters", "field": "name" }`
+- **401:** `{ "error": "Sign in first." }`
+- **403:** `{ "error": "Only landowner accounts can add a place." }` for a student account.
+
+## PATCH /api/listings/:id
+
+Changes a place.
+
+- **Who:** the person who added it, or an `admin`. Nobody else, even another landowner.
+- **Input (JSON):** any of the `POST` fields, at least one. The same rules apply.
+- **200:** the listing as it now is.
+- **400:** nothing to change, or a field failed its rule.
+- **401:** not signed in. **403:** not your listing. **404:** no listing with that id.
+
+An owner's edit puts the listing back to `pending`, so a checked listing cannot be quietly swapped for something else after approval. An admin's edit leaves the status alone. The 13 places taken from Google Maps have no owner, so only an admin can edit those.
 
 ## Logins
 
