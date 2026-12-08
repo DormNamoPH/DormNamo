@@ -102,6 +102,10 @@ Ralph's original list of pages, checked against the code.
 **Messages**
 - [x] Phases 1 to 3: chats, offers, tenant groups, cancelling a deal; read-only with a suspended person
 - [x] Phase 4: photos (private, signed Cloudinary addresses) and a small emoji picker (hidden on phones)
+- [x] Chat photos stored smaller: 1280 px, JPEG 0.75, capped by Cloudinary too (a signed incoming
+  transformation); the bubble loads one 640 px copy, "full size" is the stored file
+- [ ] Delete chat photos some months after a chat's last message (with deploy prep: needs a scheduler
+  and a line on the privacy page)
 
 **Gaps and routine**
 - [x] Cloudinary cleanup, privacy notice, distances from every school, school names checked

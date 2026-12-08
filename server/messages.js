@@ -3,7 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { db } from "./db.js";
 import { auth } from "./auth.js";
 import { Interest, NewChatPhoto, NewMessage, NewOffer, OfferAction } from "./schemas.js";
-import { chatFolderFor, chatPhotoToApi, cloudinary, photosByListing, sign } from "./photos.js";
+import { CHAT_INCOMING, chatFolderFor, chatPhotoToApi, cloudinary, photosByListing, sign } from "./photos.js";
 import { LIVE } from "./listings.js";
 
 // Messages: a student and a landowner chatting about one listing (phase 1), making offers on it
@@ -326,13 +326,15 @@ messages.post("/api/threads/:id/photo-signature", async (c) => {
     const timestamp = Math.round(Date.now() / 1000);
     const folder = chatFolderFor(id);
     const type = "authenticated";
+    const transformation = CHAT_INCOMING; // signed, so the browser cannot leave it out
     return c.json({
       cloudName: keys.cloudName,
       apiKey: keys.apiKey, // public: it travels with the upload anyway
       timestamp,
       folder,
       type,
-      signature: sign({ folder, timestamp, type }, keys.apiSecret),
+      transformation,
+      signature: sign({ folder, timestamp, transformation, type }, keys.apiSecret),
     });
   } catch {
     return oops(c);

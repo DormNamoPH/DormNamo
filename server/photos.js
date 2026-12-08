@@ -64,10 +64,18 @@ export const photoUrl = (cloudName, publicId, width = 800) =>
 // it; the privacy page says so.
 export const chatFolderFor = (threadId) => `dormnamo/chats/${threadId}`;
 
+// Chat photos are stored smaller than a listing's: a quick look at a room or a receipt, not
+// the shop window. The browser shrinks them to this already; the upload's signature also
+// carries it as an "incoming transformation", so Cloudinary shrinks anything bigger before
+// storing it, even from a browser that skipped the shrinking.
+export const CHAT_MAX_SIDE = 1280;
+export const CHAT_INCOMING = `c_limit,h_${CHAT_MAX_SIDE},w_${CHAT_MAX_SIDE}`;
+
 // Cloudinary's rule for a signed address: the part after the signature (transformation, then
 // public id), our secret stuck on the end, SHA-1, URL-safe base64, first 8 characters.
-export function chatPhotoUrl(keys, publicId, width = 800) {
-  const path = `f_auto,q_auto,w_${width}/${publicId}`;
+// With no width, the address is the stored file itself, so Cloudinary makes no extra copy.
+export function chatPhotoUrl(keys, publicId, width = null) {
+  const path = width ? `f_auto,q_auto,w_${width}/${publicId}` : publicId;
   const sig = createHash("sha1").update(path + keys.apiSecret).digest("base64url").slice(0, 8);
   return `https://res.cloudinary.com/${keys.cloudName}/image/authenticated/s--${sig}--/${path}`;
 }
@@ -77,8 +85,9 @@ export function chatPhotoUrl(keys, publicId, width = 800) {
 export function chatPhotoToApi(data) {
   const keys = cloudinary();
   return {
-    url: keys ? chatPhotoUrl(keys, data.publicId) : null,
-    full: keys ? chatPhotoUrl(keys, data.publicId, 1600) : null, // opened in a new tab
+    // the bubble is 260 px wide: 640 covers a sharp phone screen with one resized copy
+    url: keys ? chatPhotoUrl(keys, data.publicId, 640) : null,
+    full: keys ? chatPhotoUrl(keys, data.publicId) : null, // the stored file, opened in a new tab
     width: data.width,
     height: data.height,
   };

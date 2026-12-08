@@ -373,7 +373,7 @@ The messages of one chat, oldest first (up to 500). `?after=<id>` returns only n
 - `interest`: the card that opens a chat. `data`: `{ "listingId", "name" }`.
 - `offer`: `body` is the note (may be empty). `data`: `{ "rent": 3000, "moveIn": "2027-01-04", "status": "open", "replaces": null }`. `status` is `open`, `accepted`, `declined`, `withdrawn`, `replaced` or `cancelled` (accepted, then the deal was cancelled). `replaces` is the id of the offer it countered, or `null`.
 - `system`: a line about the deal, written by the server ("Maria accepted the offer: ..."). `data`: `{ "offerId", "outcome" }`.
-- `photo`: `body` is empty. `data`: `{ "url", "full", "width", "height" }`. `url` (800 px wide) and `full` (1600 px) are signed Cloudinary addresses; `null` when Cloudinary is not set up. The file's name is never sent.
+- `photo`: `body` is empty. `data`: `{ "url", "full", "width", "height" }`. `url` (640 px wide, for the bubble) and `full` (the stored file, at most 1280 px) are signed Cloudinary addresses; `null` when Cloudinary is not set up. The file's name is never sent.
 
 An offer's `status` is current when the message is fetched, but `?after=` only returns new messages, so an offer already on the page never changes there. Read its status from what came after it instead: a `system` message whose `offerId` names it, or an `offer` that `replaces` it. `web/src/lib/offers.js` does this.
 
@@ -389,11 +389,11 @@ Sends a text message.
 
 ### Photos in a chat
 
-Sent like a listing's photo (see "Photos"): the browser asks for a signature, uploads straight to Cloudinary, then tells the server what it uploaded. Two differences: the file goes into the chat's own folder, `dormnamo/chats/<threadId>`, and as `type: "authenticated"`, so Cloudinary shows it only through an address signed with our secret. The server signs addresses only for the chat's members, and for an admin reading a reported chat. A signed address does not expire, so a member can pass it on; the privacy page says so. A photo counts towards the hourly limit, and a chat closed by a suspension takes none.
+Sent like a listing's photo (see "Photos"): the browser asks for a signature, uploads straight to Cloudinary, then tells the server what it uploaded. Two differences: the file goes into the chat's own folder, `dormnamo/chats/<threadId>`, and as `type: "authenticated"`, so Cloudinary shows it only through an address signed with our secret. It is stored at most 1280 px on its longer side: the browser shrinks it to that (JPEG, quality 0.75), and the signed `transformation` makes Cloudinary shrink anything bigger before storing it. The server signs addresses only for the chat's members, and for an admin reading a reported chat. A signed address does not expire, so a member can pass it on; the privacy page says so. A photo counts towards the hourly limit, and a chat closed by a suspension takes none.
 
 #### POST /api/threads/:id/photo-signature
 
-- **200:** `{ "cloudName", "apiKey", "timestamp", "folder", "type": "authenticated", "signature" }`. Send all of them with the file, unchanged.
+- **200:** `{ "cloudName", "apiKey", "timestamp", "folder", "type": "authenticated", "transformation": "c_limit,h_1280,w_1280", "signature" }`. Send all of them with the file, unchanged.
 - **401**, **404**, **429** as for messages. **409:** the other person is suspended. **503:** Cloudinary is not set up.
 
 #### POST /api/threads/:id/photos

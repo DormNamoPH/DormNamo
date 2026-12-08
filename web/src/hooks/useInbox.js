@@ -116,7 +116,10 @@ export function useChat(threadId, user) {
   // Cancel an agreed deal: posts a system line, like answering an offer does
   const cancel = () => postHere("/cancel", {});
   // A photo: shrunk here, sent straight to Cloudinary, then posted as a message (lib/upload.js)
-  const sendPhoto = async (file) => show(await upload(`/api/threads/${threadId}`, file));
+  // Smaller than a listing photo: enough to read a receipt, half the storage. The server's
+  // signed upload caps it at the same 1280 px whatever this sends (server/photos.js).
+  const sendPhoto = async (file) =>
+    show(await upload(`/api/threads/${threadId}`, file, { maxSide: 1280, quality: 0.75 }));
 
   return { rows, ready, missing, send, offer, answer, cancel, sendPhoto };
 }
