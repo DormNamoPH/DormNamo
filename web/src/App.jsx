@@ -16,6 +16,7 @@ import { useAuth } from "./hooks/useAuth.js";
 import { useMyListings } from "./hooks/useMyListings.js";
 import { useReview } from "./hooks/useReview.js";
 import { useChat, useThreads } from "./hooks/useInbox.js";
+import { useReports } from "./hooks/useReports.js";
 import { go, useRoute } from "./hooks/useRoute.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
@@ -45,6 +46,7 @@ export default function App() {
   const threads = useThreads(auth.user, onMessages);
   const chat = useChat(onMessages ? route.id : null, auth.user);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const reports = useReports(auth.user, reviewOpen); // fetched fresh each time the admin opens the desk
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
   const [searchText, setSearchText] = useState(""); // what is in the Rooms search box right now
@@ -167,6 +169,7 @@ export default function App() {
             document.getElementById("menuBtn")?.focus();
           }}
           review={review}
+          reports={reports}
           onPublished={reload}
         />
         {route.name !== "landowners" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}

@@ -27,6 +27,7 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 | `maps_url` | `text` | | Link to the place on Google Maps |
 | `owner_id` | `text` | Points at `user."id"` | Who may edit it. `NULL` on the 13 places taken from Google Maps |
 | `status` | `text` | `NOT NULL`, one of `draft`, `pending`, `published` | Only `published` ones appear on the site |
+| `review_note` | `text` | 1 to 300 characters | Why an admin sent it back or took it down. Added by `007_review_note.sql` |
 
 **Why `status` exists:** anyone with a landowner account can add a place, so a new listing starts as `pending` and is checked before students see it. Editing a published listing sends it back to `pending`.
 
@@ -51,11 +52,41 @@ Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Bette
 
 Deleting a user deletes their sessions and accounts too (`ON DELETE CASCADE`).
 
+## `listing_photos`
+
+Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on Cloudinary; a row holds Cloudinary's `public_id`, the size and the order. Deleting a listing deletes its rows, but not yet the files on Cloudinary.
+
+## Messages (`008_messages.sql`)
+
+| Table | One row per | Key columns |
+| --- | --- | --- |
+| `threads` | Chat about one listing | `kind` (`dm` or `group`), `listing_id`, `status` (`inquiry`, `negotiating`, `agreed`, `declined`; `NULL` for a group), `updated_at` |
+| `thread_members` | Person in a chat | `thread_id`, `user_id`, `role` (`student` or `owner`), `last_read_at`. Who may read a chat comes from here |
+| `messages` | Message | `thread_id`, `sender_id` (`NULL` for a system line), `kind`, `body` (up to 2000), `data` (jsonb) |
+| `dm_keys` | Student and place pair | `listing_id`, `student_id`, `thread_id`. Keeps it to one chat per student per place |
+
+Message text is stored as written, not encrypted: anyone with access to the database can read it. The site itself shows a chat only to its members, and to an admin only once a member has reported it.
+
+## `reports` (`009_reports.sql`)
+
+One row per report a signed-in person makes about a listing or a chat they are in.
+
+| Column | Rule | Meaning |
+| --- | --- | --- |
+| `reporter_id` | `NOT NULL`, points at `user."id"` | Who reported it. Never shown to the listing's owner |
+| `listing_id`, `thread_id` | Exactly one is set | What was reported |
+| `reason` | One of `scam`, `wrong_info`, `unavailable`, `harassment`, `other` | The server decides which fit which target |
+| `note` | 1 to 500 characters | The reporter's own words, optional |
+| `status` | `open`, `closed` or `actioned` | `actioned` means the listing was taken down |
+| `resolved_at`, `resolved_by` | | When and which admin decided |
+
+Two partial unique indexes allow one *open* report per person per listing or chat, so pressing Report twice adds nothing.
+
 ## Planned
 
 | Migration | Change |
 | --- | --- |
-| Later | `saved`; `photos`; `messages` |
+| Later | `saved` |
 
 ## Rules for changing it
 

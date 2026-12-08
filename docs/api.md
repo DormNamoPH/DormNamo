@@ -304,6 +304,57 @@ Sends a text message.
 - **201:** the message, in the shape above.
 - **400:** empty or too long. **401:** not signed in. **404:** no such chat, or not yours. **429:** over the hourly limit.
 
+## Reports
+
+A signed-in person flags a live listing, or a chat they are in; an admin decides. One open report per person per listing or chat (a second answers `409`), and at most 10 reports a day per account (past that, `429`). Reporting a chat is what lets an admin read it: no other route ever shows an admin a chat.
+
+### POST /api/listings/:id/report
+
+- **Who:** anyone signed in except the listing's own landowner.
+- **Input (JSON):** `{ "reason": "scam" | "wrong_info" | "unavailable" | "other", "note": "..." }`. `note` is optional, up to 500 characters.
+- **201:** `{ "id": 4 }`.
+- **400:** unknown reason or note too long. **401:** not signed in. **404:** no live listing with that id. **409:** already reported by you and still open, or your own listing. **429:** over the daily limit.
+
+### POST /api/threads/:id/report
+
+- **Who:** someone in that chat.
+- **Input (JSON):** `{ "reason": "harassment" | "scam" | "other", "note": "..." }`.
+- **201**, **400**, **401**, **409**, **429:** as above. **404:** no such chat, or not yours.
+
+### GET /api/reports
+
+Admins only. The open reports, oldest first (up to 200).
+
+```json
+[{
+  "id": 4, "reason": "unavailable", "note": "Already full", "at": "...",
+  "reporter": { "name": "Juan" },
+  "listing": { "id": 12, "name": "Sunrise Boarding House", "status": "published", "hasOwner": true },
+  "chat": null
+}, {
+  "id": 5, "reason": "harassment", "note": null, "at": "...",
+  "reporter": { "name": "Ana" },
+  "listing": null,
+  "chat": {
+    "id": 7, "listing": { "id": 12, "name": "Sunrise Boarding House" },
+    "members": [{ "name": "Ana", "role": "student" }, { "name": "Maria", "role": "owner" }],
+    "messages": [{ "id": 31, "kind": "text", "body": "...", "sender": "Maria", "role": "owner", "at": "..." }]
+  }
+}]
+```
+
+Exactly one of `listing` and `chat` is set. `messages` is the chat's last 100, oldest first. Names only, never emails.
+
+- **401:** not signed in. **403:** not an admin.
+
+### POST /api/reports/:id/resolve
+
+Admins only. Decides a report, and with it every other open report on the same listing or chat.
+
+- **Input (JSON):** `{ "action": "close" }`, or `{ "action": "takedown", "note": "..." }` for a listing report. `takedown` puts the listing back to `draft` with `note` (3 to 300 characters) as its `reviewNote`, the same as being sent back.
+- **200:** `{ "resolved": 2 }`, how many reports it closed.
+- **400:** `takedown` without a note. **401**, **403** as above. **404:** no such report. **409:** already decided, or `takedown` on a chat report.
+
 ## Logins
 
 Handled by Better Auth under `/api/auth/*`. Signing in sets an `httpOnly` cookie: the page cannot read it, and the browser sends it with every request by itself. The page never stores passwords or tokens.

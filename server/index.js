@@ -6,6 +6,7 @@ import { db } from "./db.js";
 import { auth } from "./auth.js";
 import { listings } from "./listings.js";
 import { messages } from "./messages.js";
+import { reports } from "./reports.js";
 
 const app = new Hono();
 
@@ -43,6 +44,8 @@ app.route("/", listings);
 
 // Chats between students and landowners: see messages.js
 app.route("/", messages);
+// Reports of listings and chats, and the admin's decisions: see reports.js
+app.route("/", reports);
 
 // The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));

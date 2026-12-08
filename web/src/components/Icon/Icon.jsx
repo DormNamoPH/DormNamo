@@ -113,6 +113,8 @@ const SHAPES = {
   eyeOff: <path d="M3 3l18 18M10.6 6a9.5 9.5 0 0 1 1.4-.1c6 0 9.5 6.1 9.5 6.1a16 16 0 0 1-2.7 3.4M6.6 6.6A16 16 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" />,
   // a paper plane, for Send
   send: <path d="M21 3 3 10.5l7.5 3L21 3l-7.5 18-3-7.5" />,
+  // a flag on a pole, for Report
+  flag: <path d="M5 21V4h11l-2 4 2 4H5" />,
 };
 
 // <Icon name="heart" />. Extra props (className, strokeWidth, fill) go onto the <svg>.

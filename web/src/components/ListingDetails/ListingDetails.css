@@ -264,6 +264,30 @@
   color: var(--brand);
   font-weight: var(--fw-semi);
 }
+/* "Report this listing": small and grey under the card, a 44px tap all the same */
+.ld-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 4px 0 -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-13);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ld-report:hover {
+  color: var(--ink);
+}
+.ld-report .ic {
+  width: 15px;
+  height: 15px;
+}
 
 /* The price is plain large text, not a pill: a gold pill above the gold "I'm interested"
    button read as a third button, and gold marks the one action. */

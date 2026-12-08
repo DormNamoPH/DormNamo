@@ -7,6 +7,7 @@ import { shotsFor } from "../../lib/photos.js";
 import { distanceText, formatPeso, hasPhone, refNo, reviewsText, telHref } from "../../lib/format.js";
 import { startInterest } from "../../hooks/useInbox.js";
 import { go } from "../../hooks/useRoute.js";
+import Report from "../Report/Report.jsx";
 import "./ListingDetails.css";
 
 // A labelled block. The gold dash is the brand mark that starts every section. `soon` marks a
@@ -67,6 +68,7 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
     }
   }
   const [viewer, setViewer] = useState(null); // which photo the viewer opened on, or null
+  const [reporting, setReporting] = useState(false);
 
   const shots = shotsFor(h);
   const phone = hasPhone(h);
@@ -266,11 +268,29 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
                 {copied === "ref" ? "Copied" : ""}
               </span>
             </p>
+
+            {/* quiet on purpose: it is there when needed, never competing with the main action.
+                A guest signs in first, so a report always has someone behind it. */}
+            {!isMine && (
+              <button
+                type="button"
+                className="ld-report"
+                onClick={() => (user ? setReporting(true) : onAuth("signin"))}
+              >
+                <Icon name="flag" />
+                Report this listing
+              </button>
+            )}
           </div>
         </aside>
       </div>
 
       <PhotoViewer listing={h} shots={shots} start={viewer} onClose={() => setViewer(null)} />
+      <Report
+        key={reporting ? "open" : "shut"}
+        target={reporting ? { kind: "listing", id: h.id, name: h.n } : null}
+        onClose={() => setReporting(false)}
+      />
     </div>
   );
 }

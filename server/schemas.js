@@ -55,6 +55,30 @@ export const NewMessage = z.strictObject({
   body: text(2000).min(1),
 });
 
+// A report. Each target has its own reasons: a listing can be out of date, a chat cannot.
+// The note is optional; an empty one is stored as none.
+const reportNote = text(500).optional();
+export const ListingReport = z.strictObject({
+  reason: z.enum(["scam", "wrong_info", "unavailable", "other"]),
+  note: reportNote,
+});
+export const ChatReport = z.strictObject({
+  reason: z.enum(["harassment", "scam", "other"]),
+  note: reportNote,
+});
+
+// An admin's decision on a report. "takedown" is for a listing only: it goes back to its owner
+// as a draft, and the note says why, as with "send back".
+export const ReportDecision = z
+  .strictObject({
+    action: z.enum(["close", "takedown"]),
+    note: text(300).min(3).optional(),
+  })
+  .refine((v) => v.action !== "takedown" || v.note, {
+    message: "Say why it is coming down. Its owner reads this.",
+    path: ["note"],
+  });
+
 // A photo Cloudinary has just accepted. The browser repeats back what Cloudinary told it;
 // the server checks the signature before believing any of it, so these rules only keep the
 // shape sane. See docs/api.md, "Photos".

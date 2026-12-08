@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import { formatPeso } from "../../lib/format.js";
+import ReportList from "./ReportList.jsx";
 import "./Review.css";
 
-// The admin's queue: places owners have added, waiting to be checked.
+// The admin's desk, two tabs. "Waiting": places owners have added, waiting to be checked.
 // Approving one makes it public, so read it before pressing the button. Sending one back
-// returns it to its owner as a draft, with a reason they will read.
-export default function Review({ open, onClose, review, onPublished }) {
+// returns it to its owner as a draft, with a reason they will read. "Reports": what students
+// and owners have flagged (ReportList.jsx). `onPublished` refreshes the public grid after
+// anything goes live or comes down.
+export default function Review({ open, onClose, review, reports, onPublished }) {
   const dialogRef = useRef(null);
+  const [tab, setTab] = useState("queue");
   const [error, setError] = useState("");
   const [backId, setBackId] = useState(null); // the listing whose "send back" box is open
   const [reason, setReason] = useState("");
@@ -59,22 +63,46 @@ export default function Review({ open, onClose, review, onPublished }) {
       </button>
 
       <div className="rev-body">
-        <h2 id="revTitle">Waiting to be checked</h2>
+        <div className="rev-tabs" role="tablist" aria-label="Admin">
+          {[
+            ["queue", "Waiting", review.rows.length],
+            ["reports", "Reports", reports.rows.length],
+          ].map(([k, label, n]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => {
+                setTab(k);
+                setError("");
+              }}
+            >
+              {label} <span>{n}</span>
+            </button>
+          ))}
+        </div>
+
+        <h2 id="revTitle">{tab === "queue" ? "Waiting to be checked" : "Reports"}</h2>
         <p className="rev-note">
-          Read each one before approving it. Approving puts it on the site for students straight away.
+          {tab === "queue"
+            ? "Read each one before approving it. Approving puts it on the site for students straight away."
+            : "Flagged by students and owners, oldest first. A decision covers every report on the same listing or chat."}
         </p>
 
         <p className="rev-error" role="alert">
           {error}
         </p>
 
-        {!review.ready && <p className="rev-empty">Loading…</p>}
+        {tab === "reports" && <ReportList reports={reports} onTakenDown={onPublished} onError={setError} />}
 
-        {review.ready && review.rows.length === 0 && (
+        {tab === "queue" && !review.ready && <p className="rev-empty">Loading…</p>}
+
+        {tab === "queue" && review.ready && review.rows.length === 0 && (
           <p className="rev-empty">Nothing is waiting. The queue is empty.</p>
         )}
 
-        {review.rows.length > 0 && (
+        {tab === "queue" && review.rows.length > 0 && (
           <ul className="rev-list">
             {review.rows.map((r) => (
               <li key={r.id}>

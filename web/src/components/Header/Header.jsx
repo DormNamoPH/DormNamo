@@ -171,7 +171,7 @@ export default function Header({ auth, route, onAuth, onReview }) {
                 <li>
                   <button type="button" onClick={() => pick(onReview)}>
                     <Icon name="check" />
-                    Waiting to be checked
+                    Review and reports
                   </button>
                 </li>
               )}

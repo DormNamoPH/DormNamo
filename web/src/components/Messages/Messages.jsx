@@ -3,6 +3,7 @@ import Icon from "../Icon/Icon.jsx";
 import { formatPeso } from "../../lib/format.js";
 import { samplePhotoFor } from "../../lib/photos.js";
 import { roomHref } from "../../hooks/useRoute.js";
+import Report from "../Report/Report.jsx";
 import "./Messages.css";
 
 // The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
@@ -64,6 +65,13 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
   const open = threadId ? threads.rows.find((t) => t.id === threadId) : null;
   const shown = threads.rows.filter((t) => filter === "all" || t.kind === filter);
   const count = (k) => threads.rows.filter((t) => k === "all" || t.kind === k).length;
+
+  // Arriving from a long room page ("I'm interested" sits far down on a phone) must not land
+  // mid-page. Before paint, so there is no lurch; again for each chat, since a phone shows one
+  // pane at a time.
+  useLayoutEffect(() => {
+    scrollTo({ top: 0, behavior: "instant" });
+  }, [threadId]);
 
   return (
     <section className="mx" aria-label="Messages">
@@ -153,7 +161,7 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
               </a>
             </div>
           ) : (
-            <Chat key={threadId} thread={open} chat={chat} onSent={threads.refresh} />
+            <Chat key={threadId} threadId={threadId} thread={open} chat={chat} onSent={threads.refresh} />
           )}
         </div>
       </div>
@@ -162,12 +170,13 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
 }
 
 // One open conversation: who, which place, how far the deal is, the messages and the box.
-function Chat({ thread: t, chat, onSent }) {
+function Chat({ threadId, thread: t, chat, onSent }) {
   const logRef = useRef(null);
   const boxRef = useRef(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reporting, setReporting] = useState(false);
 
   // The newest message stays in view: on opening, and whenever one arrives. Before paint, so
   // the chat never shows its top for a frame and then jumps.
@@ -224,7 +233,17 @@ function Chat({ thread: t, chat, onSent }) {
           <b>{t?.other?.name ?? "Conversation"}</b>
           {t?.other && <small>{ROLE[t.other.role]}</small>}
         </div>
+        {/* reporting is also what lets an admin read this chat; nothing else does */}
+        <button type="button" className="mx-report" onClick={() => setReporting(true)}>
+          <Icon name="flag" />
+          Report
+        </button>
       </header>
+      <Report
+        key={reporting ? "open" : "shut"}
+        target={reporting ? { kind: "thread", id: threadId, name: t?.other?.name } : null}
+        onClose={() => setReporting(false)}
+      />
 
       {t && (
         <div className="mx-place">
