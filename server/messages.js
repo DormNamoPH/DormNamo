@@ -39,19 +39,34 @@ async function memberOf(threadId, userId) {
   return rows[0] ?? null;
 }
 
-// A direct chat with a suspended account is read-only: nothing new goes to them, and no deal is
-// made with them. Cancelling an agreed deal is still allowed, so a student can get out of one.
+// Why a direct chat is read-only for this person, or null when it is open:
+// "suspended": an admin suspended the other person; "blocked": I blocked them; "closed": they
+// blocked me. The last never says "blocked", so nobody is told who blocked them.
+// Nothing new goes either way and no deal is made. Cancelling an agreed deal is still allowed,
+// so a student can get out of one. A group chat is never closed this way.
+const CLOSED = {
+  suspended: "This account is suspended, so the conversation is closed.",
+  blocked: "You blocked this person. Unblock them to write here again.",
+  closed: "This conversation is closed.",
+};
+const whyClosed = (r) => (r.suspended ? "suspended" : r.i_blocked ? "blocked" : r.they_blocked ? "closed" : null);
+
+// The SQL for those three, about the user `u` seen by the person `$me`
+const CLOSED_SQL = (me) => `u.suspended_at is not null as suspended,
+  exists (select 1 from blocks where blocker_id = ${me} and blocked_id = u.id) as i_blocked,
+  exists (select 1 from blocks where blocker_id = u.id and blocked_id = ${me}) as they_blocked`;
+
 async function closedFor(threadId, userId) {
   const { rows } = await db.query(
-    `select 1 from threads t
+    `select ${CLOSED_SQL("$2")} from threads t
        join thread_members m on m.thread_id = t.id and m.user_id <> $2
        join "user" u on u.id = m.user_id
-      where t.id = $1 and t.kind = 'dm' and u.suspended_at is not null`,
+      where t.id = $1 and t.kind = 'dm'`,
     [threadId, userId]
   );
-  return rows.length > 0;
+  return rows[0] ? whyClosed(rows[0]) : null;
 }
-const closed = (c) => c.json({ error: "This account is suspended, so the conversation is closed." }, 409);
+const closed = (c, why) => c.json({ error: CLOSED[why] }, 409);
 
 // Too many messages in the last hour? Checked before every send.
 async function overLimit(userId) {
@@ -118,6 +133,19 @@ messages.post("/api/listings/:id/interest", checked(Interest), async (c) => {
 
     const note = c.req.valid("json").note?.trim() ?? "";
 
+    // A block either way: an old chat still opens (read-only), but nothing new starts or is sent.
+    // The words are the same whoever blocked whom.
+    const blocked = await client.query(
+      `select (select thread_id from dm_keys where listing_id = $3 and student_id = $1) as thread_id
+         from blocks where (blocker_id = $1 and blocked_id = $2) or (blocker_id = $2 and blocked_id = $1) limit 1`,
+      [user.id, listing.owner_id, id]
+    );
+    if (blocked.rows.length) {
+      const old = blocked.rows[0].thread_id;
+      if (old && !note) return c.json({ threadId: old, isNew: false });
+      return c.json({ error: "You can't message this landowner." }, 409);
+    }
+
     await client.query("begin");
     const key = await client.query("select thread_id from dm_keys where listing_id = $1 and student_id = $2", [
       id,
@@ -169,7 +197,8 @@ messages.get("/api/threads", async (c) => {
     const { rows } = await db.query(
       `select t.id, t.kind, t.status, t.updated_at, me.role as my_role,
               l.id as listing_id, l.name as listing_name, l.rent, l.area, l.type,
-              other.name as other_name, other.role as other_role, other.suspended as other_suspended,
+              other.name as other_name, other.role as other_role,
+              other.suspended, other.i_blocked, other.they_blocked,
               -- a group: everyone in it, landowner first
               case when t.kind = 'group' then
                 (select json_agg(json_build_object('name', u.name, 'role', gm.role) order by gm.role = 'owner' desc, u.name)
@@ -190,7 +219,7 @@ messages.get("/api/threads", async (c) => {
          join threads t on t.id = me.thread_id
          join listings l on l.id = t.listing_id
          -- the other person of a direct chat; a group has many, so none here
-         left join lateral (select u.name, om.role, u.suspended_at is not null as suspended
+         left join lateral (select u.name, om.role, ${CLOSED_SQL("$1")}
                               from thread_members om join "user" u on u.id = om.user_id
                              where om.thread_id = t.id and om.user_id <> $1 and t.kind = 'dm' limit 1) other on true
          -- the newest message this person may see: a group from when they joined
@@ -213,8 +242,9 @@ messages.get("/api/threads", async (c) => {
         updatedAt: r.updated_at,
         unread: r.unread,
         // first name only: the list is a glance, and nobody's email ever reaches the page
-        // `suspended`: the chat is read-only (see closedFor)
-        other: r.other_name ? { name: r.other_name, role: r.other_role, suspended: r.other_suspended } : null,
+        other: r.other_name ? { name: r.other_name, role: r.other_role } : null,
+        // a direct chat: why it is read-only, or null (see closedFor)
+        closed: r.other_name ? whyClosed(r) : null,
         members: r.members ?? null, // a group only: [{ name, role }]
         groupId: r.group_id ?? null, // a direct chat only: its place's group, once agreed
         listing: {
@@ -284,7 +314,8 @@ messages.post("/api/threads/:id/messages", checked(NewMessage), async (c) => {
   const client = await db.connect();
   try {
     if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
-    if (await closedFor(id, user.id)) return closed(c);
+    const shut = await closedFor(id, user.id);
+    if (shut) return closed(c, shut);
     if (await overLimit(user.id)) return tooMany(c);
     await client.query("begin");
     const m = await post(id, user.id, "text", c.req.valid("json").body.trim(), {}, client);
@@ -306,7 +337,8 @@ messages.post("/api/threads/:id/messages", checked(NewMessage), async (c) => {
 // Both steps check the same things a text message does.
 async function mayPostPhoto(c, id, user) {
   if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
-  if (await closedFor(id, user.id)) return closed(c);
+  const shut = await closedFor(id, user.id);
+  if (shut) return closed(c, shut);
   if (await overLimit(user.id)) return tooMany(c);
   return null;
 }
@@ -425,7 +457,8 @@ messages.post("/api/threads/:id/offers", checked(NewOffer), async (c) => {
   const client = await db.connect();
   try {
     if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
-    if (await closedFor(id, user.id)) return closed(c);
+    const shut = await closedFor(id, user.id);
+    if (shut) return closed(c, shut);
     if (await overLimit(user.id)) return tooMany(c);
 
     await client.query("begin");
@@ -468,7 +501,8 @@ messages.post("/api/threads/:id/offers/:offerId", checked(OfferAction), async (c
   const client = await db.connect();
   try {
     if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
-    if (await closedFor(id, user.id)) return closed(c);
+    const shut = await closedFor(id, user.id);
+    if (shut) return closed(c, shut);
 
     await client.query("begin");
     const thread = await lockedThread(client, id);
@@ -613,5 +647,78 @@ messages.post("/api/threads/:id/cancel", async (c) => {
     return oops(c);
   } finally {
     client.release();
+  }
+});
+
+/* ---------- blocking ---------- */
+
+// The other person of a direct chat I am in: their id, or null when I am not in it. A group has
+// no single other person, so `group` says so instead.
+async function otherInDm(threadId, userId) {
+  const { rows } = await db.query(
+    `select t.kind, (select om.user_id from thread_members om where om.thread_id = t.id and om.user_id <> $2 limit 1) as other_id
+       from threads t join thread_members me on me.thread_id = t.id and me.user_id = $2
+      where t.id = $1`,
+    [threadId, userId]
+  );
+  return rows[0] ?? null;
+}
+
+// Block, or unblock, the other person of a direct chat. Blocking closes every direct chat
+// between the two of us, both ways; it never tells them, and reporting still works.
+async function blockRoute(c, on) {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id)) return c.json({ error: "Unknown conversation." }, 404);
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  try {
+    const chat = await otherInDm(id, user.id);
+    if (!chat) return c.json({ error: "Unknown conversation." }, 404);
+    if (chat.kind !== "dm" || !chat.other_id) return c.json({ error: "Only a direct conversation can be blocked." }, 409);
+    if (on) {
+      await db.query("insert into blocks (blocker_id, blocked_id) values ($1, $2) on conflict do nothing", [
+        user.id,
+        chat.other_id,
+      ]);
+    } else {
+      await db.query("delete from blocks where blocker_id = $1 and blocked_id = $2", [user.id, chat.other_id]);
+    }
+    return c.json({ ok: true });
+  } catch {
+    return oops(c);
+  }
+}
+messages.post("/api/threads/:id/block", (c) => blockRoute(c, true));
+messages.delete("/api/threads/:id/block", (c) => blockRoute(c, false));
+
+// The people I have blocked, newest first. Only the blocker ever sees a block.
+messages.get("/api/blocks", async (c) => {
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  try {
+    const { rows } = await db.query(
+      `select b.blocked_id, u.name, u.role, b.created_at from blocks b join "user" u on u.id = b.blocked_id
+        where b.blocker_id = $1 order by b.created_at desc`,
+      [user.id]
+    );
+    return c.json(rows.map((r) => ({ userId: r.blocked_id, name: r.name, role: r.role, at: r.created_at })));
+  } catch {
+    return oops(c);
+  }
+});
+
+// Unblock from that list, which also covers people whose chats are gone (a deleted listing).
+messages.delete("/api/blocks/:userId", async (c) => {
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  try {
+    const gone = await db.query("delete from blocks where blocker_id = $1 and blocked_id = $2", [
+      user.id,
+      c.req.param("userId"),
+    ]);
+    if (!gone.rowCount) return c.json({ error: "You have not blocked them." }, 404);
+    return c.json({ ok: true });
+  } catch {
+    return oops(c);
   }
 });

@@ -11,7 +11,7 @@ yet:** the six school locations, account suspension (migration `013`), their pri
 changes, and this file. Ralph asks before anything is committed; one commit for all of it reads
 "Add account suspension and set the school locations".
 
-Migrations `001` to `014` have run. Ralph runs each new one with `psql` and says "done".
+Migrations `001` to `015` have run. Ralph runs each new one with `psql` and says "done".
 
 Database: 2 real accounts (1 admin), 14 published listings and 1 draft, 1 listing pinned, 494
 places, 12 saved routes, no chats, no reports, nobody suspended. Lint and build pass.
@@ -97,7 +97,8 @@ Ralph's original list of pages, checked against the code.
 - [x] Add and edit forms, photos, drafts, submit for review, sent-back notes
 - [x] Delete a listing (asks first; takes its photos, chats and reports with it)
 - [x] Review queue, Reports tab, account suspension with a Suspended tab
-- [ ] User-to-user blocking in Messages
+- [x] User-to-user blocking in Messages (`015`): direct chats only, both ways read-only, the blocked
+  person is not told; "Blocked people" at the foot of the chat list
 
 **Messages**
 - [x] Phases 1 to 3: chats, offers, tenant groups, cancelling a deal; read-only with a suspended person
@@ -116,7 +117,7 @@ Ralph's original list of pages, checked against the code.
 - [ ] Before deploy: `NODE_ENV=production` (without it Better Auth has no brute-force limit), HTTPS,
   a strong admin password
 
-**Suggested order:** Ralph's pins and privacy contact, then user-to-user blocking, deploy prep.
+**Suggested order:** Ralph's pins and privacy contact, then deploy prep.
 
 ## Tests
 

@@ -121,5 +121,33 @@ export function useChat(threadId, user) {
   const sendPhoto = async (file) =>
     show(await upload(`/api/threads/${threadId}`, file, { maxSide: 1280, quality: 0.75 }));
 
-  return { rows, ready, missing, send, offer, answer, cancel, sendPhoto };
+  // Block or unblock the other person (a direct chat only). The chat list says what changed.
+  const block = (on) => ask(`/api/threads/${threadId}/block`, { method: on ? "POST" : "DELETE" });
+
+  return { rows, ready, missing, send, offer, answer, cancel, sendPhoto, block };
+}
+
+// The people I have blocked, read when the list is opened. `onChange` runs after an unblock, so
+// the chat list can show their chats as open again.
+export function useBlocks(open, onChange) {
+  const [loaded, setLoaded] = useState({ tick: -1, rows: [], failed: false });
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    ask("/api/blocks")
+      .then((rows) => live && setLoaded({ tick, rows, failed: false }))
+      .catch(() => live && setLoaded({ tick, rows: [], failed: true }));
+    return () => {
+      live = false;
+    };
+  }, [open, tick]);
+
+  async function unblock(userId) {
+    await ask(`/api/blocks/${encodeURIComponent(userId)}`, { method: "DELETE" });
+    setTick((n) => n + 1);
+    onChange?.();
+  }
+  return { ready: loaded.tick === tick, rows: loaded.rows, failed: loaded.failed, unblock };
 }

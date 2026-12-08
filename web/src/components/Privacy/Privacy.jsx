@@ -63,6 +63,10 @@ export default function Privacy() {
           <b>Reports</b> you send about a listing, a chat or a review.
         </li>
         <li>
+          <b>Blocks:</b> who you blocked, and when. Only you can see that you blocked someone; they only see that the
+          chat is closed. Unblocking deletes it.
+        </li>
+        <li>
           <b>Suspensions:</b> if an admin suspends an account for breaking the rules, the reason and the date are kept
           with it, and the person is shown the reason when they try to sign in. Their listings are hidden, not deleted,
           until the suspension is lifted.
@@ -107,6 +111,10 @@ export default function Privacy() {
           report. No other chat is ever shown to an admin.
         </li>
         <li>A landowner is never told who reported their listing.</li>
+        <li>
+          If you block someone, neither of you can write in your direct chats and they cannot start a new one with you.
+          Both of you can still read what was already said. Group chats are not affected.
+        </li>
       </ul>
       <p>
         Messages are stored as written, not end-to-end encrypted. The site only shows them as described above, but
@@ -118,7 +126,7 @@ export default function Privacy() {
       <p>
         Until you ask us to remove it. A landowner can delete a listing at any time, which also deletes its photos, its reviews
         and every chat about it, for the students in those chats too. Removing your account removes your listings and their photos, the messages
-        and chat photos you sent, your reviews, your saved rooms and the reports you made. The photo files at Cloudinary go at our next clean-up,
+        and chat photos you sent, your reviews, your saved rooms, your blocks and the reports you made. The photo files at Cloudinary go at our next clean-up,
         which removes any file no listing or message uses.
       </p>
 

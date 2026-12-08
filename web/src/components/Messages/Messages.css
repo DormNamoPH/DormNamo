@@ -873,3 +873,99 @@
     display: none;
   }
 }
+
+/* blocking: the header button sits right of Report */
+.mx-block {
+  margin: 0 -8px 0 0;
+}
+.mx-blockq {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--fill);
+  font-size: var(--fs-14);
+  color: var(--ink);
+}
+.mx-blockq p {
+  margin: 0 0 10px;
+}
+.mx-blockq-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* the same red as "Yes, delete it": this one is a bigger step than a blue button suggests */
+.mx-block-yes {
+  background: #b42318;
+}
+.mx-block-yes:hover:not(:disabled) {
+  background: #912018;
+}
+
+/* "Blocked people", at the foot of the chat list */
+.mx-blocked {
+  padding: 4px 16px 10px;
+  border-top: 1px solid var(--line);
+}
+.mx-blocked-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-14);
+  color: var(--mute);
+  cursor: pointer;
+}
+.mx-blocked-btn:hover {
+  color: var(--ink);
+}
+.mx-blocked ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mx-blocked li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mx-blocked li span {
+  display: grid;
+  min-width: 0;
+}
+.mx-blocked li b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mx-blocked li small,
+.mx-blocked-note {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.mx-blocked-note {
+  margin: 0 0 6px;
+}
+
+/* a phone's header: one line for the name, the two buttons as icons (their words stay for
+   screen readers) */
+.mx-h-t b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .mx-h-lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mx-report {
+    justify-content: center;
+    min-width: 44px;
+  }
+}

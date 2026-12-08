@@ -4,6 +4,7 @@ import { formatPeso } from "../../lib/format.js";
 import { samplePhotoFor } from "../../lib/photos.js";
 import { roomHref } from "../../hooks/useRoute.js";
 import Report from "../Report/Report.jsx";
+import Blocked from "./Blocked.jsx";
 import { OfferCard, OfferForm } from "./Offer.jsx";
 import Emoji from "./Emoji.jsx";
 import { KINDS } from "../../lib/upload.js";
@@ -145,6 +146,7 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
               </div>
             )}
           </div>
+          {user && <Blocked onChange={threads.refresh} />}
         </aside>
 
         <div className="mx-chat">
@@ -197,6 +199,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
   const [reporting, setReporting] = useState(false);
   const [offering, setOffering] = useState(false); // the offer form is open
   const [cancelling, setCancelling] = useState(false); // "Cancel deal" is asking to confirm
+  const [blocking, setBlocking] = useState(false); // "Block" is asking to confirm
 
   // The newest message stays in view: on opening, and whenever one arrives. Before paint, so
   // the chat never shows its top for a frame and then jumps.
@@ -276,8 +279,9 @@ function Chat({ threadId, thread: t, chat, onSent }) {
       ? "negotiating"
       : t?.status;
   const isGroup = t?.kind === "group";
-  // the other person of a direct chat was suspended by an admin: the chat is read-only
-  const closed = t?.kind === "dm" && Boolean(t.other?.suspended);
+  // A direct chat can be read-only: "suspended" (an admin suspended them), "blocked" (I blocked
+  // them) or "closed" (they blocked me; the server never says so). Null when it is open.
+  const closed = t?.closed ?? null;
   const canOffer = !closed && t?.kind === "dm" && (deal === "inquiry" || deal === "negotiating");
   const waiting = offers.some((m) => statusOf(m) === "open");
   const at = STEP_AT[deal];
@@ -286,6 +290,16 @@ function Chat({ threadId, thread: t, chat, onSent }) {
     setError("");
     try {
       await chat.answer(offerId, action);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  async function block(on) {
+    setError("");
+    try {
+      await chat.block(on);
+      setBlocking(false);
+      onSent(); // the list carries the chat's closed state
     } catch (err) {
       setError(err.message);
     }
@@ -318,9 +332,37 @@ function Chat({ threadId, thread: t, chat, onSent }) {
         {/* reporting is also what lets an admin read this chat; nothing else does */}
         <button type="button" className="mx-report" onClick={() => setReporting(true)}>
           <Icon name="flag" />
-          Report
+          <span className="mx-h-lbl">Report</span>
         </button>
+        {t?.kind === "dm" && (
+          <button
+            type="button"
+            className="mx-report mx-block"
+            aria-expanded={closed === "blocked" ? undefined : blocking}
+            onClick={() => (closed === "blocked" ? block(false) : setBlocking((b) => !b))}
+          >
+            <Icon name="ban" />
+            <span className="mx-h-lbl">{closed === "blocked" ? "Unblock" : "Block"}</span>
+          </button>
+        )}
       </header>
+      {blocking && closed !== "blocked" && (
+        <div className="mx-blockq" role="group" aria-labelledby="mxBlockQ">
+          <p id="mxBlockQ" role="alert">
+            <strong>Block {t?.other?.name ?? "this person"}?</strong> Neither of you can write in your chats, and they
+            can't start a new one with you. They are not told. You can still report this conversation.
+          </p>
+          <div className="mx-blockq-acts">
+            <button type="button" className="mx-offer-yes mx-block-yes" onClick={() => block(true)}>
+              Yes, block
+            </button>
+            {/* the safe choice gets the keyboard first */}
+            <button type="button" className="mx-offer-no" autoFocus onClick={() => setBlocking(false)}>
+              Keep chatting
+            </button>
+          </div>
+        </div>
+      )}
       <Report
         key={reporting ? "open" : "shut"}
         target={reporting ? { kind: "thread", id: threadId, name: t ? chatName(t) : "" } : null}
@@ -458,8 +500,12 @@ function Chat({ threadId, thread: t, chat, onSent }) {
       )}
       {closed ? (
         <p className="mx-closed">
-          This account has been suspended by DormNamo, so the conversation is closed. You can still read it
-          {deal === "agreed" ? " and cancel the deal above." : "."}
+          {closed === "suspended"
+            ? "This account has been suspended by DormNamo, so the conversation is closed."
+            : closed === "blocked"
+              ? "You blocked this person, so neither of you can write here. Unblock them above to talk again."
+              : "This conversation is closed."}{" "}
+          You can still read it{deal === "agreed" ? " and cancel the deal above." : "."}
         </p>
       ) : (
       <form className="mx-comp" onSubmit={send}>

@@ -124,6 +124,13 @@ const SHAPES = {
     </>
   ),
   // a smiling face, for the emoji picker
+  // a circle with a stroke through it, for blocking someone
+  ban: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m6 6 12 12" />
+    </>
+  ),
   smile: (
     <>
       <circle cx="12" cy="12" r="8.5" />

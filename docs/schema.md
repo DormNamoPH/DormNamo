@@ -139,3 +139,11 @@ Two partial unique indexes allow one *open* report per person per listing or cha
 1. Write a new numbered file in `server/sql/`. Never edit one that has run.
 2. Run it as the app user: `psql -U dormnamo -d dormnamo -h localhost -f server/sql/00N_name.sql`
 3. Update this file and, if the API changes, [api.md](api.md).
+
+## Blocks (`015_blocks.sql`)
+
+| Table | One row per | Key columns |
+| --- | --- | --- |
+| `blocks` | One person blocking another | `blocker_id`, `blocked_id`, `created_at`. Primary key is the pair; nobody blocks themselves. Indexed on `blocked_id` too |
+
+A block closes every direct chat between the two, both ways (`closedFor` in `messages.js`). Deleting either account deletes the row.

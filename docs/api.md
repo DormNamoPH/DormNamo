@@ -334,7 +334,7 @@ Sending is limited to 60 messages an hour per account: past that, `429` with `{ 
 - **201:** `{ "threadId": 7, "isNew": true }`. A new chat starts with an `interest` message naming the place (carrying the note, if any).
 - **200:** `{ "threadId": 7, "isNew": false }`. The chat already existed; a note, if sent, is added as a text message.
 - **401:** not signed in. **404:** no live listing with that id.
-- **409:** the place has no landowner on DormNamo (`canMessage` is `false`), or it is your own.
+- **409:** the place has no landowner on DormNamo (`canMessage` is `false`), or it is your own. Also `{ "error": "You can't message this landowner." }` when either of you blocked the other (see Blocking), unless a chat already exists and no note was sent: then **200** opens the old chat, read-only.
 
 ### GET /api/threads
 
@@ -343,7 +343,7 @@ Every chat you are in, newest activity first.
 ```json
 [{
   "id": 7, "kind": "dm", "status": "inquiry", "myRole": "student", "updatedAt": "...", "unread": 2,
-  "other": { "name": "Maria", "role": "owner" },
+  "other": { "name": "Maria", "role": "owner" }, "closed": null,
   "listing": { "id": 12, "name": "Sunrise Boarding House", "rent": 3500, "area": "Tibanga", "type": "Dormitory", "photo": "https://..." },
   "last": { "kind": "text", "body": "Is there a curfew?", "data": {}, "mine": false, "senderName": "Maria", "at": "..." },
   "members": null, "groupId": null
@@ -353,6 +353,7 @@ Every chat you are in, newest activity first.
 `kind` is `dm` or `group`. `status` is the deal: `inquiry`, `negotiating`, `agreed` or `declined`; `null` for a group. `unread` counts messages from others since you last opened the chat. Names only, never emails.
 
 - A `dm` has `other` (the one other person) and `groupId`: the place's tenant group once the deal is agreed and you are in it, else `null`. `members` is `null`.
+- A `dm` also has `closed`: `null` while it is open, else why it is read-only for you: `"suspended"` (an admin suspended the other person), `"blocked"` (you blocked them) or `"closed"` (they blocked you; it never says so). A `group` has `closed: null`.
 - A `group` has `members`, `[{ "name", "role" }]` with the landowner first, and `other` and `groupId` are `null`.
 
 **Tenant groups.** A place has at most one group: its landowner and every student who agreed a deal there. Accepting an offer adds the student (making the group, with the landowner, if it is the first) and posts "Ana joined the group." The group is never told anyone's rent. A student sees the group's messages from when they joined; the landowner sees all of it. Offers are not made in a group.
@@ -394,13 +395,13 @@ Sent like a listing's photo (see "Photos"): the browser asks for a signature, up
 #### POST /api/threads/:id/photo-signature
 
 - **200:** `{ "cloudName", "apiKey", "timestamp", "folder", "type": "authenticated", "transformation": "c_limit,h_1280,w_1280", "signature" }`. Send all of them with the file, unchanged.
-- **401**, **404**, **429** as for messages. **409:** the other person is suspended. **503:** Cloudinary is not set up.
+- **401**, **404**, **429** as for messages. **409:** the chat is closed (the other person is suspended, or one of you blocked the other). **503:** Cloudinary is not set up.
 
 #### POST /api/threads/:id/photos
 
 - **Input (JSON):** what Cloudinary answered: `{ "publicId", "version", "signature", "width", "height" }`.
 - **201:** the `photo` message, in the shape above.
-- **400:** the file is outside this chat's folder, or Cloudinary did not sign that answer. **409:** that photo is already in the chat, or the other person is suspended. **401**, **404**, **429**, **503** as above.
+- **400:** the file is outside this chat's folder, or Cloudinary did not sign that answer. **409:** that photo is already in the chat, or the chat is closed. **401**, **404**, **429**, **503** as above.
 
 ### POST /api/threads/:id/offers
 
@@ -428,6 +429,27 @@ Cancels an agreed deal, from its direct chat. Either person may. The accepted of
 - **Input:** none.
 - **201:** the `system` message it posts in the direct chat, with `data` `{ "offerId", "outcome": "cancelled" }`.
 - **401**, **404** as for messages. **409:** the deal is not agreed, or this is a group.
+
+### Blocking
+
+One person blocks another from a direct chat (`server/messages.js`, `015_blocks.sql`). A block closes every direct chat between the two, both ways: sending a message, a photo or an offer, and answering one, answer `409` (`"You blocked this person. Unblock them to write here again."` for the blocker, `"This conversation is closed."` for the other). Cancelling an agreed deal and reporting still work. "I'm interested" opens no new chat between them. Group chats, listings and reviews are not touched. Only the blocker sees that it is a block.
+
+#### POST /api/threads/:id/block and DELETE /api/threads/:id/block
+
+Block, or unblock, the other person of this direct chat. Blocking twice is harmless.
+
+- **Who:** someone in that chat.
+- **200:** `{ "ok": true }`. **401**, **404** as for messages. **409:** a group chat.
+
+#### GET /api/blocks
+
+The people you blocked, newest first: `[{ "userId", "name", "role", "at" }]`. **401:** not signed in.
+
+#### DELETE /api/blocks/:userId
+
+Unblock from that list, including someone whose chats are gone.
+
+- **200:** `{ "ok": true }`. **401:** not signed in. **404:** you have not blocked them.
 
 ## Reports
 
@@ -494,7 +516,7 @@ In `GET /api/reports`, a listing report's `listing.owner` is `{ id, name, suspen
 
 ### Suspended accounts
 
-A suspended account cannot sign in: `POST /api/auth/sign-in/email` answers `403` with `message` "This account is suspended: <reason>". Its listings keep their status but leave every public route (`GET /api/listings`, nearby places, "I'm interested"). In a direct chat with it, sending a message, making an offer and answering one answer `409` `{ "error": "This account is suspended, so the conversation is closed." }`; cancelling an agreed deal still works. `GET /api/threads` marks such a chat with `other.suspended: true`.
+A suspended account cannot sign in: `POST /api/auth/sign-in/email` answers `403` with `message` "This account is suspended: <reason>". Its listings keep their status but leave every public route (`GET /api/listings`, nearby places, "I'm interested"). In a direct chat with it, sending a message, making an offer and answering one answer `409` `{ "error": "This account is suspended, so the conversation is closed." }`; cancelling an agreed deal still works. `GET /api/threads` marks such a chat with `closed: "suspended"`.
 
 #### GET /api/suspensions
 
