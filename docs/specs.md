@@ -56,6 +56,10 @@ For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript 
 
 ## Data model
 
+![DormNamo database schema](schema.svg)
+
+Today the database has one table, `listings`: one row per place a student can rent. Everything else in the diagram is planned. Migration `002` adds the fields the cards already show, and logins add `owner_id` and `status`, so only the owner can edit a listing and it can be checked before going live. Three tables join later, each pointing back to `listings` or `users`: `photos` (a listing has many), `saved` (the hearts: one row per student and listing) and `users` (made by Better Auth). Column-by-column detail is in [schema.md](schema.md).
+
 ### `listings` (exists, migration `001`)
 
 | Column | Type | Notes |
@@ -96,6 +100,8 @@ After logins, listings also get `owner_id` (who may edit it) and `status` (`draf
 
 ## API
 
+The full contract (inputs, outputs, errors, JSON shapes) is in [api.md](api.md); the tables are in [schema.md](schema.md). This is the summary.
+
 | Method and path | Status | Returns |
 | --- | --- | --- |
 | `GET /api/health` | Built | `ok` once the database answers; an error otherwise |
@@ -106,7 +112,7 @@ After logins, listings also get `owner_id` (who may edit it) and `status` (`draf
 | `/api/auth/*` | Planned | Better Auth sign-up, sign-in, sign-out |
 | `GET`, `PUT`, `DELETE /api/saved` | Planned | The signed-in student's saved rooms |
 
-Notes for the browser: `pg` returns `numeric` columns as strings (`"0.40"`), so convert them with `Number()`, or set a type parser on the server. Errors return a JSON body `{ "error": "..." }` with a matching status code.
+The server sends `camelCase` keys and real numbers, and errors as `{ "error": "..." }` with a matching status code.
 
 ## Frontend
 

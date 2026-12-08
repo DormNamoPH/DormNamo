@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="520" viewBox="0 0 760 520" role="img" aria-labelledby="t d">
+  <title id="t">DormNamo database schema</title>
+  <desc id="d">The listings table as it exists, its planned columns, and the planned users, saved and photos tables with their foreign keys.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3c6f5"/>
+      <stop offset=".18" stop-color="#7f9de8"/>
+      <stop offset="1" stop-color="#5f7fd8"/>
+    </linearGradient>
+    <linearGradient id="grey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6dbe6"/>
+      <stop offset=".18" stop-color="#a9b2c6"/>
+      <stop offset="1" stop-color="#8d97b0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="3" dy="3" stdDeviation="1.5" flood-color="#000" flood-opacity=".3"/>
+    </filter>
+    <style>
+      text { font-family: Tahoma, Verdana, "Segoe UI", sans-serif; font-size: 12px; fill: #000; }
+      .head { font-size: 13px; font-weight: 700; fill: #fff; }
+      .pk { font-weight: 700; }
+      .plan { fill: #8a8a8a; }
+      .body { fill: #fff; stroke: #4f6fc8; stroke-width: 1; }
+      .link { fill: none; stroke: #000; stroke-width: 1; }
+      .sep { stroke: #b8b8b8; stroke-width: 1; stroke-dasharray: 2 2; }
+    </style>
+  </defs>
+
+  <rect width="760" height="520" fill="#ece9d8"/>
+
+  <!-- listings (exists; grey rows are planned columns) -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="40" width="220" height="294" rx="6" fill="url(#blue)" stroke="#4f6fc8"/>
+    <rect x="44" y="66" width="212" height="264" class="body"/>
+  </g>
+  <text x="50" y="58" class="head">listings</text>
+  <text x="50" y="82" class="pk">id</text>
+  <text x="50" y="98">name</text>
+  <text x="50" y="114">area</text>
+  <text x="50" y="130">type</text>
+  <text x="50" y="146">distance_km</text>
+  <text x="50" y="162">rent</text>
+  <text x="50" y="178">rating</text>
+  <text x="50" y="194">created_at</text>
+  <line x1="48" x2="252" y1="198" y2="198" class="sep"/>
+  <text x="50" y="210" class="plan">rating_count</text>
+  <text x="50" y="226" class="plan">contact</text>
+  <text x="50" y="242" class="plan">amenities</text>
+  <text x="50" y="258" class="plan">school</text>
+  <text x="50" y="274" class="plan">description</text>
+  <text x="50" y="290" class="plan">maps_url</text>
+  <text x="50" y="306" class="plan">owner_id</text>
+  <text x="50" y="322" class="plan">status</text>
+
+  <!-- saved (planned) -->
+  <g filter="url(#shadow)">
+    <rect x="330" y="170" width="170" height="86" rx="6" fill="url(#grey)" stroke="#7a849c"/>
+    <rect x="334" y="196" width="162" height="56" class="body" style="stroke:#7a849c"/>
+  </g>
+  <text x="340" y="188" class="head">saved</text>
+  <text x="340" y="212" class="pk plan">user_id</text>
+  <text x="340" y="228" class="pk plan">listing_id</text>
+  <text x="340" y="244" class="plan">created_at</text>
+
+  <!-- photos (planned) -->
+  <g filter="url(#shadow)">
+    <rect x="330" y="300" width="170" height="102" rx="6" fill="url(#grey)" stroke="#7a849c"/>
+    <rect x="334" y="326" width="162" height="72" class="body" style="stroke:#7a849c"/>
+  </g>
+  <text x="340" y="318" class="head">photos</text>
+  <text x="340" y="342" class="pk plan">id</text>
+  <text x="340" y="358" class="plan">listing_id</text>
+  <text x="340" y="374" class="plan">file</text>
+  <text x="340" y="390" class="plan">credit</text>
+
+  <!-- users (planned, made by Better Auth) -->
+  <g filter="url(#shadow)">
+    <rect x="560" y="40" width="170" height="102" rx="6" fill="url(#grey)" stroke="#7a849c"/>
+    <rect x="564" y="66" width="162" height="72" class="body" style="stroke:#7a849c"/>
+  </g>
+  <text x="570" y="58" class="head">users</text>
+  <text x="570" y="82" class="pk plan">id</text>
+  <text x="570" y="98" class="plan">email</text>
+  <text x="570" y="114" class="plan">name</text>
+  <text x="570" y="130" class="plan">role</text>
+
+  <!-- links: a dot at each end; each line runs from a column to the key it points at -->
+  <!-- saved.listing_id -> listings.id -->
+  <path d="M330 224H295V78H260" class="link"/>
+  <!-- photos.listing_id -> listings.id (joins the same line) -->
+  <path d="M330 354H295V224" class="link"/>
+  <!-- saved.user_id -> users.id -->
+  <path d="M500 208H530V78H560" class="link"/>
+  <!-- listings.owner_id -> users.id (runs round the bottom) -->
+  <path d="M40 302H22V440H645V142" class="link"/>
+  <g fill="#000">
+    <circle cx="260" cy="78" r="2.5"/>
+    <circle cx="330" cy="224" r="2.5"/>
+    <circle cx="330" cy="354" r="2.5"/>
+    <circle cx="500" cy="208" r="2.5"/>
+    <circle cx="560" cy="78" r="2.5"/>
+    <circle cx="40" cy="302" r="2.5"/>
+    <circle cx="645" cy="142" r="2.5"/>
+  </g>
+
+  <!-- legend -->
+  <g>
+    <rect x="40" y="476" width="34" height="14" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+    <text x="82" y="487">exists</text>
+    <rect x="140" y="476" width="34" height="14" rx="3" fill="url(#grey)" stroke="#7a849c"/>
+    <text x="182" y="487">planned table</text>
+    <text x="290" y="487" class="plan">grey name</text>
+    <text x="356" y="487">= planned column</text>
+    <text x="480" y="487" class="pk">bold</text>
+    <text x="512" y="487">= key</text>
+    <text x="40" y="508" style="font-size:11px">PostgreSQL 19, database "dormnamo". Types and rules: docs/schema.md</text>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+# Database schema
+
+The shape of the DormNamo database: its tables, their columns and the rules the database itself enforces. The SQL that creates it lives in `server/sql/`, one numbered file per change. This file explains it; the SQL is the truth.
+
+- **Database:** PostgreSQL 19, database `dormnamo`, owned by the user `dormnamo`.
+- **Names:** tables and columns are `snake_case`. The API turns them into `camelCase` (see [api.md](api.md)).
+
+## `listings`
+
+One row per place a student can rent. Created by `server/sql/001_listings.sql`.
+
+| Column | Type | Rule | Meaning |
+| --- | --- | --- | --- |
+| `id` | `serial` | Primary key | Set by the database, never changes |
+| `name` | `text` | `NOT NULL` | The place's name |
+| `area` | `text` | | Barangay or street, e.g. "Tibanga" |
+| `type` | `text` | `NOT NULL`, one of `Dormitory`, `Boarding house`, `Apartment` | |
+| `distance_km` | `numeric(4,2)` | | Straight-line from MSU-IIT, up to 99.99 km |
+| `rent` | `integer` | Greater than 0 | Pesos per month. `NULL` = not published |
+| `rating` | `numeric(2,1)` | | Google Maps rating, e.g. 4.3 |
+| `created_at` | `timestamptz` | `NOT NULL`, defaults to now | When the row was added |
+
+**Why the rules sit in the database:** the server checks input too, but the database is the last guard. A bug in the server still cannot save a negative rent or an unknown type.
+
+**Why rent can be `NULL`:** most owners don't publish a price. `NULL` says "unknown". `0` would say "free", which is a lie.
+
+## Planned
+
+| Migration | Change |
+| --- | --- |
+| `002_listing_details.sql` | Add `rating_count`, `contact`, `amenities text[]`, `school`, `description`, `maps_url` to `listings` |
+| `003_import_listings.sql` | Import the 13 real places; remove the test rows |
+| Later | `owner_id` and `status` on `listings`; Better Auth's user and session tables; `saved`; `photos`; `messages` |
+
+## Rules for changing it
+
+1. Write a new numbered file in `server/sql/`. Never edit one that has run.
+2. Run it as the app user: `psql -U dormnamo -d dormnamo -h localhost -f server/sql/00N_name.sql`
+3. Update this file and, if the API changes, [api.md](api.md).

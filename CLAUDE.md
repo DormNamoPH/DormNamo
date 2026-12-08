@@ -16,7 +16,6 @@ Docs: `docs/specs.md` (plan, data model, API, milestones), `docs/architecture.md
 - `server/`: backend, Node + Hono + `pg` on local PostgreSQL 19 (database and user `dormnamo`).
   - `cd server && npm run dev` serves on http://localhost:8787. Secrets in `server/.env` (git-ignored; restart after changing it).
   - Migrations: numbered `server/sql/00N_name.sql`, run by the owner with `psql -U dormnamo -d dormnamo -h localhost -f ...`. Never edit one that has run; fix forward with a new file.
-- Root `index.html`, `shared/`, `img/`, `health.html`: the old static site, kept only until the React version is accepted. Don't build on it.
 
 No test runner yet. Verify UI with Playwright (Chromium) at 1440, 1024, 390 and 360 px.
 

@@ -8,8 +8,8 @@ const USE_API = false;
 
 const TIMEOUT_MS = 2000; // after this the page gives up on the API and keeps HOUSES
 
-// Converts one row from GET /api/listings to the short keys the components read (see houses.js).
-// pg returns numeric columns as strings ("0.40"), hence Number().
+// Converts one item from GET /api/listings (shape in docs/api.md) to the short keys the
+// components read (see houses.js). The server already sends camelCase keys and real numbers.
 function fromApi(row) {
   return {
     id: row.id,
@@ -17,14 +17,14 @@ function fromApi(row) {
     a: row.area ?? "",
     t: row.type,
     s: row.school ?? "MSU-IIT",
-    d: Number(row.distance_km),
+    d: row.distanceKm,
     p: row.rent, // null stays null: never invent rent
-    r: row.rating == null ? null : Number(row.rating),
-    rc: row.rating_count ?? 0,
+    r: row.rating,
+    rc: row.ratingCount ?? 0,
     am: row.amenities ?? [],
     ds: row.description ?? "",
     c: row.contact ?? "",
-    map: row.maps_url ?? "",
+    map: row.mapsUrl ?? "",
   };
 }
 
