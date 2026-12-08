@@ -78,6 +78,7 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
 | `mapsUrl` | string or `null` | Link to the place on Google Maps, `http` or `https` only |
 | `status` | string | `draft`, `pending` or `published`. This route only ever returns `published` |
 | `reviewNote` | string or `null` | Why an admin sent it back. Only ever set on a `draft`; cleared when it is submitted or published |
+| `canMessage` | boolean | A landowner on DormNamo answers messages about it. `false` for the places taken from Google Maps. The owner's id is never sent |
 
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
@@ -248,6 +249,60 @@ Changes a place.
 - **401:** not signed in. **403:** not your listing. **404:** no listing with that id.
 
 An owner's edit puts the listing back to `pending`, so a checked listing cannot be quietly swapped for something else after approval. A `draft` stays a `draft` (send it with `/submit`). An admin's edit leaves the status alone. The 13 places taken from Google Maps have no owner, so only an admin can edit those.
+
+## Messages
+
+Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text; offers, tenant groups and photos come later and use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
+
+Sending is limited to 60 messages an hour per account: past that, `429` with `{ "error": "That is a lot of messages in one hour..." }`.
+
+### POST /api/listings/:id/interest
+
+"I'm interested · Message". Opens the chat with the place's landowner, or reopens it: one chat per student per place.
+
+- **Who:** anyone signed in except the listing's own landowner.
+- **Input (JSON):** `{ "note": "..." }`, optional, up to 2000 characters.
+- **201:** `{ "threadId": 7, "isNew": true }`. A new chat starts with an `interest` message naming the place (carrying the note, if any).
+- **200:** `{ "threadId": 7, "isNew": false }`. The chat already existed; a note, if sent, is added as a text message.
+- **401:** not signed in. **404:** no live listing with that id.
+- **409:** the place has no landowner on DormNamo (`canMessage` is `false`), or it is your own.
+
+### GET /api/threads
+
+Every chat you are in, newest activity first.
+
+```json
+[{
+  "id": 7, "kind": "dm", "status": "inquiry", "myRole": "student", "updatedAt": "...", "unread": 2,
+  "other": { "name": "Maria", "role": "owner" },
+  "listing": { "id": 12, "name": "Sunrise Boarding House", "rent": 3500, "area": "Tibanga", "type": "Dormitory", "photo": "https://..." },
+  "last": { "kind": "text", "body": "Is there a curfew?", "mine": false, "at": "..." }
+}]
+```
+
+`kind` is `dm` (phase 1) or `group` (phase 3). `status` is the deal: `inquiry`, `negotiating`, `agreed` or `declined`; `null` for a group. `other` shows a name only, never an email. `unread` counts messages from others since you last opened the chat.
+
+- **401:** not signed in.
+
+### GET /api/threads/:id/messages
+
+The messages of one chat, oldest first (up to 500). `?after=<id>` returns only newer ones, which is how an open chat checks for replies. Opening a chat marks it read for you.
+
+```json
+[{ "id": 31, "kind": "text", "body": "Hello", "data": {}, "mine": true, "senderName": "Juan", "at": "..." }]
+```
+
+`kind` is `text`, `interest` (`data`: `{ "listingId", "name" }`), and later `offer`, `system` and `photo`.
+
+- **401:** not signed in. **404:** no such chat, or not yours.
+
+### POST /api/threads/:id/messages
+
+Sends a text message.
+
+- **Input (JSON):** `{ "body": "..." }`, 1 to 2000 characters after trimming.
+- **201:** the message, in the shape above.
+- **400:** empty or too long. **401:** not signed in. **404:** no such chat, or not yours. **429:** over the hourly limit.
 
 ## Logins
 

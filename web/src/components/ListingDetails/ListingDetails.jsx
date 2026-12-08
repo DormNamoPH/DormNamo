@@ -5,6 +5,8 @@ import PhotoViewer from "./PhotoViewer.jsx";
 import { ratingScore } from "../../lib/filters.js";
 import { shotsFor } from "../../lib/photos.js";
 import { distanceText, formatPeso, hasPhone, refNo, reviewsText, telHref } from "../../lib/format.js";
+import { startInterest } from "../../hooks/useInbox.js";
+import { go } from "../../hooks/useRoute.js";
 import "./ListingDetails.css";
 
 // A labelled block. The gold dash is the brand mark that starts every section. `soon` marks a
@@ -42,8 +44,28 @@ function useCopied() {
 
 // Everything there is to say about one listing: the photos, the price, the one action, then a
 // labelled section per question a student asks. One component, every dorm.
-export default function ListingDetails({ listing: h, saved, onToggleSave, headingId = "ldTitle" }) {
+// `user`, `isMine` and `onAuth` are for messaging: only a place with a landowner on DormNamo
+// (h.cm) can be messaged, and not by its own landowner.
+export default function ListingDetails({ listing: h, saved, onToggleSave, user, isMine, onAuth, headingId = "ldTitle" }) {
   const [copied, copy] = useCopied();
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState("");
+
+  // "I'm interested · Message": open (or reopen) the chat with the landowner, then go to it.
+  // A guest signs in first; the button works once they are back.
+  async function interested() {
+    if (!user) return onAuth("signin");
+    setAsking(true);
+    setAskError("");
+    try {
+      const threadId = await startInterest(h.id);
+      go(`#/messages/${threadId}`);
+    } catch (err) {
+      setAskError(err.message);
+    } finally {
+      setAsking(false);
+    }
+  }
   const [viewer, setViewer] = useState(null); // which photo the viewer opened on, or null
 
   const shots = shotsFor(h);
@@ -143,10 +165,13 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, headin
 
           {/* Messaging is not built. Say so plainly and point at the phone that does work. */}
           <Section label="Landowner" soon>
+            {/* "soon" is the owner's profile; messaging already works for owners on DormNamo */}
             <p className="ld-none">
-              {phone
-                ? `This owner is not on DormNamo yet, so you cannot message them here. Call or text ${h.c} instead.`
-                : "This owner is not on DormNamo yet, and no phone is listed. The Google Maps page is the only way through for now."}
+              {h.cm
+                ? "Listed by its landowner on DormNamo. Use I'm interested · Message to ask them anything."
+                : phone
+                  ? `This owner is not on DormNamo yet, so you cannot message them here. Call or text ${h.c} instead.`
+                  : "This owner is not on DormNamo yet, and no phone is listed. The Google Maps page is the only way through for now."}
             </p>
           </Section>
 
@@ -188,6 +213,22 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, headin
               </p>
             ) : (
               <p className="ld-rent ld-rent-none">Rate on request</p>
+            )}
+
+            {/* the room page's one main action, when there is someone on DormNamo to answer */}
+            {h.cm &&
+              (isMine ? (
+                <p className="ld-card-note">This is your listing. Students' messages arrive in Messages.</p>
+              ) : (
+                <button type="button" className="btn btn-gold ld-call" disabled={asking} onClick={interested}>
+                  <Icon name="message" />
+                  {asking ? "Opening the chat…" : "I'm interested · Message"}
+                </button>
+              ))}
+            {askError && (
+              <p className="ld-card-err" role="alert">
+                {askError}
+              </p>
             )}
 
             {phone ? (

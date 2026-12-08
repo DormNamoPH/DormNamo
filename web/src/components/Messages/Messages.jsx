@@ -1,0 +1,309 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Icon from "../Icon/Icon.jsx";
+import { formatPeso } from "../../lib/format.js";
+import { samplePhotoFor } from "../../lib/photos.js";
+import { roomHref } from "../../hooks/useRoute.js";
+import "./Messages.css";
+
+// The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
+// Conversations on the left, the open chat on the right. On a phone only one shows at a time:
+// the list, or the chat with a way back. Phase 1 is text; offers and tenant groups come later.
+// `threads` is useThreads(), `chat` is useChat() for the open conversation.
+
+const TABS = [
+  ["all", "All"],
+  ["dm", "Direct"],
+  ["group", "Groups"],
+];
+const STEPS = ["Interested", "Negotiating", "Agreed · tenant group"];
+const STEP_AT = { inquiry: 0, negotiating: 1, agreed: 2 };
+const ROLE = { owner: "Landowner", student: "Student" };
+
+const timeFmt = new Intl.DateTimeFormat("en-PH", { hour: "numeric", minute: "2-digit" });
+const dateFmt = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric" });
+const dayFmt = new Intl.DateTimeFormat("en-PH", { weekday: "long", month: "long", day: "numeric" });
+
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+
+// "3:41 PM" today, "Dec 3" before: a list row only has room for one short stamp
+function when(at) {
+  const d = new Date(at);
+  return sameDay(d, new Date()) ? timeFmt.format(d) : dateFmt.format(d);
+}
+
+// The line between days in a chat
+function dayLabel(at) {
+  const d = new Date(at);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (sameDay(d, today)) return "Today";
+  if (sameDay(d, yesterday)) return "Yesterday";
+  return dayFmt.format(d);
+}
+
+// What a list row says about the last message
+function preview(t) {
+  const m = t.last;
+  if (!m) return "";
+  const who = m.mine ? "You: " : "";
+  if (m.kind === "interest") return `${who}Interested in ${t.listing.name}`;
+  return who + m.body;
+}
+
+function Avatar({ name }) {
+  return (
+    <span className="mx-av" aria-hidden="true">
+      {(name || "?").trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+export default function Messages({ user, threadId, onAuth, threads, chat }) {
+  const [filter, setFilter] = useState("all");
+  const open = threadId ? threads.rows.find((t) => t.id === threadId) : null;
+  const shown = threads.rows.filter((t) => filter === "all" || t.kind === filter);
+  const count = (k) => threads.rows.filter((t) => k === "all" || t.kind === k).length;
+
+  return (
+    <section className="mx" aria-label="Messages">
+      <div className={threadId ? "mx-grid is-open" : "mx-grid"}>
+        <aside className="mx-side" aria-label="Conversations">
+          <div className="mx-side-h">
+            <h1>Messages</h1>
+            <div className="mx-tabs" role="tablist" aria-label="Show">
+              {TABS.map(([k, label]) => (
+                <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
+                  {label} <span>{count(k)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mx-list">
+            {user && !threads.ready && <p className="mx-none">Loading…</p>}
+            {shown.map((t) => (
+              <a key={t.id} className="mx-item" href={`#/messages/${t.id}`} aria-current={t.id === threadId ? "true" : undefined}>
+                <Avatar name={t.other?.name} />
+                <span className="mx-it">
+                  <span className="mx-it-h">
+                    <b>{t.other?.name ?? t.listing.name}</b>
+                    <small>{t.last ? when(t.last.at) : ""}</small>
+                  </span>
+                  <small className="mx-sub">
+                    {t.myRole === "owner" ? `Interested in your ${t.listing.name}` : `About ${t.listing.name}`}
+                  </small>
+                  <span className={t.unread ? "mx-prev is-new" : "mx-prev"}>{preview(t)}</span>
+                </span>
+                {t.unread > 0 && (
+                  <span className="mx-dot">
+                    {t.unread}
+                    <span className="visually-hidden"> unread</span>
+                  </span>
+                )}
+              </a>
+            ))}
+            {(!user || threads.ready) && shown.length === 0 && (
+              <div className="mx-none">
+                <Icon name="message" />
+                <p>
+                  {filter === "group" ? (
+                    "No tenant groups yet. When a landowner and a student agree a deal, the student joins that place's group chat."
+                  ) : (
+                    <>
+                      No conversations yet. Open a place listed by its landowner and tap <b>I'm interested · Message</b>.
+                    </>
+                  )}
+                </p>
+                <a className="btn btn-blue mx-browse" href="#rooms">
+                  Browse rooms
+                </a>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <div className="mx-chat">
+          {!user ? (
+            <div className="mx-empty">
+              <Icon name="message" />
+              <h2>Messages need an account</h2>
+              <p>Guests can't receive replies. Create a free account to message landowners about their places.</p>
+              <div className="mx-empty-acts">
+                <button type="button" className="btn btn-gold" onClick={() => onAuth("signup")}>
+                  Create account
+                </button>
+                <button type="button" className="mx-link" onClick={() => onAuth("signin")}>
+                  Sign in
+                </button>
+              </div>
+            </div>
+          ) : !threadId ? (
+            <div className="mx-empty">
+              <Icon name="message" />
+              <h2>Your conversations</h2>
+              <p>Pick one on the left to read it and reply.</p>
+            </div>
+          ) : chat.missing ? (
+            <div className="mx-empty">
+              <h2>That conversation is not here</h2>
+              <p>It may have been removed, or the link is not yours to open.</p>
+              <a className="mx-link" href="#/messages">
+                Back to your conversations
+              </a>
+            </div>
+          ) : (
+            <Chat key={threadId} thread={open} chat={chat} onSent={threads.refresh} />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// One open conversation: who, which place, how far the deal is, the messages and the box.
+function Chat({ thread: t, chat, onSent }) {
+  const logRef = useRef(null);
+  const boxRef = useRef(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  // The newest message stays in view: on opening, and whenever one arrives. Before paint, so
+  // the chat never shows its top for a frame and then jumps.
+  const count = chat.rows.length;
+  useLayoutEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [count]);
+
+  // A message arrived (or left): refresh the list too, so its last line and order match the
+  // chat instead of waiting for the list's own slower check.
+  useEffect(() => {
+    if (count) onSent();
+    // onSent is a new function each render; only a change in the count should refresh
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+
+  async function send(e) {
+    e?.preventDefault();
+    const body = text.trim();
+    if (!body || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await chat.send(body);
+      setText("");
+      boxRef.current?.focus(); // the count change above refreshes the list
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Enter sends; Shift+Enter makes a new line, as in every messenger
+  function onKey(e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
+  }
+
+  const at = t ? STEP_AT[t.status] : undefined;
+  const thumb = t ? (t.listing.photo ?? samplePhotoFor({ id: t.listing.id }).src) : null;
+
+  // a day line goes before the first message of each day
+  const newDay = chat.rows.map((m, i) => i === 0 || dayLabel(m.at) !== dayLabel(chat.rows[i - 1].at));
+
+  return (
+    <>
+      <header className="mx-h">
+        <a className="mx-back" href="#/messages" aria-label="Back to conversations">
+          <Icon name="chevron" />
+        </a>
+        <Avatar name={t?.other?.name} />
+        <div className="mx-h-t">
+          <b>{t?.other?.name ?? "Conversation"}</b>
+          {t?.other && <small>{ROLE[t.other.role]}</small>}
+        </div>
+      </header>
+
+      {t && (
+        <div className="mx-place">
+          <a className="mx-place-b" href={roomHref({ id: t.listing.id, n: t.listing.name })}>
+            <img src={thumb} alt="" />
+            <span>
+              <b>{t.listing.name}</b>
+              <small>{t.listing.rent == null ? "Rate on request" : `${formatPeso(t.listing.rent)} a month listed`}</small>
+            </span>
+          </a>
+          {t.kind === "dm" && (
+            <ol className={t.status === "declined" ? "mx-steps is-closed" : "mx-steps"} aria-label="Deal progress">
+              {STEPS.map((s, i) => (
+                <li key={s} className={i < at ? "is-done" : i === at ? "is-on" : ""} aria-current={i === at ? "step" : undefined}>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+
+      {/* aria-live: a reply that arrives while the chat is open is read out */}
+      <div className="mx-log" ref={logRef} aria-live="polite">
+        {!chat.ready && <p className="mx-sys">Loading…</p>}
+        {chat.rows.map((m, i) => {
+          return (
+            <div key={m.id}>
+              {newDay[i] && (
+                <p className="mx-day">
+                  <span>{dayLabel(m.at)}</span>
+                </p>
+              )}
+              {m.kind === "system" ? (
+                <p className="mx-sys">{m.body}</p>
+              ) : (
+                <div className={m.mine ? "mx-msg is-mine" : "mx-msg"}>
+                  {m.kind === "interest" ? (
+                    <div className="mx-card">
+                      <span className="mx-card-k">
+                        <Icon name="heart" />
+                        Interested in this place
+                      </span>
+                      <b>{m.data?.name ?? t?.listing.name}</b>
+                      {m.body && <p>{m.body}</p>}
+                    </div>
+                  ) : (
+                    <p className="mx-bub">{m.body}</p>
+                  )}
+                  <small className="mx-at">{timeFmt.format(new Date(m.at))}</small>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {chat.ready && chat.rows.length === 0 && <p className="mx-sys">Say hello</p>}
+      </div>
+
+      <form className="mx-comp" onSubmit={send}>
+        <label className="visually-hidden" htmlFor="mxText">
+          Message
+        </label>
+        <textarea
+          id="mxText"
+          ref={boxRef}
+          rows={1}
+          maxLength={2000}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={onKey}
+          placeholder="Write a message"
+        />
+        <button type="submit" className="mx-send" disabled={busy || !text.trim()} aria-label="Send">
+          <Icon name="send" />
+        </button>
+      </form>
+      <p className="mx-err" role="alert">
+        {error}
+      </p>
+    </>
+  );
+}

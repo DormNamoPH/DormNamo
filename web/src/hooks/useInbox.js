@@ -1,0 +1,109 @@
+import { useEffect, useState } from "react";
+
+// Messages, from the server. Contract: docs/api.md, "Messages".
+// The server cannot push a new message to the page, so the page asks again on a timer while
+// Messages is open: the list every 15 s, the open chat every 5 s (asking only for newer messages).
+const LIST_EVERY = 15000;
+const CHAT_EVERY = 5000;
+
+async function ask(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Could not reach DormNamo. Check your connection.");
+  return data;
+}
+
+// "I'm interested · Message": opens (or reopens) the chat about a place. Returns the chat's id.
+export async function startInterest(listingId, note = "") {
+  const data = await ask(`/api/listings/${listingId}/interest`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(note ? { note } : {}),
+  });
+  return data.threadId;
+}
+
+// Every chat the signed-in person is in. `active` is true while the Messages page is open,
+// which is the only time it keeps checking.
+export function useThreads(user, active) {
+  const userId = user?.id ?? null;
+  // kept with whose they are, so a new sign-in never shows the last person's chats
+  const [loaded, setLoaded] = useState({ userId: null, rows: [] });
+  const [tick, setTick] = useState(0); // bumped to fetch again at once (after sending)
+
+  const theirs = loaded.userId === userId;
+  const rows = theirs ? loaded.rows : [];
+  const ready = theirs || !userId;
+
+  useEffect(() => {
+    if (!userId || !active) return;
+    let live = true;
+    const load = () =>
+      ask("/api/threads")
+        .then((data) => live && setLoaded({ userId, rows: Array.isArray(data) ? data : [] }))
+        .catch(() => live && setLoaded((l) => (l.userId === userId ? l : { userId, rows: [] })));
+    load();
+    const timer = setInterval(load, LIST_EVERY);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [userId, active, tick]);
+
+  return { rows, ready, refresh: () => setTick((n) => n + 1) };
+}
+
+// The messages of one open chat, kept fresh. `threadId` null means no chat is open.
+export function useChat(threadId, user) {
+  const userId = user?.id ?? null;
+  // kept with the chat they belong to, so switching chats never flashes the last one
+  const [loaded, setLoaded] = useState({ key: null, rows: [], missing: false });
+  const key = threadId && userId ? `${userId}:${threadId}` : null;
+
+  const mine = loaded.key === key;
+  const rows = mine ? loaded.rows : [];
+  const ready = mine || !key;
+  const missing = mine && loaded.missing;
+
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    let last = 0; // the newest message id we have: the timer only asks for newer ones
+    const load = () =>
+      ask(`/api/threads/${threadId}/messages?after=${last}`)
+        .then((data) => {
+          if (!live || !Array.isArray(data)) return;
+          if (data.length) last = data[data.length - 1].id;
+          // merged by id: a message this page just sent arrives again here, and must not show twice
+          setLoaded((l) => {
+            const have = l.key === key ? l.rows : [];
+            const fresh = data.filter((d) => !have.some((r) => r.id === d.id));
+            return { key, rows: [...have, ...fresh], missing: false };
+          });
+        })
+        .catch(() => {
+          // not found, or not yours: say so instead of spinning forever
+          if (live) setLoaded((l) => (l.key === key ? l : { key, rows: [], missing: true }));
+        });
+    load();
+    const timer = setInterval(load, CHAT_EVERY);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [key, threadId]);
+
+  // Sends a message and shows it at once from the server's answer. The timer will fetch it
+  // again (it asks for everything after the newest id it saw itself); the merge above skips it.
+  async function send(body) {
+    const m = await ask(`/api/threads/${threadId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body }),
+    });
+    setLoaded((l) => (l.key === key && !l.rows.some((r) => r.id === m.id) ? { ...l, rows: [...l.rows, m] } : l));
+    return m;
+  }
+
+  return { rows, ready, missing, send };
+}

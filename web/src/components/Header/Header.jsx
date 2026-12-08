@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import "./Header.css";
 
-// Discover and Messages have no page yet, so they are buttons that do nothing (aria-disabled),
-// not dead links.
+// Discover has no page yet, so it is a button that does nothing (aria-disabled), not a dead link.
 function SoonTab({ icon, label }) {
   return (
     <button className="tab" type="button" aria-disabled="true" title={`${label}: coming soon`}>
@@ -20,6 +19,8 @@ const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
 // `onReview()` opens the admin's queue. `route` says which tab is the current page.
 export default function Header({ auth, route, onAuth, onReview }) {
   const onLandowners = route.name === "landowners";
+  const onMessages = route.name === "messages";
+  const onRooms = !onLandowners && !onMessages;
   const { user, ready } = auth;
   // only landowners can add a place, so only they see "My listings"
   const canList = user?.role === "owner" || user?.role === "admin";
@@ -74,7 +75,7 @@ export default function Header({ auth, route, onAuth, onReview }) {
         </a>
 
         <nav className="tabs" aria-label="Main">
-          <a className="tab" href="#rooms" aria-current={onLandowners ? undefined : "page"}>
+          <a className="tab" href="#rooms" aria-current={onRooms ? "page" : undefined}>
             <Icon name="home" className="ti" />
             <span className="tl">Rooms</span>
           </a>
@@ -83,7 +84,10 @@ export default function Header({ auth, route, onAuth, onReview }) {
             <Icon name="people" className="ti" />
             <span className="tl">Landowners</span>
           </a>
-          <SoonTab icon="message" label="Messages" />
+          <a className="tab" href="#/messages" aria-current={onMessages ? "page" : undefined}>
+            <Icon name="message" className="ti" />
+            <span className="tl">Messages</span>
+          </a>
         </nav>
 
         <div className="nav-r">

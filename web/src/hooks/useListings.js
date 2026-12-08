@@ -25,6 +25,7 @@ function fromApi(row) {
     c: row.contact ?? "",
     map: row.mapsUrl ?? "",
     ph: row.photos ?? [], // the owner's own photos; empty means the stock area photo is used
+    cm: row.canMessage ?? false, // a landowner on DormNamo answers messages about it
   };
 }
 

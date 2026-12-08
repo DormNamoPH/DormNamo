@@ -9,11 +9,13 @@ import MyListings from "./components/MyListings/MyListings.jsx";
 import Review from "./components/Review/Review.jsx";
 import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
+import Messages from "./components/Messages/Messages.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useMyListings } from "./hooks/useMyListings.js";
 import { useReview } from "./hooks/useReview.js";
+import { useChat, useThreads } from "./hooks/useInbox.js";
 import { go, useRoute } from "./hooks/useRoute.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
@@ -38,6 +40,10 @@ export default function App() {
   }
   const mine = useMyListings(auth.user);
   const review = useReview(auth.user);
+  // Messages only checks the server while its page is open
+  const onMessages = route.name === "messages";
+  const threads = useThreads(auth.user, onMessages);
+  const chat = useChat(onMessages ? route.id : null, auth.user);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
@@ -100,7 +106,9 @@ export default function App() {
         onReview={() => setReviewOpen(true)}
       />
       <main id="top">
-        {route.name === "landowners" ? (
+        {onMessages ? (
+          <Messages user={auth.user} threadId={route.id} onAuth={openAuth} threads={threads} chat={chat} />
+        ) : route.name === "landowners" ? (
           <MyListings
             user={auth.user}
             isOwner={isOwner}
@@ -119,6 +127,9 @@ export default function App() {
             ready={ready}
             saved={room ? saved.isSaved(room.n) : false}
             onToggleSave={() => saved.toggle(room.n)}
+            user={auth.user}
+            isMine={room ? mine.rows.some((r) => r.id === room.id) : false}
+            onAuth={openAuth}
           />
         ) : (
           <>
@@ -158,7 +169,7 @@ export default function App() {
           review={review}
           onPublished={reload}
         />
-        {route.name !== "landowners" && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
+        {route.name !== "landowners" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
       </main>
       <Footer />
     </>

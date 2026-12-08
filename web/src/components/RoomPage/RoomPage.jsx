@@ -6,7 +6,7 @@ import "./RoomPage.css";
 
 // One dorm, on its own page, reached at #/room/<id>. The same component serves every listing:
 // the id in the address decides which one. A link can be shared, and Back works.
-export default function RoomPage({ listing: h, ready, saved, onToggleSave }) {
+export default function RoomPage({ listing: h, ready, saved, onToggleSave, user, isMine, onAuth }) {
   const title = useRef(null);
 
   // Arriving at a room starts at the top of it, not wherever the grid was left. This has to
@@ -56,7 +56,7 @@ export default function RoomPage({ listing: h, ready, saved, onToggleSave }) {
           {h.n}
         </h1>
 
-        <ListingDetails listing={h} saved={saved} onToggleSave={onToggleSave} />
+        <ListingDetails listing={h} saved={saved} onToggleSave={onToggleSave} user={user} isMine={isMine} onAuth={onAuth} />
 
         <p className="rp-foot">
           <button type="button" className="rp-foot-back" onClick={() => go("#/")}>

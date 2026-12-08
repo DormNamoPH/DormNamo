@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { db } from "./db.js";
 import { auth } from "./auth.js";
 import { listings } from "./listings.js";
+import { messages } from "./messages.js";
 
 const app = new Hono();
 
@@ -39,6 +40,9 @@ app.get("/api/me", async (c) => {
 
 // Reading and writing listings: see listings.js
 app.route("/", listings);
+
+// Chats between students and landowners: see messages.js
+app.route("/", messages);
 
 // The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));

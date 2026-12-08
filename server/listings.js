@@ -48,6 +48,8 @@ function toApi(r) {
     mapsUrl: r.maps_url,
     status: r.status,
     reviewNote: r.review_note ?? null, // why it was sent back; only ever set on a draft
+    // someone on DormNamo can answer messages about it. The owner's id itself stays private.
+    canMessage: r.owner_id != null,
   };
 }
 

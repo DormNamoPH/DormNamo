@@ -45,6 +45,16 @@ export const ListingEdit = fields
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to change." });
 
+// "I'm interested · Message": an optional first note to the landowner.
+export const Interest = z.strictObject({
+  note: text(2000).optional(),
+});
+
+// One chat message. Text only in phase 1; it must say something.
+export const NewMessage = z.strictObject({
+  body: text(2000).min(1),
+});
+
 // A photo Cloudinary has just accepted. The browser repeats back what Cloudinary told it;
 // the server checks the signature before believing any of it, so these rules only keep the
 // shape sane. See docs/api.md, "Photos".

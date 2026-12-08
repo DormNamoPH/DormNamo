@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 //   #/landowners           the landowner's page: their listings, or how to start listing
 //   #/landowners/new       the form for adding a place
 //   #/landowners/12/edit   the form for changing place 12
+//   #/messages             the messenger: your conversations
+//   #/messages/7           the messenger with conversation 7 open
 //
 // The back button works because changing the hash is a history entry the browser already keeps.
 
@@ -44,6 +46,9 @@ function read() {
   const edit = /^\/landowners\/(\d+)\/edit\/?$/.exec(hash);
   if (edit) return { name: "landowners", view: "edit", id: Number(edit[1]) };
   if (/^\/landowners\/?/.test(hash)) return { name: "landowners", view: "list" };
+  const chat = /^\/messages\/(\d+)\/?$/.exec(hash);
+  if (chat) return { name: "messages", id: Number(chat[1]) };
+  if (/^\/messages\/?$/.test(hash)) return { name: "messages", id: null };
   return { name: "home" };
 }
 
