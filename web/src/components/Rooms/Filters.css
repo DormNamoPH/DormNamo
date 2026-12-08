@@ -1,4 +1,4 @@
-/* Filters.css - the filter panel: search, Near, Max price, chips. Folds behind a button on phones. */
+/* Filters.css - the filter panel: search, Distance, Max price, chips. Folds behind a button on phones. */
 
 /* ---------- filter panel ---------- */
 .filters {
@@ -55,7 +55,7 @@
 }
 .f-body {
   display: grid;
-  gap: 24px;
+  gap: 20px;
 }
 .f-field {
   min-width: 0;
@@ -65,7 +65,7 @@
 }
 .f-lab {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   padding: 0;
   font-size: var(--fs-13);
   font-weight: var(--fw-bold);
@@ -76,8 +76,13 @@ legend.f-lab {
   float: left;
   width: 100%;
 }
+/* a quiet aside after a label: "straight line from MSU-IIT" */
+.f-lab span {
+  font-weight: var(--fw-body);
+}
 .f-note {
-  margin-top: 8px;
+  clear: both;
+  margin-top: 6px;
   font-size: var(--fs-12);
   line-height: 1.4;
   letter-spacing: var(--track-small);
@@ -214,13 +219,45 @@ legend.f-lab {
     0 1px 4px rgba(10, 47, 115, 0.28),
     0 0 0 1px rgba(10, 47, 115, 0.1);
 }
-.f-ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--fs-12);
-  letter-spacing: var(--track-small);
-  font-variant-numeric: tabular-nums;
+
+/* Distance: one row of segments on a light track; the chosen one is a white tab */
+.f-seg {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+.f-seg label {
+  display: grid;
+  cursor: pointer;
+}
+.f-seg span {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
   color: var(--mute);
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.f-seg label:hover span {
+  color: var(--ink);
+}
+.f-seg input:checked + span {
+  background: var(--bg);
+  color: var(--brand);
+  box-shadow: 0 1px 3px rgba(10, 47, 115, 0.14);
+}
+.f-seg input:focus-visible + span {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
 }
 
 /* chips: toggle buttons. Pressed = tinted with a blue edge and a check, never a solid fill */
@@ -296,8 +333,13 @@ legend.f-lab {
     height: 40px;
     min-height: 40px;
   }
+  .f-seg span {
+    min-height: 30px;
+  }
   .chip {
     min-height: 32px;
+    padding: 0 11px;
+    font-size: var(--fs-13);
   }
 }
 
@@ -354,6 +396,9 @@ legend.f-lab {
   }
   #fP {
     height: 44px;
+  }
+  .f-seg span {
+    min-height: 44px; /* a thumb-sized tap; the track's padding sits outside it */
   }
   .chip {
     min-height: 44px;

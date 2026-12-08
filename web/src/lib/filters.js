@@ -4,7 +4,15 @@
 export const PRICE_FLOOR = 500; // the Max price slider starts at ₱500
 export const BUDGETS = [1000, 1500, 2500, 4000]; // the hero's Budget menu
 
-export const NO_FILTERS = { q: "", near: "", max: null, types: [], am: [], sort: "rec" };
+export const NO_FILTERS = { q: "", near: "", within: null, max: null, types: [], am: [], sort: "rec" };
+
+// The Distance choices, in km from the listing's school. Straight-line, never walking.
+export const WITHIN = [
+  { value: null, label: "Any" },
+  { value: 0.5, label: "500 m" },
+  { value: 1, label: "1 km" },
+  { value: 2, label: "2 km" },
+];
 
 export const SORTS = [
   { value: "rec", label: "Recommended" },
@@ -37,6 +45,8 @@ export function roomTypes(listings) {
 export function matches(h, f) {
   if (f.q && !`${h.n} ${h.a}`.toLowerCase().includes(f.q.toLowerCase())) return false;
   if (f.near && h.s !== f.near) return false;
+  // Distance rule, like the budget rule: a place with no measured distance shows only at "Any"
+  if (f.within != null && (h.d == null || h.d > f.within)) return false;
   if (f.max != null && (h.p == null || h.p > f.max)) return false;
   if (f.types.length && !f.types.includes(h.t)) return false;
   return f.am.every((a) => (h.am || []).includes(a));
@@ -68,7 +78,7 @@ export function filterAndSort(listings, f) {
 }
 
 export function activeCount(f) {
-  return (f.q ? 1 : 0) + (f.near ? 1 : 0) + (f.max != null ? 1 : 0) + f.types.length + f.am.length;
+  return (f.q ? 1 : 0) + (f.near ? 1 : 0) + (f.within != null ? 1 : 0) + (f.max != null ? 1 : 0) + f.types.length + f.am.length;
 }
 
 const places = (n) => n + (n === 1 ? " place" : " places");
@@ -85,6 +95,8 @@ export function loosenHint(listings, f) {
   if (f.types.length) tries.push([{ types: [] }, (n) => `Open it up to every room type and ${places(n)} come back.`]);
   if (f.q)
     tries.push([{ q: "" }, (n) => `Nothing here is called “${f.q}”. Check the spelling, or clear the search box to see ${places(n)}.`]);
+  if (f.within != null)
+    tries.push([{ within: null }, (n) => `Set Distance back to Any and ${places(n)} come back. Some owners haven't given their distance yet.`]);
   if (f.near) tries.push([{ near: "" }, (n) => `Set Near back to Any school and ${places(n)} come back.`]);
 
   let best = null;
