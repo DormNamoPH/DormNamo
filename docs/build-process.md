@@ -53,7 +53,6 @@ The order after listings is the one already planned: photos, then saved state, m
 ## Who does what
 
 | Step | Agent |
-| --- | --- |
 | Migration, rules and their checks | `db-migrations` |
 | Browser module and page | `frontend-dev` |
 | Worker changes | `backend-dev` |

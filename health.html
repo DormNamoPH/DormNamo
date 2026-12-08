@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Health</title></head>
+<body>
+  <p>Server says: <strong id="out">checking…</strong></p>
+  <script>
+    fetch("/api/health")
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+      .then(function (t) { document.getElementById("out").textContent = t; })
+      .catch(function (e) { document.getElementById("out").textContent = "down (" + e + ")"; });
+  </script>
+</body>
+</html>

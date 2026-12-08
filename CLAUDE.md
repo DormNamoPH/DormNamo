@@ -1,31 +1,36 @@
-# CLAUDE2.md
+# CLAUDE.md
 
-Guidance for the map revamp on branch `main-2.0`. It adds to CLAUDE.md and does not replace it: read the "Maps and nearby places" section and the walking-routes convention there first. Delete this file, and the `@CLAUDE2.md` line in CLAUDE.md, when the branch merges.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Scope
+DormNamo helps students find rooms near MSU-IIT, Iligan City, and lets landowners list them. This repo is the rebuild on branch `revamp`; the original site lives on `main` and must not be touched. The owner is a first-year BSCS student: keep code short, readable and commented for why, not what.
 
-The map in the listing dialog: `shared/js/maps/maps.js` (`DNMaps`, ~1,150 lines), `shared/js/maps/nearby-core.js` (pure logic, UMD) and `shared/css/components/maps.css`. The pin tool (`pin/`) shares `maps.js` and `maps.css`, so a change there must still work on `pin/index.html`.
+Docs: `docs/specs.md` (plan, data model, API, milestones), `docs/architecture.md` (backend explained), `docs/frontend-explained.md` (React explained), `docs/build-process.md`.
 
-The goals of the revamp are not decided yet. The Figma file "DormNamo" is empty, so there is no design to follow; ask before inventing one.
+## Layout and commands
 
-## Contracts that must survive
+- `web/`: frontend, Vite + React, JSX only (no TypeScript yet).
+  - `cd web && npm run dev` serves on http://localhost:5173 and proxies `/api` to the backend.
+  - `npm run build` outputs `web/dist`; `npm run lint` runs oxlint. Both must pass.
+  - `src/components/<Name>/<Name>.jsx` + `<Name>.css`, `src/hooks/` (`use*`), `src/lib/` (pure logic: filters, sort, formatting), `src/data/houses.js` (the 13 listings), `src/styles/` (tokens, fonts, base).
+  - Shared page state (filters, open dialog) lives in `App.jsx` and flows down as props.
+- `server/`: backend, Node + Hono + `pg` on local PostgreSQL 19 (database and user `dormnamo`).
+  - `cd server && npm run dev` serves on http://localhost:8787. Secrets in `server/.env` (git-ignored; restart after changing it).
+  - Migrations: numbered `server/sql/00N_name.sql`, run by the owner with `psql -U dormnamo -d dormnamo -h localhost -f ...`. Never edit one that has run; fix forward with a new file.
+- Root `index.html`, `shared/`, `img/`, `health.html`: the old static site, kept only until the React version is accepted. Don't build on it.
 
-- **Public API.** `details.js` calls `DNMaps.section(h)` while building the dialog HTML and `DNMaps.mount(h)` ~300 ms after `showModal()`. `pin-tool.js` uses `DNMaps.loadLeaflet()` and `DNMaps.PIN_DRAFTS`. `nearby` and `applyPins` are also exported. Keep these names and signatures, or update every caller in the same change.
-- **Fails soft.** No key, no coordinates, a slow or failing Overpass, OSRM or worker: the dialog still opens and shows a message.
-- **Providers.** Leaflet + OpenStreetMap with no Maps key (the live setup); Google only with keys. With Google, one `google.maps.Map` per page, its canvas moved between dialogs, because each new Map is a billed load.
-- **Data order.** Pins win (`pins.js`, then `dn:pinDrafts`, then `lat`/`lng` in `data.js`). Nearby places come from `nearby-snapshot.js` while the pin hasn't moved; live Overpass is a fallback. Results are memoized and kept in `sessionStorage` for an hour.
-- **Credits.** "© OpenStreetMap contributors" and "Routes © FOSSGIS / OSRM" stay visible.
-- **Links.** `open` is shadowed by `details.js`: open URLs with `openLink` (an `<a target=_blank>`), never `open()` or an inline `onclick`.
-- **Escaping.** Place names and addresses from OSM or Google go through `esc()` before `innerHTML`.
-- **Phones.** No sideways scroll at 360 and 390 px; the map must not trap page scrolling on touch.
-- **nearby-core.js** stays free of the DOM and of ES-module syntax: the worker and tests import it as CommonJS.
+No test runner yet. Verify UI with Playwright (Chromium) at 1440, 1024, 390 and 360 px.
 
-## Checks
+## Rules
 
-- `npm test`, mainly `tests/nearby-core.test.mjs`, `tests/osm.test.mjs` and `tests/worker.test.mjs`. New parsing or formatting logic goes in `nearby-core.js` with a test there.
-- Open a listing dialog on Rooms and Discover, and the pin tool, through Live Server, at desktop and 360 px.
-- If the worker's `/nearby` response changes, update `worker/nearby.mjs` and `tests/worker.test.mjs` together, then `npm run worker:deploy`.
+- **Never invent rent.** No published rent is `null` and shows "Rate on request"; with a budget filter on, those listings are hidden, not guessed into range.
+- **Distances are straight-line** from campus. Never call them walking distances.
+- **Server is the authority.** The browser never talks to the database; the server checks login, ownership and every field (zod, planned). SQL always uses `$1` placeholders.
+- **No `dangerouslySetInnerHTML`.** Listing text comes from owners and outside sources.
+- **No new libraries without the owner's approval.** Suggest options with a recommendation and trade-offs first. Frontend is `react` + `react-dom` only.
+- **`USE_API = false`** in `web/src/hooks/useListings.js` until migrations 002/003 give the table every card field; it falls back to `houses.js` when the API fails.
+- **Look:** Apple-style restraint with the DormNamo blue and gold; Bricolage Grotesque headings, Figtree text, self-hosted. Gold marks the one main action per screen. No sideways scroll at 360 and 390 px. Keyboard and screen-reader support stays as built (dropdowns, dialog, moving strip with pause).
+- Don't commit or push unless asked.
 
 ## Agents
 
-`frontend-dev` builds, `test-writer` extends the tests above, `security-reviewer` checks the diff (escaping, links, new third-party scripts or tiles). `backend-dev` only if the worker changes.
+The owner names the agent to use; otherwise do the work directly. `frontend-dev` for `web/`, `backend-dev` for `server/`, `db-migrations` for `server/sql/`, `test-writer` for tests, `security-reviewer` to check a diff.

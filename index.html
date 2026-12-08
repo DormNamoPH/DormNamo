@@ -7,6 +7,7 @@
   <meta name="description" content="Compare boarding houses and dorms near MSU-IIT, Iligan City, by price, distance and what reviewers say.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2032%22%3E%3Cpath%20d%3D%22M3%2028.4V14a11%2011%200%200%201%2022%200v14.4a1.6%201.6%200%200%201-1.6%201.6H4.6A1.6%201.6%200%200%201%203%2028.4z%22%20fill%3D%22%230a47a9%22%2F%3E%3Cpath%20d%3D%22M14%206.2V30%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2210.9%22%20cy%3D%2218.6%22%20r%3D%221.45%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2217.1%22%20cy%3D%2218.6%22%20r%3D%221.45%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="shared/css/tokens.css">
+  <link rel="stylesheet" href="shared/css/fonts.css">
   <link rel="stylesheet" href="shared/css/base.css">
   <link rel="stylesheet" href="shared/css/home.css">
 </head>
@@ -20,18 +21,29 @@
           <g class="dn-leaf dn-l"><path class="dn-arch" d="M3 28.4V14A11 11 0 0 1 13.2 3.03V30H4.6A1.6 1.6 0 0 1 3 28.4z"/><circle class="dn-knob" cx="10.9" cy="18.6" r="1.45"/></g>
           <g class="dn-leaf dn-r"><path class="dn-arch" d="M14.8 3.03A11 11 0 0 1 25 14v14.4a1.6 1.6 0 0 1-1.6 1.6H14.8z"/><circle class="dn-knob" cx="17.1" cy="18.6" r="1.45"/></g>
         </svg>
-        <span>DormNamo</span>
+        <span class="dn-word">DormNamo</span>
       </a>
+      <!-- Segmented nav, as in the original. Discover and Messages have no page in this folder yet,
+           so they are buttons that do nothing (aria-disabled), not dead links. -->
       <nav class="tabs" aria-label="Main">
-        <a class="on" href="#rooms" aria-current="page" title="Rooms">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span class="tl">Rooms</span>
-        </a>
-        <a href="#owners" title="Landowners">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8"/><path d="M17.5 14.2A5.5 5.5 0 0 1 20.5 19"/></svg><span class="tl">Landowners</span>
-        </a>
+        <a class="tab" href="#rooms" aria-current="page"><svg class="ic ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span class="tl">Rooms</span></a>
+        <button class="tab" type="button" aria-disabled="true" title="Discover: coming soon"><svg class="ic ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="tl">Discover</span><span class="visually-hidden"> (coming soon)</span></button>
+        <a class="tab" href="#owners"><svg class="ic ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8"/><path d="M17.5 14.2A5.5 5.5 0 0 1 20.5 19"/></svg><span class="tl">Landowners</span></a>
+        <button class="tab" type="button" aria-disabled="true" title="Messages: coming soon"><svg class="ic ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="tl">Messages</span><span class="visually-hidden"> (coming soon)</span></button>
       </nav>
       <div class="nav-r">
         <a class="owner-link" href="#owners">List your place</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="menu" id="menu" aria-label="Site" hidden>
+          <ul>
+            <li class="menu-sm"><a href="#owners">List your place</a></li>
+            <li><a href="#rooms">Rooms</a></li>
+            <li><a href="#owners">Landowners</a></li>
+            <li><a href="#footer">About</a></li>
+          </ul>
+        </nav>
       </div>
     </div>
   </header>
@@ -39,23 +51,24 @@
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
-        <span class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Rooms near MSU-IIT &amp; more</span>
-        <h1 id="hero-title">Find a room that feels like <span class="scribble">home</span>.</h1>
+        <h1 id="hero-title">Your home away from <span class="scribble">home</span>.</h1>
         <p class="lead">Compare boarding houses and dorms by price, distance and what reviewers say, without visiting every one.</p>
 
         <form class="search" id="search" aria-label="Search rooms">
-          <label class="field">
-            <span class="pl">Where</span>
+          <div class="field">
+            <span class="pl" id="plNear">Where</span>
             <span class="sel">
-              <select id="qNear" name="near"></select>
+              <select id="qNear" aria-labelledby="plNear" name="near">
+                <option value="">Any school</option>
+              </select>
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </span>
-          </label>
+          </div>
           <span class="sep" aria-hidden="true"></span>
-          <label class="field">
-            <span class="pl">Budget</span>
+          <div class="field">
+            <span class="pl" id="plBudget">Budget</span>
             <span class="sel">
-              <select id="qBudget" name="budget">
+              <select id="qBudget" aria-labelledby="plBudget" name="budget">
                 <option value="">Any budget</option>
                 <option value="1000">Up to ₱1,000</option>
                 <option value="1500">Up to ₱1,500</option>
@@ -64,47 +77,126 @@
               </select>
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </span>
-          </label>
+          </div>
           <span class="sep" aria-hidden="true"></span>
-          <label class="field">
-            <span class="pl">Room type</span>
+          <div class="field">
+            <span class="pl" id="plType">Room type</span>
             <span class="sel">
-              <select id="qType" name="type">
+              <select id="qType" aria-labelledby="plType" name="type">
                 <option value="">Any type</option>
               </select>
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </span>
-          </label>
-          <button class="btn btn-gold" type="submit">
+          </div>
+          <button class="btn btn-gold search-go" type="submit">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search
           </button>
         </form>
+      </div>
 
-        <dl class="stats">
-          <div><dt>listings</dt><dd id="sCount">&nbsp;</dd></div>
-          <div><dt>with phone</dt><dd id="sPhone">&nbsp;</dd></div>
-          <div><dt>lowest listed rent</dt><dd id="sMin">&nbsp;</dd></div>
-        </dl>
-
-        <a class="hero-next" href="#rooms">Browse all rooms<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+      <!-- every listing's name, scrolling slowly like a band of customer logos; filled by home.js -->
+      <div class="strip" id="strip" role="region" aria-label="Listed on DormNamo" hidden>
+        <div class="strip-view" id="stripView">
+          <div class="strip-track" id="stripTrack"></div>
+        </div>
+        <button class="strip-pause" id="stripPause" type="button" aria-label="Pause the moving names">
+          <svg class="ic ic-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+          <svg class="ic ic-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>
+        </button>
       </div>
     </section>
 
     <section class="rooms" id="rooms" aria-labelledby="rooms-title">
       <div class="wrap">
         <div class="sh">
-          <span class="eyebrow">Browse rooms</span>
-          <h2 id="rooms-title" tabindex="-1">Find your room</h2>
-          <p>Real places near MSU-IIT from Google Maps, closest first. Where rent is not published, we say so instead of guessing.</p>
+          <h2 id="rooms-title" tabindex="-1">Find your room.</h2>
+          <span class="h-line" aria-hidden="true"></span>
+          <p>Real places near MSU-IIT from Google Maps. Where rent or amenities are not published, we say so instead of guessing.</p>
         </div>
-        <div class="bar">
-          <span id="res" aria-live="polite"></span>
-          <button class="btn btn-quiet" id="reset" type="button" hidden>Show all rooms</button>
+
+        <div class="finder">
+          <aside class="filters" id="filters" aria-labelledby="fTitle">
+            <div class="f-head">
+              <h3 id="fTitle">Filters <span class="f-count" id="fCount" hidden></span></h3>
+              <button class="f-toggle" id="fToggle" type="button" aria-expanded="false" aria-controls="fBody">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Filters<span class="f-count" id="fCount2" hidden></span>
+              </button>
+              <button class="f-clear" id="reset" type="button" hidden>Show all rooms</button>
+            </div>
+            <div class="f-body" id="fBody">
+              <div class="f-field">
+                <label class="f-lab" for="fQ">Search</label>
+                <span class="f-search">
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="search" id="fQ" placeholder="Name or area, e.g. Tibanga" autocomplete="off" enterkeyhint="search" spellcheck="false">
+                </span>
+              </div>
+              <div class="f-field dd f-dd">
+                <span class="f-lab" id="fNearL">Near</span>
+                <span class="sel">
+                  <select id="fNear" aria-labelledby="fNearL">
+                    <option value="">Any school</option>
+                  </select>
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+              <div class="f-field">
+                <div class="f-range-h">
+                  <label class="f-lab" for="fP">Max price</label>
+                  <output id="fPv" for="fP">Any</output>
+                </div>
+                <input type="range" id="fP" min="500" max="4500" step="100" value="4500">
+                <div class="f-ends" aria-hidden="true"><span>₱500</span><span>Any</span></div>
+                <p class="f-note">Prices in pesos per month. Places that haven't posted rent only show at Any.</p>
+              </div>
+              <fieldset class="f-field">
+                <legend class="f-lab">Room type</legend>
+                <div class="chips" id="fTypes"></div>
+              </fieldset>
+              <fieldset class="f-field">
+                <legend class="f-lab">Must have</legend>
+                <div class="chips" id="fAm"></div>
+                <p class="f-note">Few owners list amenities yet, so this narrows things fast.</p>
+              </fieldset>
+            </div>
+          </aside>
+
+          <div class="results">
+            <div class="bar">
+              <p id="res" aria-live="polite"></p>
+              <div class="dd sort">
+                <svg class="ic sort-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg>
+                <span class="sort-l" id="sortL">Sort by</span>
+                <span class="sel">
+                  <select id="sort" aria-labelledby="sortL">
+                    <option value="rec">Recommended</option>
+                    <option value="pa">Price: low to high</option>
+                    <option value="pd">Price: high to low</option>
+                    <option value="rt">Top rated</option>
+                    <option value="ds">Nearest to school</option>
+                  </select>
+                  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+            </div>
+            <ul class="grid" id="grid"></ul>
+            <div class="empty" id="empty" hidden>
+              <p class="empty-h">Nothing fits all of that.</p>
+              <p id="emptyMsg"></p>
+              <button class="btn btn-outline" id="emptyReset" type="button">Show all rooms</button>
+            </div>
+          </div>
         </div>
-        <ul class="grid" id="grid"></ul>
-        <p class="empty" id="empty" hidden></p>
       </div>
     </section>
+
+    <!-- listing details: filled by home.js. Escape, the backdrop and Close shut it. -->
+    <dialog class="dlg" id="dlg" aria-labelledby="dlgTitle">
+      <button class="dlg-x" id="dlgX" type="button" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="dlg-body" id="dlgBody"></div>
+    </dialog>
 
     <section class="owners" id="owners" aria-labelledby="owners-title">
       <div class="wrap">

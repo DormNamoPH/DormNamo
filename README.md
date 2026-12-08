@@ -1,60 +1,37 @@
 # DormNamo
 
-A website where students search for dormitories near campus and landlords
-post listings. Built as a learning project for a full-stack workflow.
+DormNamo helps students find a room near MSU-IIT in Iligan City and helps landowners list one. Students compare real boarding houses and dorms by price, room type, straight-line distance and Google rating, without visiting every one.
 
-Status: in development (MVP)
+Status: in development. The home page is being rebuilt in React and reads its listings from a local file; the server and database exist and serve a test listing. Logins, landowner listings and messages are planned.
 
-## Features
-- Search listings by price, room type and distance
-- Listing pages with photos and an inquiry form
-- Landlord accounts with listing management
-- Listings are reviewed before they are published
+## Stack
 
-## Tech stack
-- Frontend: Next.js
-- Backend: Node.js, Express
-- Database: PostgreSQL (Prisma migrations soon)
-- Photo storage: Cloudinary
+- **Frontend:** React 19 with Vite, JavaScript (JSX) and plain CSS, in `web/`
+- **Backend:** Node with Hono, in `server/`
+- **Database:** PostgreSQL 19, migrations as numbered `.sql` files in `server/sql/`
 
-## Getting started
+## Run it
 
-Prerequisites: Node 20+, PostgreSQL 16+
+Needs Node 20 or newer, and PostgreSQL for the API. The database setup is in [specs.md](docs/specs.md#local-setup).
 
 ```bash
-git clone <repo-url>
-cd dorm-finder
-cp .env.example .env      # then fill in the values
+# terminal 1: the API on http://localhost:8787
+cd server
 npm install
-npx prisma migrate dev    # create tables
-npm run seed              # sample data
-npm run dev               # starts frontend and backend
+npm run dev
+
+# terminal 2: the page on http://localhost:5173 (open this one)
+cd web
+npm install
+npm run dev
 ```
 
-Frontend runs at http://localhost:3000, API at http://localhost:4000.
+The page works without the API: it falls back to the listings in `web/src/data/houses.js`.
 
-## Environment variables
-Listed in `.env.example`. Never commit your real `.env`.
+In `web/`, `npm run lint` checks the code and `npm run build` writes the production files to `web/dist`.
 
-## Project structure
-```
-frontend/   pages and components
-backend/    routes, services, data access
-docs/       spec, database schema, API contract
-```
+## Docs
 
-## Scripts
-- `npm run dev`: start in development
-- `npm test`: run the test suite
-- `npm run lint`: check code style
-
-## Documentation
-- [Spec](docs/spec.md)
-- [Database schema](docs/schema.md)
-- [API contract](docs/api-contract.md)
-
-## Workflow
-Work on a feature branch, open a pull request, and merge only when tests pass.
-
-## Licence
-MIT
+- [Specification](docs/specs.md): what the site does, the architecture, data model, API and milestones
+- [Backend explained](docs/architecture.md): servers, HTTP, Hono, PostgreSQL and migrations, for beginners
+- [Frontend explained](docs/frontend-explained.md): React, Vite, components, state and hooks, for beginners
