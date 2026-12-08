@@ -5,8 +5,8 @@ import { auth } from "./auth.js";
 import { Interest, NewMessage, NewOffer, OfferAction } from "./schemas.js";
 import { photosByListing } from "./photos.js";
 
-// Messages: a student and a landowner chatting about one listing (phase 1), and making offers
-// on it (phase 2).
+// Messages: a student and a landowner chatting about one listing (phase 1), making offers on it
+// (phase 2), and the place's tenant group, which a student joins by agreeing a deal (phase 3).
 // The promise each route keeps is in docs/api.md, under "Messages".
 // Every route checks that the person asking is in the chat: a thread id alone opens nothing.
 export const messages = new Hono();
@@ -28,12 +28,12 @@ async function whoever(c) {
   return session?.user ?? null;
 }
 
-// Is this person in this chat? Returns their membership row, or null.
+// Is this person in this chat? Returns their membership row ({ role, joined_at }), or null.
 async function memberOf(threadId, userId) {
-  const { rows } = await db.query("select role from thread_members where thread_id = $1 and user_id = $2", [
-    threadId,
-    userId,
-  ]);
+  const { rows } = await db.query(
+    "select role, joined_at from thread_members where thread_id = $1 and user_id = $2",
+    [threadId, userId]
+  );
   return rows[0] ?? null;
 }
 
@@ -151,19 +151,35 @@ messages.get("/api/threads", async (c) => {
     const { rows } = await db.query(
       `select t.id, t.kind, t.status, t.updated_at, me.role as my_role,
               l.id as listing_id, l.name as listing_name, l.rent, l.area, l.type,
-              other.name as other_name, other_m.role as other_role,
+              other.name as other_name, other.role as other_role,
+              -- a group: everyone in it, landowner first
+              case when t.kind = 'group' then
+                (select json_agg(json_build_object('name', u.name, 'role', gm.role) order by gm.role = 'owner' desc, u.name)
+                   from thread_members gm join "user" u on u.id = gm.user_id where gm.thread_id = t.id)
+              end as members,
+              -- a direct chat: the place's group, when I am in it (the deal was agreed)
+              case when t.kind = 'dm' then
+                (select g.id from threads g join thread_members gm on gm.thread_id = g.id and gm.user_id = $1
+                  where g.kind = 'group' and g.listing_id = t.listing_id)
+              end as group_id,
               last.kind as last_kind, last.body as last_body, last.data as last_data,
-              last.sender_id as last_sender, last.created_at as last_at,
+              last.sender_id as last_sender, last.sender_name as last_sender_name, last.created_at as last_at,
               (select count(*)::int from messages m
                  where m.thread_id = t.id and m.created_at > me.last_read_at
+                   and m.created_at >= coalesce(me.joined_at, '-infinity')
                    and m.sender_id is distinct from $1) as unread
          from thread_members me
          join threads t on t.id = me.thread_id
          join listings l on l.id = t.listing_id
-         left join thread_members other_m on other_m.thread_id = t.id and other_m.user_id <> $1
-         left join "user" other on other.id = other_m.user_id
-         left join lateral (select kind, body, data, sender_id, created_at from messages
-                             where thread_id = t.id order by id desc limit 1) last on true
+         -- the other person of a direct chat; a group has many, so none here
+         left join lateral (select u.name, om.role from thread_members om join "user" u on u.id = om.user_id
+                             where om.thread_id = t.id and om.user_id <> $1 and t.kind = 'dm' limit 1) other on true
+         -- the newest message this person may see: a group from when they joined
+         left join lateral (select kind, body, data, sender_id, created_at,
+                                   (select name from "user" where id = sender_id) as sender_name
+                              from messages
+                             where thread_id = t.id and created_at >= coalesce(me.joined_at, '-infinity')
+                             order by id desc limit 1) last on true
         where me.user_id = $1
         order by t.updated_at desc`,
       [user.id]
@@ -179,6 +195,8 @@ messages.get("/api/threads", async (c) => {
         unread: r.unread,
         // first name only: the list is a glance, and nobody's email ever reaches the page
         other: r.other_name ? { name: r.other_name, role: r.other_role } : null,
+        members: r.members ?? null, // a group only: [{ name, role }]
+        groupId: r.group_id ?? null, // a direct chat only: its place's group, once agreed
         listing: {
           id: r.listing_id,
           name: r.listing_name,
@@ -188,7 +206,14 @@ messages.get("/api/threads", async (c) => {
           photo: photos[r.listing_id]?.[0]?.url ?? null,
         },
         last: r.last_kind
-          ? { kind: r.last_kind, body: r.last_body, data: r.last_data, mine: r.last_sender === user.id, at: r.last_at }
+          ? {
+              kind: r.last_kind,
+              body: r.last_body,
+              data: r.last_data,
+              mine: r.last_sender === user.id,
+              senderName: r.last_sender_name, // a group's preview says who
+              at: r.last_at,
+            }
           : null,
       }))
     );
@@ -209,12 +234,15 @@ messages.get("/api/threads/:id/messages", async (c) => {
   if (!user) return c.json({ error: "Sign in first." }, 401);
   try {
     // not a member and no such chat answer the same, so ids cannot be probed
-    if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+    const me = await memberOf(id, user.id);
+    if (!me) return c.json({ error: "Unknown conversation." }, 404);
     const after = Number(c.req.query("after") ?? 0) || 0;
+    // a tenant who joined a group later sees it from the day they joined
     const { rows } = await db.query(
       `select m.*, u.name as sender_name from messages m left join "user" u on u.id = m.sender_id
-        where m.thread_id = $1 and m.id > $2 order by m.id limit 500`,
-      [id, after]
+        where m.thread_id = $1 and m.id > $2 and m.created_at >= coalesce($3::timestamptz, '-infinity')
+        order by m.id limit 500`,
+      [id, after, me.joined_at]
     );
     await db.query("update thread_members set last_read_at = now() where thread_id = $1 and user_id = $2", [
       id,
@@ -360,7 +388,10 @@ messages.post("/api/threads/:id/offers/:offerId", checked(OfferAction), async (c
       outcome,
       offerId,
     ]);
-    if (outcome === "accepted") await client.query("update threads set status = 'agreed' where id = $1", [id]);
+    if (outcome === "accepted") {
+      await client.query("update threads set status = 'agreed' where id = $1", [id]);
+      await joinGroup(client, id);
+    }
 
     const terms = `${peso(offer.data.rent)} a month, moving in ${dayText(offer.data.moveIn)}`;
     const body = {
@@ -369,6 +400,107 @@ messages.post("/api/threads/:id/offers/:offerId", checked(OfferAction), async (c
       withdrawn: `${user.name} withdrew the offer of ${peso(offer.data.rent)} a month.`,
     }[outcome];
     const m = await post(id, user.id, "system", body, { offerId, outcome }, client);
+    await client.query("commit");
+    return c.json(messageToApi(m, user.id), 201);
+  } catch {
+    await client.query("rollback").catch(() => {});
+    return oops(c);
+  } finally {
+    client.release();
+  }
+});
+
+/* ---------- tenant groups (phase 3) ---------- */
+
+// The student and the landowner of a direct chat, and its place.
+async function dealPeople(client, dmId) {
+  const { rows } = await client.query(
+    `select t.listing_id, s.user_id as student_id, su.name as student_name, o.user_id as owner_id
+       from threads t
+       join thread_members s on s.thread_id = t.id and s.role = 'student'
+       join "user" su on su.id = s.user_id
+       join thread_members o on o.thread_id = t.id and o.role = 'owner'
+      where t.id = $1`,
+    [dmId]
+  );
+  return rows[0] ?? null;
+}
+
+// After a deal is agreed: the student joins the place's group, which is made on first use with
+// the landowner in it. The group is told who joined, never what they pay: one tenant's rent is
+// not the others' business. Runs inside the caller's transaction.
+async function joinGroup(client, dmId) {
+  const d = await dealPeople(client, dmId);
+  if (!d) return;
+  // the unique index in 010 makes this safe when two deals are agreed at once
+  await client.query(
+    "insert into threads (kind, listing_id) values ('group', $1) on conflict (listing_id) where kind = 'group' do nothing",
+    [d.listing_id]
+  );
+  const g = (await client.query("select id from threads where kind = 'group' and listing_id = $1", [d.listing_id]))
+    .rows[0].id;
+  // the landowner sees the whole group (joined_at stays NULL); a student from today
+  await client.query(
+    "insert into thread_members (thread_id, user_id, role) values ($1, $2, 'owner') on conflict do nothing",
+    [g, d.owner_id]
+  );
+  const added = await client.query(
+    `insert into thread_members (thread_id, user_id, role, joined_at, last_read_at)
+     values ($1, $2, 'student', now(), now()) on conflict do nothing returning 1`,
+    [g, d.student_id]
+  );
+  if (added.rowCount) await post(g, null, "system", `${d.student_name} joined the group.`, {}, client);
+}
+
+// Cancel an agreed deal, from its direct chat. Either side may: plans change. The accepted offer
+// becomes "cancelled", the chat goes back to negotiating (keep talking, or make a new offer), and
+// the student leaves the place's group. Answers with the system line it posts in the chat.
+messages.post("/api/threads/:id/cancel", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id)) return c.json({ error: "Unknown conversation." }, 404);
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+
+  const client = await db.connect();
+  try {
+    if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+    await client.query("begin");
+    const thread = await lockedThread(client, id);
+    if (thread.kind !== "dm" || thread.status !== "agreed") {
+      await client.query("rollback");
+      return c.json({ error: "Only an agreed deal can be cancelled." }, 409);
+    }
+    const accepted = await client.query(
+      `update messages set data = data || '{"status": "cancelled"}'
+        where id = (select id from messages where thread_id = $1 and kind = 'offer' and data->>'status' = 'accepted'
+                     order by id desc limit 1)
+        returning id`,
+      [id]
+    );
+    await client.query("update threads set status = 'negotiating' where id = $1", [id]);
+
+    const d = await dealPeople(client, id);
+    if (d) {
+      const left = await client.query(
+        `delete from thread_members
+          where user_id = $1 and role = 'student'
+            and thread_id = (select id from threads where kind = 'group' and listing_id = $2)
+          returning thread_id`,
+        [d.student_id, d.listing_id]
+      );
+      if (left.rowCount) {
+        await post(left.rows[0].thread_id, null, "system", `${d.student_name} left the group.`, {}, client);
+      }
+    }
+
+    const m = await post(
+      id,
+      user.id,
+      "system",
+      `${user.name} cancelled the deal. You can keep talking, or make a new offer.`,
+      { offerId: accepted.rows[0]?.id ?? null, outcome: "cancelled" },
+      client
+    );
     await client.query("commit");
     return c.json(messageToApi(m, user.id), 201);
   } catch {

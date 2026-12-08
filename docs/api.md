@@ -219,10 +219,12 @@ upload, or a file belonging to another listing.
 
 ### DELETE /api/listings/:id/photos/:photoId
 
-Removes a photo from the listing.
+Removes a photo from the listing, and deletes its file at Cloudinary (clearing the CDN's cached copies too).
 
 - **Who:** the person who added the listing, or an `admin`.
 - **200:** `{ "ok": true }`. **404:** no such photo on that listing.
+
+The photo leaves the listing even if Cloudinary cannot be reached; the file left behind is removed by `npm run sweep-photos -- --delete` in `server/`, which deletes every file under `dormnamo/listings/` that no listing uses (and is how files of deleted listings and accounts go, since the database removes those rows by itself).
 
 ### Photos in a listing
 
@@ -252,7 +254,7 @@ An owner's edit puts the listing back to `pending`, so a checked listing cannot 
 
 ## Messages
 
-Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text, phase 2 offers; tenant groups and photos come later and use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
+Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text, phase 2 offers, phase 3 tenant groups; photos come later and use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
 
 Sending is limited to 60 messages an hour per account: past that, `429` with `{ "error": "That is a lot of messages in one hour..." }`.
 
@@ -276,11 +278,17 @@ Every chat you are in, newest activity first.
   "id": 7, "kind": "dm", "status": "inquiry", "myRole": "student", "updatedAt": "...", "unread": 2,
   "other": { "name": "Maria", "role": "owner" },
   "listing": { "id": 12, "name": "Sunrise Boarding House", "rent": 3500, "area": "Tibanga", "type": "Dormitory", "photo": "https://..." },
-  "last": { "kind": "text", "body": "Is there a curfew?", "data": {}, "mine": false, "at": "..." }
+  "last": { "kind": "text", "body": "Is there a curfew?", "data": {}, "mine": false, "senderName": "Maria", "at": "..." },
+  "members": null, "groupId": null
 }]
 ```
 
-`kind` is `dm` (phase 1) or `group` (phase 3). `status` is the deal: `inquiry`, `negotiating`, `agreed` or `declined`; `null` for a group. `other` shows a name only, never an email. `unread` counts messages from others since you last opened the chat.
+`kind` is `dm` or `group`. `status` is the deal: `inquiry`, `negotiating`, `agreed` or `declined`; `null` for a group. `unread` counts messages from others since you last opened the chat. Names only, never emails.
+
+- A `dm` has `other` (the one other person) and `groupId`: the place's tenant group once the deal is agreed and you are in it, else `null`. `members` is `null`.
+- A `group` has `members`, `[{ "name", "role" }]` with the landowner first, and `other` and `groupId` are `null`.
+
+**Tenant groups.** A place has at most one group: its landowner and every student who agreed a deal there. Accepting an offer adds the student (making the group, with the landowner, if it is the first) and posts "Ana joined the group." The group is never told anyone's rent. A student sees the group's messages from when they joined; the landowner sees all of it. Offers are not made in a group.
 
 - **401:** not signed in.
 
@@ -296,7 +304,7 @@ The messages of one chat, oldest first (up to 500). `?after=<id>` returns only n
 
 - `text`.
 - `interest`: the card that opens a chat. `data`: `{ "listingId", "name" }`.
-- `offer`: `body` is the note (may be empty). `data`: `{ "rent": 3000, "moveIn": "2027-01-04", "status": "open", "replaces": null }`. `status` is `open`, `accepted`, `declined`, `withdrawn` or `replaced`. `replaces` is the id of the offer it countered, or `null`.
+- `offer`: `body` is the note (may be empty). `data`: `{ "rent": 3000, "moveIn": "2027-01-04", "status": "open", "replaces": null }`. `status` is `open`, `accepted`, `declined`, `withdrawn`, `replaced` or `cancelled` (accepted, then the deal was cancelled). `replaces` is the id of the offer it countered, or `null`.
 - `system`: a line about the deal, written by the server ("Maria accepted the offer: ..."). `data`: `{ "offerId", "outcome" }`.
 - `photo`, later.
 
@@ -330,6 +338,14 @@ Answers an offer.
 - **Input (JSON):** `{ "action": "accept" | "decline" | "withdraw" }`. The other person accepts or declines; the person who made it withdraws it.
 - **201:** the `system` message it posts, which names the outcome. Accepting moves the deal to `agreed`, after which no more offers can be made.
 - **403:** answering your own offer, or withdrawing someone else's. **404:** no such offer in this chat. **409:** the offer is no longer open, or the deal is already agreed.
+
+### POST /api/threads/:id/cancel
+
+Cancels an agreed deal, from its direct chat. Either person may. The accepted offer becomes `cancelled`, the deal goes back to `negotiating` (they can keep talking or make a new offer), and the student leaves the place's tenant group, which is told "Ana left the group."
+
+- **Input:** none.
+- **201:** the `system` message it posts in the direct chat, with `data` `{ "offerId", "outcome": "cancelled" }`.
+- **401**, **404** as for messages. **409:** the deal is not agreed, or this is a group.
 
 ## Reports
 

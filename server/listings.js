@@ -3,7 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { db } from "./db.js";
 import { auth } from "./auth.js";
 import { ListingEdit, NewListing, NewPhoto, SendBack } from "./schemas.js";
-import { MAX_PHOTOS, cloudinary, folderFor, photoToApi, photosByListing, sign } from "./photos.js";
+import { MAX_PHOTOS, cloudinary, destroyPhoto, folderFor, photoToApi, photosByListing, sign } from "./photos.js";
 
 // Everything under /api/listings. The promise each route keeps is in docs/api.md.
 export const listings = new Hono();
@@ -322,8 +322,15 @@ listings.delete("/api/listings/:id/photos/:photoId", async (c) => {
     if (no) return no;
     if (!Number.isInteger(photoId)) return c.json({ error: "Unknown photo." }, 404);
 
-    const gone = await db.query("delete from listing_photos where id = $1 and listing_id = $2", [photoId, id]);
+    const gone = await db.query(
+      "delete from listing_photos where id = $1 and listing_id = $2 returning public_id",
+      [photoId, id]
+    );
     if (!gone.rowCount) return c.json({ error: "Unknown photo." }, 404);
+    // The row goes first, so the photo leaves the page even if Cloudinary is slow or down.
+    // A file left behind that way is caught by scripts/sweep-photos.js.
+    const fileGone = await destroyPhoto(gone.rows[0].public_id);
+    if (!fileGone) console.warn(`photo file not deleted at Cloudinary: ${gone.rows[0].public_id}`);
     return c.json({ ok: true });
   } catch {
     return oops(c);

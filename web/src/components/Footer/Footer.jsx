@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="site-foot" id="footer">
       <div className="wrap">
         <ol>
-          <li>Distances are straight-line from the MSU-IIT campus centre, not walking routes.</li>
+          <li>Distances are straight-line from the campus centre of the school a place is listed near, not walking routes.</li>
           <li>
             Ratings and review counts come from Google Maps. Rent is shown only where a source publishes it; otherwise, ask
             the owner.
@@ -16,6 +16,7 @@ export default function Footer() {
           <nav aria-label="Footer">
             <a href="#rooms">Rooms</a>
             <a href="#/landowners">List your place</a>
+            <a href="#/privacy">Privacy</a>
             <a href="#top">Back to top</a>
           </nav>
           <p className="legal">DormNamo, Iligan City.</p>

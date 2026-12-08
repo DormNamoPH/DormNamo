@@ -61,9 +61,11 @@ Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on 
 | Table | One row per | Key columns |
 | --- | --- | --- |
 | `threads` | Chat about one listing | `kind` (`dm` or `group`), `listing_id`, `status` (`inquiry`, `negotiating`, `agreed`, `declined`; `NULL` for a group), `updated_at` |
-| `thread_members` | Person in a chat | `thread_id`, `user_id`, `role` (`student` or `owner`), `last_read_at`. Who may read a chat comes from here |
+| `thread_members` | Person in a chat | `thread_id`, `user_id`, `role` (`student` or `owner`), `last_read_at`, `joined_at` (010: a group member sees messages from then on; `NULL` means from the start). Who may read a chat comes from here |
 | `messages` | Message | `thread_id`, `sender_id` (`NULL` for a system line), `kind`, `body` (up to 2000), `data` (jsonb) |
 | `dm_keys` | Student and place pair | `listing_id`, `student_id`, `thread_id`. Keeps it to one chat per student per place |
+
+`010_tenant_groups.sql` also allows at most one `group` thread per listing (a partial unique index), so two deals agreed at the same moment end up in the same group.
 
 Message text is stored as written, not encrypted: anyone with access to the database can read it. The site itself shows a chat only to its members, and to an admin only once a member has reported it.
 

@@ -10,6 +10,7 @@ import Review from "./components/Review/Review.jsx";
 import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import Messages from "./components/Messages/Messages.jsx";
+import Privacy from "./components/Privacy/Privacy.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
@@ -109,7 +110,9 @@ export default function App() {
         onReview={() => setReviewOpen(true)}
       />
       <main id="top">
-        {onMessages ? (
+        {route.name === "privacy" ? (
+          <Privacy />
+        ) : onMessages ? (
           <Messages user={auth.user} threadId={route.id} onAuth={openAuth} threads={threads} chat={chat} />
         ) : route.name === "landowners" ? (
           <MyListings
@@ -174,7 +177,7 @@ export default function App() {
           reports={reports}
           onPublished={reload}
         />
-        {route.name !== "landowners" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
+        {route.name !== "landowners" && route.name !== "privacy" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
       </main>
       <Footer />
     </>

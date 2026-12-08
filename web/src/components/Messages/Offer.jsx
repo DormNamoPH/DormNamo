@@ -11,6 +11,7 @@ const STATUS = {
   declined: "Declined",
   withdrawn: "Withdrawn",
   replaced: "Replaced by a newer offer",
+  cancelled: "Agreed, then cancelled",
 };
 
 // One offer in the chat. `status` comes from offerStatus(); `onAnswer(action)` sends

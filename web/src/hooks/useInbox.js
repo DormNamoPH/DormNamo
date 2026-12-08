@@ -109,6 +109,8 @@ export function useChat(threadId, user) {
   // needs to show the offer's new status (see offerStatus in Messages.jsx).
   const offer = (fields) => postHere("/offers", fields);
   const answer = (offerId, action) => postHere(`/offers/${offerId}`, { action });
+  // Cancel an agreed deal: posts a system line, like answering an offer does
+  const cancel = () => postHere("/cancel", {});
 
-  return { rows, ready, missing, send, offer, answer };
+  return { rows, ready, missing, send, offer, answer, cancel };
 }

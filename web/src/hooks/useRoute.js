@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 //   #/landowners/12/edit   the form for changing place 12
 //   #/messages             the messenger: your conversations
 //   #/messages/7           the messenger with conversation 7 open
+//   #/privacy              the privacy notice
 //
 // The back button works because changing the hash is a history entry the browser already keeps.
 
@@ -49,6 +50,7 @@ function read() {
   const chat = /^\/messages\/(\d+)\/?$/.exec(hash);
   if (chat) return { name: "messages", id: Number(chat[1]) };
   if (/^\/messages\/?$/.test(hash)) return { name: "messages", id: null };
+  if (/^\/privacy\/?$/.test(hash)) return { name: "privacy" };
   return { name: "home" };
 }
 

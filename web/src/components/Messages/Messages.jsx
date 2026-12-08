@@ -10,7 +10,7 @@ import "./Messages.css";
 
 // The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
 // Conversations on the left, the open chat on the right. On a phone only one shows at a time:
-// the list, or the chat with a way back. Text and offers (phases 1 and 2); tenant groups later.
+// the list, or the chat with a way back. Text, offers and tenant groups (phases 1 to 3).
 // `threads` is useThreads(), `chat` is useChat() for the open conversation.
 
 const TABS = [
@@ -49,12 +49,17 @@ function dayLabel(at) {
 function preview(t) {
   const m = t.last;
   if (!m) return "";
-  const who = m.mine ? "You: " : "";
+  // in a group several people talk, so the preview says who; in a direct chat only "You"
+  const who = m.mine ? "You: " : t.kind === "group" && m.senderName ? `${m.senderName}: ` : "";
   if (m.kind === "interest") return `${who}Interested in ${t.listing.name}`;
   if (m.kind === "offer") return `${who}Offer: ${formatPeso(m.data.rent)} a month`;
   if (m.kind === "system") return m.body; // already names who did it
   return who + m.body;
 }
+
+// What a chat is called: the other person, or for a group, its place
+const chatName = (t) => (t.kind === "group" ? t.listing.name : (t.other?.name ?? t.listing.name));
+const memberCount = (t) => `${t.members?.length ?? 0} ${t.members?.length === 1 ? "member" : "members"}`;
 
 function Avatar({ name }) {
   return (
@@ -96,14 +101,18 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
             {user && !threads.ready && <p className="mx-none">Loading…</p>}
             {shown.map((t) => (
               <a key={t.id} className="mx-item" href={`#/messages/${t.id}`} aria-current={t.id === threadId ? "true" : undefined}>
-                <Avatar name={t.other?.name} />
+                <Avatar name={chatName(t)} />
                 <span className="mx-it">
                   <span className="mx-it-h">
-                    <b>{t.other?.name ?? t.listing.name}</b>
+                    <b>{chatName(t)}</b>
                     <small>{t.last ? when(t.last.at) : ""}</small>
                   </span>
                   <small className="mx-sub">
-                    {t.myRole === "owner" ? `Interested in your ${t.listing.name}` : `About ${t.listing.name}`}
+                    {t.kind === "group"
+                      ? `Tenants' group · ${memberCount(t)}`
+                      : t.myRole === "owner"
+                        ? `Interested in your ${t.listing.name}`
+                        : `About ${t.listing.name}`}
                   </small>
                   <span className={t.unread ? "mx-prev is-new" : "mx-prev"}>{preview(t)}</span>
                 </span>
@@ -182,6 +191,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
   const [error, setError] = useState("");
   const [reporting, setReporting] = useState(false);
   const [offering, setOffering] = useState(false); // the offer form is open
+  const [cancelling, setCancelling] = useState(false); // "Cancel deal" is asking to confirm
 
   // The newest message stays in view: on opening, and whenever one arrives. Before paint, so
   // the chat never shows its top for a frame and then jumps.
@@ -226,7 +236,13 @@ function Chat({ threadId, thread: t, chat, onSent }) {
   const statusOf = offerStatus(chat.rows);
   const offers = chat.rows.filter((m) => m.kind === "offer");
   const agreed = offers.find((m) => statusOf(m) === "accepted") ?? null;
-  const deal = agreed ? "agreed" : offers.length && t?.status === "inquiry" ? "negotiating" : t?.status;
+  const wasCancelled = offers.some((m) => statusOf(m) === "cancelled");
+  const deal = agreed
+    ? "agreed"
+    : (offers.length && t?.status === "inquiry") || (wasCancelled && t?.status === "agreed")
+      ? "negotiating"
+      : t?.status;
+  const isGroup = t?.kind === "group";
   const canOffer = t?.kind === "dm" && (deal === "inquiry" || deal === "negotiating");
   const waiting = offers.some((m) => statusOf(m) === "open");
   const at = STEP_AT[deal];
@@ -235,6 +251,15 @@ function Chat({ threadId, thread: t, chat, onSent }) {
     setError("");
     try {
       await chat.answer(offerId, action);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  async function cancelDeal() {
+    setError("");
+    try {
+      await chat.cancel();
+      setCancelling(false);
     } catch (err) {
       setError(err.message);
     }
@@ -250,10 +275,10 @@ function Chat({ threadId, thread: t, chat, onSent }) {
         <a className="mx-back" href="#/messages" aria-label="Back to conversations">
           <Icon name="chevron" />
         </a>
-        <Avatar name={t?.other?.name} />
+        <Avatar name={t ? chatName(t) : ""} />
         <div className="mx-h-t">
-          <b>{t?.other?.name ?? "Conversation"}</b>
-          {t?.other && <small>{ROLE[t.other.role]}</small>}
+          <b>{t ? chatName(t) : "Conversation"}</b>
+          {isGroup ? <small>Tenants' group · {memberCount(t)}</small> : t?.other && <small>{ROLE[t.other.role]}</small>}
         </div>
         {/* reporting is also what lets an admin read this chat; nothing else does */}
         <button type="button" className="mx-report" onClick={() => setReporting(true)}>
@@ -263,7 +288,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
       </header>
       <Report
         key={reporting ? "open" : "shut"}
-        target={reporting ? { kind: "thread", id: threadId, name: t?.other?.name } : null}
+        target={reporting ? { kind: "thread", id: threadId, name: t ? chatName(t) : "" } : null}
         onClose={() => setReporting(false)}
       />
 
@@ -285,13 +310,44 @@ function Chat({ threadId, thread: t, chat, onSent }) {
               ))}
             </ol>
           )}
-          {agreed && (
-            <p className="mx-deal">
-              <b>
-                Agreed: {formatPeso(agreed.data.rent)} a month, moving in {moveInText(agreed.data.moveIn)}.
-              </b>{" "}
-              See the room in person and get a receipt before you pay anything.
+          {isGroup && (
+            <p className="mx-members">
+              {t.members?.map((p) => (p.role === "owner" ? `${p.name} (Landowner)` : p.name)).join(", ")}
             </p>
+          )}
+          {agreed && (
+            <div className="mx-deal">
+              <p>
+                <b>
+                  Agreed: {formatPeso(agreed.data.rent)} a month, moving in {moveInText(agreed.data.moveIn)}.
+                </b>{" "}
+                See the room in person and get a receipt before you pay anything.
+              </p>
+              {cancelling ? (
+                <div className="mx-deal-acts" role="group" aria-label="Confirm cancelling">
+                  <span>
+                    Cancel this deal? {t.myRole === "student" ? "You leave the tenants' group." : "The student leaves the tenants' group."}
+                  </span>
+                  <button type="button" className="mx-offer-yes" onClick={cancelDeal}>
+                    Yes, cancel it
+                  </button>
+                  <button type="button" className="mx-offer-no" onClick={() => setCancelling(false)}>
+                    Keep it
+                  </button>
+                </div>
+              ) : (
+                <div className="mx-deal-acts">
+                  {t.groupId && (
+                    <a className="mx-offer-yes mx-deal-go" href={`#/messages/${t.groupId}`}>
+                      Open the tenants' group
+                    </a>
+                  )}
+                  <button type="button" className="mx-deal-x" onClick={() => setCancelling(true)}>
+                    Cancel deal
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -311,6 +367,10 @@ function Chat({ threadId, thread: t, chat, onSent }) {
                 <p className="mx-sys">{m.body}</p>
               ) : (
                 <div className={m.mine ? "mx-msg is-mine" : "mx-msg"}>
+                  {/* in a group, name the sender of a run of messages; a direct chat has one other person */}
+                  {isGroup && !m.mine && (i === 0 || newDay[i] || chat.rows[i - 1].senderName !== m.senderName || chat.rows[i - 1].kind === "system") && (
+                    <small className="mx-from">{m.senderName}</small>
+                  )}
                   {m.kind === "offer" ? (
                     <OfferCard m={m} status={statusOf(m)} onAnswer={(action) => answer(m.id, action)} />
                   ) : m.kind === "interest" ? (

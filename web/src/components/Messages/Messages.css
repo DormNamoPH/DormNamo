@@ -97,6 +97,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long name is cut with an ellipsis, never pushes the time out */
   gap: 1px;
 }
 .mx-it-h {
@@ -570,12 +571,14 @@
 /* an offer nobody can answer any more: still readable, clearly not live */
 .mx-offer.is-declined,
 .mx-offer.is-withdrawn,
-.mx-offer.is-replaced {
+.mx-offer.is-replaced,
+.mx-offer.is-cancelled {
   background: var(--fill);
 }
 .mx-offer.is-declined .mx-offer-rent,
 .mx-offer.is-withdrawn .mx-offer-rent,
-.mx-offer.is-replaced .mx-offer-rent {
+.mx-offer.is-replaced .mx-offer-rent,
+.mx-offer.is-cancelled .mx-offer-rent {
   color: var(--mute);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
@@ -623,18 +626,71 @@
   font-size: var(--fs-14);
 }
 
-/* the agreed terms, under the deal's steps */
+/* the agreed terms, under the deal's steps, with the way to the group and the way out */
 .mx-deal {
   flex-basis: 100%;
-  margin: 0;
   padding: 10px 12px;
   border-radius: var(--r-card);
   background: var(--bg);
   font-size: var(--fs-13);
   color: var(--mute);
 }
+.mx-deal p {
+  margin: 0;
+}
 .mx-deal b {
   color: var(--ink);
+}
+.mx-deal-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+.mx-deal-acts span {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-weight: var(--fw-semi);
+}
+.mx-deal-go {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+/* quiet: cancelling is there when plans change, never the thing to press */
+.mx-deal-x {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mx-deal-x:hover {
+  color: #b42318;
+}
+
+/* a tenant group: who is in it, under the place */
+.mx-members {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+/* the sender's name above a run of their messages, in a group */
+.mx-from {
+  display: block;
+  margin: 0 0 2px 12px;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
 }
 
 /* the "Make an offer" form, above the message box */

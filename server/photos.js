@@ -26,6 +26,25 @@ export function sign(params, apiSecret) {
   return createHash("sha1").update(text + apiSecret).digest("hex");
 }
 
+// Deletes one file at Cloudinary (the Upload API's "destroy", signed like an upload).
+// `invalidate` also clears the CDN's cached copies, so a removed photo stops loading for
+// everyone, not only for new visitors. True when the file is gone, including when Cloudinary
+// says it was never there; false when Cloudinary could not be reached or said no. A false is
+// not fatal: scripts/sweep-photos.js removes any file the database no longer knows.
+export async function destroyPhoto(publicId) {
+  const keys = cloudinary();
+  if (!keys) return false;
+  const params = { invalidate: "true", public_id: publicId, timestamp: Math.floor(Date.now() / 1000) };
+  const body = new URLSearchParams({ ...params, api_key: keys.apiKey, signature: sign(params, keys.apiSecret) });
+  try {
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${keys.cloudName}/image/destroy`, { method: "POST", body });
+    const data = await res.json().catch(() => ({}));
+    return res.ok && (data.result === "ok" || data.result === "not found");
+  } catch {
+    return false;
+  }
+}
+
 // Every listing's photos go in its own folder, so a signature for one listing cannot be
 // used to drop files into another.
 export const folderFor = (listingId) => `dormnamo/listings/${listingId}`;

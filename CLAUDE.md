@@ -13,12 +13,13 @@ Docs: `docs/specs.md` (plan, data model, milestones), `docs/api.md` (what each r
   - `npm run build` outputs `web/dist`; `npm run lint` runs oxlint. Both must pass.
   - `src/components/<Name>/<Name>.jsx` + `<Name>.css`, `src/hooks/` (`use*`), `src/lib/` (pure logic: filters, sort, formatting), `src/data/houses.js` (the 13 listings), `src/styles/` (tokens, fonts, base).
   - Shared page state (filters, open dialog, current route) lives in `App.jsx` and flows down as props.
-  - Routing is hand-rolled hash routing in `src/hooks/useRoute.js` (no router library): a room lives at `#/room/<id>-<slug>`, the landowner page at `#/landowners` (plus `/new` and `/<id>/edit`), and `App.jsx` switches between the home page, `RoomPage` and `MyListings` (the Landowners page, no longer a dialog). A hash never reaches the server, so Hono needs no catch-all.
+  - Routing is hand-rolled hash routing in `src/hooks/useRoute.js` (no router library): a room lives at `#/room/<id>-<slug>`, the landowner page at `#/landowners` (plus `/new` and `/<id>/edit`), chats at `#/messages` (plus `/<id>`), the privacy notice at `#/privacy`, and `App.jsx` switches between them. A hash never reaches the server, so Hono needs no catch-all.
   - `ListingDetails` is the one room view (photo mosaic, sections, sticky price card); `RoomPage` wraps it. Grid cards show an area photo with its CC BY-SA credit; the room page shows owner photos, or the badged placeholders in `public/img/sample/` until there are any.
 - `server/`: backend, Node + Hono + `pg` on local PostgreSQL 19 (database and user `dormnamo`).
   - `cd server && npm run dev` serves on http://localhost:8787. Secrets in `server/.env` (git-ignored; restart after changing it).
   - `index.js` mounts the API and then serves the built `web/dist`, so in production one process serves both; in development Vite proxies `/api`. `auth.js` is Better Auth (`/api/auth/*`, roles incl. admin), `listings.js` the listing routes, `messages.js` the chats (`/api/threads`, plus `/api/listings/:id/interest`), `reports.js` reports and the admin's decisions (`/api/reports`, plus a `/report` route on listings and threads), `schemas.js` the zod input schemas, `photos.js` Cloudinary signed uploads (max 5 per listing), `db.js` the `pg` pool.
   - The API speaks camelCase, the database snake_case; `listings.js` maps them through one `COLUMN` table, so add new columns there.
+  - Photo files at Cloudinary: `npm run sweep-photos` lists files no listing uses (deleted listings and accounts leave them), `-- --delete` removes them.
   - Migrations: numbered `server/sql/00N_name.sql`, run by the owner with `psql -U dormnamo -d dormnamo -h localhost -f ...`. Never edit one that has run; fix forward with a new file.
 
 No test runner yet (`server`'s `npm test` is the npm placeholder). Verify UI with Playwright (Chromium) at 1440, 1024, 390 and 360 px, with `web` dev server running. Any script that creates test accounts must delete them afterwards.
@@ -28,6 +29,7 @@ No test runner yet (`server`'s `npm test` is the npm placeholder). Verify UI wit
 - **Never invent rent.** No published rent is `null` and shows "Rate on request"; with a budget filter on, those listings are hidden, not guessed into range.
 - **Distances are straight-line** from campus. Never call them walking distances.
 - **Server is the authority.** The browser never talks to the database; the server checks login, ownership and every field with zod (`schemas.js`, via `@hono/zod-validator`). SQL always uses `$1` placeholders.
+- **The privacy notice (`Privacy.jsx`) must stay true.** A change to what is stored or who can see it changes that page in the same commit.
 - **No `dangerouslySetInnerHTML`.** Listing text comes from owners and outside sources.
 - **No new libraries without the owner's approval.** Suggest options with a recommendation and trade-offs first. Frontend is `react` + `react-dom` only.
 - **Listings come from `/api/listings`** (`USE_API = true` in `web/src/hooks/useListings.js`); the page shows `houses.js` first and keeps it whenever the API is slow or down, so it is never empty.
