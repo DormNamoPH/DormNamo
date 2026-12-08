@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { removePhoto, uploadPhoto } from "../lib/upload.js";
 
 // The signed-in owner's own places, including the ones still waiting to be checked.
 // Contract: docs/api.md, GET /api/listings/mine and POST /api/listings.
@@ -39,5 +40,23 @@ export function useMyListings(user) {
     return data;
   }
 
-  return { rows, ready, add };
+  // one listing changed: swap it in and leave the rest alone
+  const replace = (id, change) =>
+    setLoaded((l) => ({
+      userId,
+      rows: l.rows.map((r) => (r.id === id ? { ...r, ...change(r) } : r)),
+    }));
+
+  async function addPhoto(listingId, file) {
+    const photo = await uploadPhoto(listingId, file);
+    replace(listingId, (r) => ({ photos: [...(r.photos ?? []), photo] }));
+    return photo;
+  }
+
+  async function dropPhoto(listingId, photoId) {
+    await removePhoto(listingId, photoId);
+    replace(listingId, (r) => ({ photos: (r.photos ?? []).filter((p) => p.id !== photoId) }));
+  }
+
+  return { rows, ready, add, addPhoto, dropPhoto };
 }

@@ -151,3 +151,41 @@
     grid-template-columns: 88px minmax(0, 1fr);
   }
 }
+
+/* the owner's photos, swiped sideways on a phone and read as a row on a desktop */
+.dlg-shots {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.dlg-shots li {
+  position: relative;
+  flex: none;
+  width: min(100%, 320px);
+  scroll-snap-align: start;
+  border-radius: var(--r-box);
+  overflow: hidden;
+  background: var(--track);
+}
+.dlg-shots img {
+  display: block;
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+}
+.dlg-shot-credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 6px 10px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: var(--fs-12);
+}

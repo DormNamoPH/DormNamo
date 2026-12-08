@@ -118,3 +118,25 @@
     width: 100%;
   }
 }
+
+/* the photos waiting to be approved, shown small: the point is "is this a real room?" */
+.rev-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rev-shots li {
+  width: 110px;
+  height: 82px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--track);
+}
+.rev-shots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

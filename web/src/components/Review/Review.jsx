@@ -68,6 +68,16 @@ export default function Review({ open, onClose, review, onPublished }) {
                 <p className="rev-rent">{r.rent == null ? "Rate on request" : `${formatPeso(r.rent)}/month`}</p>
                 {r.contact && <p className="rev-meta">{r.contact}</p>}
                 {r.description && <p className="rev-desc">{r.description}</p>}
+                {/* the photos are part of what is being approved, so they are shown here */}
+                {r.photos?.length > 0 && (
+                  <ul className="rev-shots">
+                    {r.photos.map((p) => (
+                      <li key={p.id}>
+                        <img src={p.url} alt="" width={p.width} height={p.height} loading="lazy" />
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {r.mapsUrl && (
                   // rel="noreferrer" because the link comes from an owner, not from us
                   <p className="rev-meta">

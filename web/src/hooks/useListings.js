@@ -24,6 +24,7 @@ function fromApi(row) {
     ds: row.description ?? "",
     c: row.contact ?? "",
     map: row.mapsUrl ?? "",
+    ph: row.photos ?? [], // the owner's own photos; empty means the stock area photo is used
   };
 }
 

@@ -1,0 +1,66 @@
+import { createHash } from "node:crypto";
+import { db } from "./db.js";
+
+// Photos of a listing. The files live at Cloudinary; we only keep their names.
+// The promise each route keeps is in docs/api.md, under "Photos".
+
+export const MAX_PHOTOS = 5;
+
+// Cloudinary's keys, or null when they are not in server/.env yet. Reading them each time
+// means the server does not have to restart in a fixed order.
+export function cloudinary() {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  return cloudName && apiKey && apiSecret ? { cloudName, apiKey, apiSecret } : null;
+}
+
+// Cloudinary's rule: every parameter except file, api_key, cloud_name and resource_type,
+// written as name=value, sorted by name, joined with &, then the secret stuck on the end,
+// then SHA-1. The secret never leaves the server.
+export function sign(params, apiSecret) {
+  const text = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${params[k]}`)
+    .join("&");
+  return createHash("sha1").update(text + apiSecret).digest("hex");
+}
+
+// Every listing's photos go in its own folder, so a signature for one listing cannot be
+// used to drop files into another.
+export const folderFor = (listingId) => `dormnamo/listings/${listingId}`;
+
+// The address the page loads. f_auto picks the best format the browser takes and q_auto
+// the smallest quality that still looks right, so a phone does not download a huge file.
+export const photoUrl = (cloudName, publicId, width = 800) =>
+  `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,w_${width}/${publicId}`;
+
+function toApi(row, cloudName) {
+  return {
+    id: row.id,
+    url: photoUrl(cloudName, row.public_id),
+    width: row.width,
+    height: row.height,
+    credit: row.credit,
+  };
+}
+
+// The photos of many listings at once, as { [listingId]: [photo, ...] }. One query for the
+// whole page: asking per listing would be 13 queries for 13 cards.
+export async function photosByListing(listingIds) {
+  const keys = cloudinary();
+  const empty = Object.fromEntries(listingIds.map((id) => [id, []]));
+  if (!keys || listingIds.length === 0) return empty;
+
+  const { rows } = await db.query(
+    `select id, listing_id, public_id, width, height, credit
+       from listing_photos
+      where listing_id = any($1::int[])
+      order by listing_id, position, id`,
+    [listingIds]
+  );
+  for (const row of rows) empty[row.listing_id].push(toApi(row, keys.cloudName));
+  return empty;
+}
+
+export { toApi as photoToApi };

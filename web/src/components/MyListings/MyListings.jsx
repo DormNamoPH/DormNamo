@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import ListingForm from "./ListingForm.jsx";
+import PhotoStrip from "./PhotoStrip.jsx";
 import { formatPeso } from "../../lib/format.js";
 import "./MyListings.css";
 
@@ -82,6 +83,7 @@ export default function MyListings({ open, onClose, mine, types, schools, areas 
                       <p className="mine-meta">{r.area ? `${r.type} · ${r.area}` : r.type}</p>
                       <p className="mine-rent">{r.rent == null ? "Rate on request" : `${formatPeso(r.rent)}/month`}</p>
                       <p className="mine-note">{s.note}</p>
+                      <PhotoStrip listing={r} mine={mine} />
                     </li>
                   );
                 })}

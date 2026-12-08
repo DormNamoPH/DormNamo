@@ -310,3 +310,99 @@
     align-items: stretch;
   }
 }
+
+/* ---------- photos on one of your listings ---------- */
+
+.pstrip {
+  margin-top: 12px;
+}
+.pstrip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.pstrip-row:empty {
+  display: none;
+}
+.pstrip-row li {
+  position: relative;
+  width: 96px;
+  height: 72px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--track);
+}
+.pstrip-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the first photo is the one on the card, so it says so */
+.pstrip-cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+}
+.pstrip-row button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+.pstrip-row button:hover {
+  background: rgb(0 0 0 / 0.8);
+}
+.pstrip-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.pstrip-add:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+.pstrip-add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pstrip-hint {
+  margin-left: 8px;
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.pstrip-error {
+  margin: 8px 0 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.pstrip-error:empty {
+  display: none;
+}

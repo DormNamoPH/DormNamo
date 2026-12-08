@@ -49,9 +49,9 @@ For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript 
 | Web server | Hono on Node (`@hono/node-server`) | Small, with CORS, body limits and upload parsing built in |
 | Database driver | `pg` (node-postgres) | The standard driver; Better Auth uses its pool directly |
 | Database | PostgreSQL 19, local | Installed and running as a Windows service |
-| Logins (planned) | Better Auth, email and password, cookie sessions | Stores its tables in the same PostgreSQL |
-| Input checks (planned) | zod via `@hono/zod-validator` | Every request is checked before it reaches the database |
-| Photos (planned) | Local `uploads/` folder, Cloudflare R2 when live | Enough to build against; R2 when the site goes public |
+| Logins | Better Auth, email and password, cookie sessions | Stores its tables in the same PostgreSQL |
+| Input checks | zod via `@hono/zod-validator` | Every request is checked before it reaches the database |
+| Photos | Cloudinary, free plan | Free without a card, resizes and serves worldwide. No npm package: the upload is signed with Node's own `crypto` |
 | Migrations | Numbered `.sql` files in `server/sql/` | Every statement is visible; no extra tool |
 
 ## Data model
@@ -102,6 +102,9 @@ The full contract (inputs, outputs, errors, JSON shapes) is in [api.md](api.md);
 | `GET /api/listings/mine` | Built | The signed-in owner's own listings, any status |
 | `GET /api/listings/pending` | Built | The admin's queue: everything waiting to be checked |
 | `POST /api/listings/:id/publish` | Built | Admin approves a listing, so students see it |
+| `POST /api/listings/:id/photo-signature` | Built | Permission to upload one photo to that listing's folder |
+| `POST /api/listings/:id/photos` | Built | Records a photo Cloudinary accepted |
+| `DELETE /api/listings/:id/photos/:photoId` | Built | Takes a photo off a listing |
 | `POST /api/listings` | Built | Creates a listing as `pending`; owner login required |
 | `PATCH /api/listings/:id` | Built | Owner of that listing, or an admin |
 | `/api/auth/*` | Built | Better Auth sign-up, sign-in, sign-out |
@@ -129,6 +132,7 @@ App                  page layout and the shared state
 ├─ AuthDialog        sign in / create an account, and the student-or-landowner choice
 ├─ MyListings        the owner's own places, any status
 │  └─ ListingForm    "Add your property": the fields POST /api/listings accepts
+│  └─ PhotoStrip     the photos of one listing, with add and remove
 ├─ Review            the admin's queue, with an Approve button on each
 ├─ OwnerBand         the navy landowner band
 └─ Footer            footnotes and links
@@ -186,7 +190,15 @@ Design: Apple-style restraint with the DormNamo blue and gold. Bricolage Grotesq
    ```
    DATABASE_URL=postgres://dormnamo:PASSWORD@localhost:5432/dormnamo
    PORT=8787
+   BETTER_AUTH_URL=http://localhost:8787
+   BETTER_AUTH_SECRET=a-long-random-string
+   CLOUDINARY_CLOUD_NAME=from-the-cloudinary-dashboard
+   CLOUDINARY_API_KEY=from-the-cloudinary-dashboard
+   CLOUDINARY_API_SECRET=from-the-cloudinary-dashboard
    ```
+
+   Without the Cloudinary keys the photo routes answer 503 and the rest of the site works
+   as normal, so the page can be run without an account.
 3. Run the migrations in `server/sql/` in order.
 4. Install once: `npm install` in `server/`, then again in `web/`.
 5. Run two terminals:
@@ -206,7 +218,7 @@ The page also works with the server stopped: it falls back to `houses.js`. Befor
 | 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | Done |
 | 6 | Logins | A landowner can sign up and sign in | Done: Better Auth (`004`), sign-in dialog and avatar menu; tested in the browser |
 | 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | Done: `005`, zod rules, the "Add your property" form, and the admin's review queue |
-| 8 | Photos | Upload with a size limit; the credit stays visible | |
+| 8 | Photos | Upload with a size limit; the credit stays visible | Done: `006`, Cloudinary, up to 5 per listing |
 | 9 | Saved rooms, then messages | Hearts follow the account across devices | |
 
 Each milestone ends with a check at desktop and 360 px and a commit to `revamp`.
@@ -214,6 +226,7 @@ Each milestone ends with a check at desktop and 360 px and a commit to `revamp`.
 ## Open questions
 
 - **Review before publishing.** Built as "an admin approves it": a new listing is `pending` until an admin presses Approve. Still missing: a way to turn one down with a reason its owner can read, and a softer rule so small edits (rent, phone) stay live while only big ones go back for checking.
+- **Photo cost.** The free Cloudinary plan is 25 credits a month, shared between storage, bandwidth and transforms. At roughly 300 KB a photo that is thousands of photos, but busy months need watching.
 - **Distance.** The form does not ask for it, so an owner's listing has no `distanceKm` and the card says "Near MSU-IIT" instead of a number. Measuring it from a Maps link, or asking for it, is unsettled.
 - **Contact.** Phone links only, or messages inside DormNamo from milestone 9?
 - **Hosting.** Where the server and database live once the site is public (for example Railway, Render or Fly for the server and Neon for PostgreSQL).

@@ -135,6 +135,86 @@ Any other key, such as `id`, `rating`, `status` or `ownerId`, is refused with `4
 - **401:** `{ "error": "Sign in first." }`
 - **403:** `{ "error": "Only landowner accounts can add a place." }` for a student account.
 
+## Photos
+
+Photo files live at Cloudinary, not on our server. The browser sends the file straight to
+Cloudinary, so a large upload never passes through us. Our server's job is to say who is
+allowed to upload, and to remember which photo belongs to which listing.
+
+The order is: ask us to sign an upload, upload to Cloudinary, then tell us what was uploaded.
+A photo Cloudinary has but we were never told about is simply not shown anywhere.
+
+### POST /api/listings/:id/photo-signature
+
+Signs one upload. The signature is made from the exact folder we chose, so it cannot be used
+to put a file anywhere else in the account.
+
+- **Who:** the person who added the listing, or an `admin`.
+- **Input:** none.
+- **200:**
+
+```json
+{
+  "cloudName": "dormnamo",
+  "apiKey": "123456789012345",
+  "timestamp": 1796700000,
+  "folder": "dormnamo/listings/12",
+  "signature": "a1b2c3..."
+}
+```
+
+- **401:** not signed in. **403:** not your listing. **404:** no listing with that id.
+- **409:** `{ "error": "A listing can have 5 photos." }` when it is already full.
+- **503:** `{ "error": "Photos are not set up yet." }` when the Cloudinary keys are missing.
+
+The `apiKey` and `cloudName` are public: they appear in the upload request the browser makes.
+The API secret never leaves the server.
+
+### POST /api/listings/:id/photos
+
+Records a photo that Cloudinary has accepted.
+
+- **Who:** the person who added the listing, or an `admin`.
+- **Input (JSON):**
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `publicId` | string | Required. Must start with this listing's own folder |
+| `version` | integer | Required. From Cloudinary's answer, used to check the signature |
+| `signature` | string | Required. Cloudinary's answer signature, checked against our secret |
+| `width` | integer | Required, above 0 |
+| `height` | integer | Required, above 0 |
+| `credit` | string or `null` | Up to 120 characters. Where the photo came from, if not the owner's |
+
+The signature is checked before anything is saved, so nobody can claim a file they did not
+upload, or a file belonging to another listing.
+
+- **201:** `{ "id": 4, "url": "https://res.cloudinary.com/...", "width": 1600, "height": 1200, "credit": null, "position": 0 }`
+- **400:** a field failed its rule, or the signature did not match.
+- **401:** not signed in. **403:** not your listing. **404:** no listing with that id.
+- **409:** the listing already has 5 photos.
+
+### DELETE /api/listings/:id/photos/:photoId
+
+Removes a photo from the listing.
+
+- **Who:** the person who added the listing, or an `admin`.
+- **200:** `{ "ok": true }`. **404:** no such photo on that listing.
+
+### Photos in a listing
+
+Every route that returns a listing also returns its photos, newest listing order kept:
+
+```json
+"photos": [
+  { "id": 4, "url": "https://res.cloudinary.com/dormnamo/image/upload/f_auto,q_auto,w_800/dormnamo/listings/12/a1b2c3", "width": 1600, "height": 1200, "credit": null }
+]
+```
+
+`url` is built by the server, already asking Cloudinary for a sensible width and format.
+A listing with no photos has `"photos": []`, never `null`, and the page shows its stock
+picture instead.
+
 ## PATCH /api/listings/:id
 
 Changes a place.

@@ -52,6 +52,19 @@ export default function DetailsDialog({ listing: h, opener, onClose }) {
               {h.ds && <p className="dlg-ds">{h.ds}</p>}
             </div>
 
+            {/* the owner's own photos. A listing without any shows none here: the stock
+                area photo on the card is about the area, not this room. */}
+            {h.ph?.length > 0 && (
+              <ul className="dlg-shots">
+                {h.ph.map((p) => (
+                  <li key={p.id}>
+                    <img src={p.url} alt={`${h.n}, photo from the owner`} width={p.width} height={p.height} loading="lazy" />
+                    {p.credit && <p className="dlg-shot-credit">{p.credit}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+
             <dl className="dlg-facts">
               <Fact label="Rent">
                 {h.p != null ? (

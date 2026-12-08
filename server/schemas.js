@@ -37,3 +37,15 @@ export const NewListing = fields.extend({
 export const ListingEdit = fields
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to change." });
+
+// A photo Cloudinary has just accepted. The browser repeats back what Cloudinary told it;
+// the server checks the signature before believing any of it, so these rules only keep the
+// shape sane. See docs/api.md, "Photos".
+export const NewPhoto = z.strictObject({
+  publicId: text(200).min(1),
+  version: z.number().int().positive(),
+  signature: z.string().regex(/^[a-f0-9]{40}$/, "Not a Cloudinary signature."),
+  width: z.number().int().positive().max(20000),
+  height: z.number().int().positive().max(20000),
+  credit: text(120).nullish(),
+});
