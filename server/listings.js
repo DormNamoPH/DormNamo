@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { db } from "./db.js";
 import { auth } from "./auth.js";
-import { ListingEdit, NewListing, NewPhoto } from "./schemas.js";
+import { ListingEdit, NewListing, NewPhoto, SendBack } from "./schemas.js";
 import { MAX_PHOTOS, cloudinary, folderFor, photoToApi, photosByListing, sign } from "./photos.js";
 
 // Everything under /api/listings. The promise each route keeps is in docs/api.md.
@@ -24,7 +24,8 @@ const COLUMN = {
 };
 
 const SELECT = `select id, name, area, type, distance_km, rent, rating, rating_count,
-                       contact, amenities, school, description, maps_url, owner_id, status
+                       contact, amenities, school, description, maps_url, owner_id, status,
+                       review_note
                   from listings`;
 
 // pg hands back numeric columns as strings ("0.40"); the API promises numbers
@@ -46,6 +47,7 @@ function toApi(r) {
     description: r.description,
     mapsUrl: r.maps_url,
     status: r.status,
+    reviewNote: r.review_note ?? null, // why it was sent back; only ever set on a draft
   };
 }
 
@@ -117,7 +119,8 @@ listings.get("/api/listings/pending", async (c) => {
 
 /* ---------- write ---------- */
 
-// Add a place. Only a landowner may, and it starts as "pending" until it is checked.
+// Add a place. Only a landowner may. It starts as "pending" until it is checked, or as a
+// "draft" that only its owner sees when the form asks for one.
 listings.post("/api/listings", checked(NewListing), async (c) => {
   try {
     const user = await whoever(c);
@@ -134,9 +137,9 @@ listings.post("/api/listings", checked(NewListing), async (c) => {
 
     const { rows } = await db.query(
       `insert into listings (${columns.join(", ")}, owner_id, status)
-            values (${holes.join(", ")}, $${keys.length + 1}, 'pending')
+            values (${holes.join(", ")}, $${keys.length + 1}, $${keys.length + 2})
          returning *`,
-      [...values, user.id]
+      [...values, user.id, body.draft ? "draft" : "pending"]
     );
     return c.json(await one(rows[0]), 201);
   } catch {
@@ -157,10 +160,65 @@ listings.post("/api/listings/:id/publish", async (c) => {
     // already published: the update changes nothing and the row comes back the same,
     // so pressing the button twice is harmless
     const { rows } = await db.query(
-      "update listings set status = 'published' where id = $1 returning *",
+      "update listings set status = 'published', review_note = null where id = $1 returning *",
       [id]
     );
     if (!rows.length) return c.json({ error: "Unknown listing." }, 404);
+    return c.json(await one(rows[0]));
+  } catch {
+    return oops(c);
+  }
+});
+
+// Send a waiting listing back to its owner, with the reason. Admins only. It becomes a draft
+// again, off the queue, until the owner fixes it and submits it once more.
+listings.post("/api/listings/:id/reject", checked(SendBack), async (c) => {
+  try {
+    const id = Number(c.req.param("id"));
+    if (!Number.isInteger(id)) return c.json({ error: "Unknown listing." }, 404);
+
+    const user = await whoever(c);
+    if (!user) return c.json({ error: "Sign in first." }, 401);
+    if (user.role !== "admin") return c.json({ error: "Admins only." }, 403);
+
+    // only from the queue: a live listing is taken down another way, not "sent back"
+    const { rows } = await db.query(
+      `update listings set status = 'draft', review_note = $1
+        where id = $2 and status = 'pending' returning *`,
+      [c.req.valid("json").reason, id]
+    );
+    if (!rows.length) {
+      const found = await db.query("select 1 from listings where id = $1", [id]);
+      if (!found.rows.length) return c.json({ error: "Unknown listing." }, 404);
+      return c.json({ error: "Only a listing waiting to be checked can be sent back." }, 409);
+    }
+    return c.json(await one(rows[0]));
+  } catch {
+    return oops(c);
+  }
+});
+
+// The owner sends a draft to be checked. The reason it was sent back, if any, is cleared:
+// the owner has answered it, and the admin judges the listing as it is now.
+listings.post("/api/listings/:id/submit", async (c) => {
+  try {
+    const id = Number(c.req.param("id"));
+    if (!Number.isInteger(id)) return c.json({ error: "Unknown listing." }, 404);
+
+    const user = await whoever(c);
+    if (!user) return c.json({ error: "Sign in first." }, 401);
+
+    const found = await db.query("select owner_id, status from listings where id = $1", [id]);
+    if (!found.rows.length) return c.json({ error: "Unknown listing." }, 404);
+    if (found.rows[0].owner_id !== user.id) return c.json({ error: "This is not your listing." }, 403);
+    if (found.rows[0].status !== "draft") {
+      return c.json({ error: "Only a draft can be submitted. This one is already sent or live." }, 409);
+    }
+
+    const { rows } = await db.query(
+      "update listings set status = 'pending', review_note = null where id = $1 returning *",
+      [id]
+    );
     return c.json(await one(rows[0]));
   } catch {
     return oops(c);
@@ -279,7 +337,7 @@ listings.patch("/api/listings/:id", checked(ListingEdit), async (c) => {
     const user = await whoever(c);
     if (!user) return c.json({ error: "Sign in first." }, 401);
 
-    const found = await db.query("select owner_id from listings where id = $1", [id]);
+    const found = await db.query("select owner_id, status from listings where id = $1", [id]);
     if (!found.rows.length) return c.json({ error: "Unknown listing." }, 404);
 
     const isAdmin = user.role === "admin";
@@ -291,8 +349,9 @@ listings.patch("/api/listings/:id", checked(ListingEdit), async (c) => {
     const body = c.req.valid("json");
     const keys = Object.keys(COLUMN).filter((k) => body[k] !== undefined);
     const sets = keys.map((k, i) => `${COLUMN[k]} = $${i + 1}`);
-    // an owner's edit goes back for checking; an admin's does not
-    if (!isAdmin) sets.push("status = 'pending'");
+    // An owner's edit goes back for checking; an admin's does not. A draft stays a draft:
+    // nobody checks it until the owner submits it.
+    if (!isAdmin && found.rows[0].status !== "draft") sets.push("status = 'pending'");
 
     const { rows } = await db.query(
       `update listings set ${sets.join(", ")} where id = $${keys.length + 1} returning *`,

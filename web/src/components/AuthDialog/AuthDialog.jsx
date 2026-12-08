@@ -28,9 +28,18 @@ const ROLES = [
 ];
 
 // Sign in and Create account in one native <dialog>. `mode` is "signin", "signup" or null (closed).
-export default function AuthDialog({ mode, onMode, onClose, auth }) {
+// `startRole` is the role Create account starts on: "owner" when opened from a landowner button,
+// so a landowner who does not notice the choice still gets an account that can list.
+export default function AuthDialog({ mode, startRole = "student", onMode, onClose, auth }) {
   const dialogRef = useRef(null);
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "student" });
+  // Each time the dialog opens (or switches mode), start the role choice where the opener asked.
+  // Done while rendering, not in an effect, so the right choice shows on the very first frame.
+  const [openedAs, setOpenedAs] = useState(null);
+  if (mode !== openedAs) {
+    setOpenedAs(mode);
+    if (mode === "signup") setForm((f) => ({ ...f, role: startRole }));
+  }
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

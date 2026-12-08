@@ -77,6 +77,7 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
 | `description` | string or `null` | The listing's own words |
 | `mapsUrl` | string or `null` | Link to the place on Google Maps, `http` or `https` only |
 | `status` | string | `draft`, `pending` or `published`. This route only ever returns `published` |
+| `reviewNote` | string or `null` | Why an admin sent it back. Only ever set on a `draft`; cleared when it is submitted or published |
 
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
@@ -106,11 +107,31 @@ Approves a listing, so students can see it.
 - **200:** the listing, now `"status": "published"`.
 - **401:** not signed in. **403:** not an admin. **404:** no listing with that id.
 
-Publishing an already-published listing changes nothing and still answers `200`, so a double click is harmless.
+Publishing an already-published listing changes nothing and still answers `200`, so a double click is harmless. Publishing clears `reviewNote`.
+
+## POST /api/listings/:id/reject
+
+Sends a waiting listing back to its owner, with the reason. It becomes a `draft` again, leaves the queue, and carries the reason as `reviewNote` until the owner submits it again.
+
+- **Who:** an `admin`.
+- **Input (JSON):** `{ "reason": "The photos are of another building." }`, 3 to 300 characters. The owner reads it, so say what to fix.
+- **200:** the listing, now `"status": "draft"` with `reviewNote` set.
+- **400:** no reason, or too short. **401:** not signed in. **403:** not an admin. **404:** no listing with that id.
+- **409:** the listing is not `pending`. A live listing is not "sent back".
+
+## POST /api/listings/:id/submit
+
+The owner sends a draft to be checked. Clears `reviewNote`: the owner has answered it, and the admin judges the listing as it is now.
+
+- **Who:** the person who added it. Not an admin on someone's behalf.
+- **Input:** none.
+- **200:** the listing, now `"status": "pending"`.
+- **401:** not signed in. **403:** not your listing. **404:** no listing with that id.
+- **409:** the listing is not a `draft`: it is already waiting or live.
 
 ## POST /api/listings
 
-Adds a place. It starts as `pending`, so nobody else sees it until it is checked.
+Adds a place. It starts as `pending`, so nobody else sees it until it is checked, or as a private `draft` when `draft` is `true`.
 
 - **Who:** a signed-in account whose role is `owner` (or `admin`).
 - **Input (JSON):**
@@ -127,10 +148,11 @@ Adds a place. It starts as `pending`, so nobody else sees it until it is checked
 | `amenities` | array of strings | Up to 10, `[]` if left out |
 | `description` | string or `null` | Up to 2000 characters |
 | `mapsUrl` | string or `null` | A `http` or `https` link, up to 500 characters |
+| `draft` | boolean | `true` saves it as a draft only its owner sees. `false` if left out |
 
 Any other key, such as `id`, `rating`, `status` or `ownerId`, is refused with `400`. Text is trimmed.
 
-- **201:** the listing as created, with `"status": "pending"`.
+- **201:** the listing as created, with `"status": "pending"` (or `"draft"`).
 - **400:** `{ "error": "name: Too small: expected string to have >=2 characters", "field": "name" }`
 - **401:** `{ "error": "Sign in first." }`
 - **403:** `{ "error": "Only landowner accounts can add a place." }` for a student account.
@@ -220,12 +242,12 @@ picture instead.
 Changes a place.
 
 - **Who:** the person who added it, or an `admin`. Nobody else, even another landowner.
-- **Input (JSON):** any of the `POST` fields, at least one. The same rules apply.
+- **Input (JSON):** any of the `POST` fields except `draft`, at least one. The same rules apply.
 - **200:** the listing as it now is.
 - **400:** nothing to change, or a field failed its rule.
 - **401:** not signed in. **403:** not your listing. **404:** no listing with that id.
 
-An owner's edit puts the listing back to `pending`, so a checked listing cannot be quietly swapped for something else after approval. An admin's edit leaves the status alone. The 13 places taken from Google Maps have no owner, so only an admin can edit those.
+An owner's edit puts the listing back to `pending`, so a checked listing cannot be quietly swapped for something else after approval. A `draft` stays a `draft` (send it with `/submit`). An admin's edit leaves the status alone. The 13 places taken from Google Maps have no owner, so only an admin can edit those.
 
 ## Logins
 
@@ -288,7 +310,6 @@ Written here in full when each is built.
 | --- | --- | --- |
 | `GET /api/listings/:id` | Anyone | One listing, or `404` |
 | `DELETE /api/listings/:id` | That listing's owner | Remove a listing |
-| `POST /api/listings/:id/reject` | Admin | Turn a listing down, with a reason its owner can read |
 | `GET`, `PUT`, `DELETE /api/saved` | Signed-in student | Saved rooms (hearts) |
 
 Adding a key to a response never breaks the page; renaming or removing one does, so that needs a change here first.

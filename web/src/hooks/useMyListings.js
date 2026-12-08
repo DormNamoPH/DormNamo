@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { removePhoto, uploadPhoto } from "../lib/upload.js";
 
 // The signed-in owner's own places, including the ones still waiting to be checked.
-// Contract: docs/api.md, GET /api/listings/mine, POST /api/listings and PATCH /api/listings/:id.
+// Contract: docs/api.md, GET /api/listings/mine, POST /api/listings, PATCH /api/listings/:id
+// and POST /api/listings/:id/submit.
 export function useMyListings(user) {
   const userId = user?.id ?? null;
   // whose rows these are is kept with them, so a new sign-in never shows the last person's
@@ -28,11 +29,12 @@ export function useMyListings(user) {
     };
   }, [userId]);
 
-  async function add(listing) {
+  // `draft` keeps it private to the owner; otherwise it goes straight to be checked.
+  async function add(listing, draft = false) {
     const res = await fetch("/api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(listing),
+      body: JSON.stringify({ ...listing, draft }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Could not save the listing. Try again.");
@@ -61,6 +63,15 @@ export function useMyListings(user) {
     return data;
   }
 
+  // Send a draft to be checked.
+  async function submit(id) {
+    const res = await fetch(`/api/listings/${id}/submit`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not send it to be checked. Try again.");
+    replace(id, () => data);
+    return data;
+  }
+
   async function addPhoto(listingId, file) {
     const photo = await uploadPhoto(listingId, file);
     replace(listingId, (r) => ({ photos: [...(r.photos ?? []), photo] }));
@@ -72,5 +83,5 @@ export function useMyListings(user) {
     replace(listingId, (r) => ({ photos: (r.photos ?? []).filter((p) => p.id !== photoId) }));
   }
 
-  return { rows, ready, add, save, addPhoto, dropPhoto };
+  return { rows, ready, add, save, submit, addPhoto, dropPhoto };
 }

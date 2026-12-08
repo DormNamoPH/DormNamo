@@ -108,7 +108,7 @@
   padding: 0;
   list-style: none;
 }
-.mine-list li {
+.mine-list > li {
   padding: 14px 16px;
   border-radius: var(--r-box);
   background: var(--fill);
@@ -142,6 +142,42 @@
 .mine-chip-draft {
   background: var(--tint);
   color: var(--mute);
+}
+.mine-chip-back {
+  background: #fde8e6;
+  color: #b42318;
+}
+.mine-reason {
+  margin-top: 10px;
+}
+.mine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 6px;
+}
+.mine-actions .mine-edit {
+  margin-top: 0;
+}
+/* blue, not gold: "Add a place" is this screen's one gold action */
+.mine-send {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.mine-send:hover {
+  background: var(--ink);
+}
+.mine-send:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .mine-meta,
 .mine-note {
@@ -226,7 +262,7 @@
   font-weight: var(--fw-body);
   color: var(--mute);
 }
-.lf-field input,
+.lf-field input:not([type="file"]),
 .lf-field select,
 .lf-field textarea {
   width: 100%;
@@ -355,6 +391,25 @@
   background: var(--gold-hover);
 }
 .lf-go:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* the quieter way to finish: an outline, so "Submit for review" stays the one gold button */
+.lf-draft {
+  min-height: 50px;
+  padding: 0 22px;
+  border: 1px solid var(--brand);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--brand);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.lf-draft:hover {
+  background: var(--tint);
+}
+.lf-draft:disabled {
   opacity: 0.6;
   cursor: progress;
 }

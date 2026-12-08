@@ -27,9 +27,16 @@ const fields = z.strictObject({
 });
 
 // A new listing: name and type are required, and two fields have a sensible default.
+// `draft: true` keeps it private to its owner instead of sending it to be checked.
 export const NewListing = fields.extend({
   school: text(80).default("MSU-IIT"),
   amenities: amenities.default([]),
+  draft: z.boolean().default(false),
+});
+
+// Why an admin sends a listing back. Its owner reads this, so it must say something.
+export const SendBack = z.strictObject({
+  reason: text(300).min(3),
 });
 
 // An edit: any subset of the same fields, but it must change something. No defaults here,

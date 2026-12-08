@@ -1,5 +1,7 @@
 import { useState } from "react";
 import Dropdown from "../Dropdown/Dropdown.jsx";
+import NewPhotos from "./NewPhotos.jsx";
+import PhotoStrip from "./PhotoStrip.jsx";
 
 // Everything a listing needs on the page is optional except the name and the type.
 // An empty box means "not published", which is what the database stores: never a guess.
@@ -77,9 +79,14 @@ function fromApi(r) {
   };
 }
 
-// Adds a place, or changes one when `listing` is given. `onSubmit(fields)` does the saving.
-export default function ListingForm({ listing, types, schools, areas, onSubmit, onDone, onCancel }) {
-  const editing = Boolean(listing);
+// Adds a place, or changes one when `listing` is given. `onSubmit(fields, send, files)` does the
+// saving; `send` is true when the owner wants it checked now, false to keep it as a private draft,
+// and `files` are the photos picked for a new place. It may answer `{ failed }`: photos that did
+// not upload. A place that is already sent or live has only one way to finish: saving sends it.
+// `mine` (useMyListings) lets an existing place change its photos right here.
+export default function ListingForm({ listing, mine, types, schools, areas, onSubmit, onDone, onCancel }) {
+  const canDraft = !listing || listing.status === "draft";
+  const [files, setFiles] = useState([]); // photos for a new place, uploaded once it is saved
   const [form, setForm] = useState(() => (listing ? fromApi(listing) : EMPTY));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -93,7 +100,8 @@ export default function ListingForm({ listing, types, schools, areas, onSubmit, 
   // person to leave that field.
   const bad = (key) => ((tried || left[key]) && wrong[key] ? "lf-bad" : "");
 
-  async function submit(e) {
+  // Enter in a text box, or the main button, sends it to be checked; "Save as draft" does not.
+  async function submit(e, send = true) {
     e.preventDefault();
     setTried(true);
     const first = ORDER.find((key) => wrong[key]);
@@ -106,8 +114,8 @@ export default function ListingForm({ listing, types, schools, areas, onSubmit, 
     setBusy(true);
     setError("");
     try {
-      await onSubmit(toApi(form));
-      onDone();
+      const result = await onSubmit(toApi(form), send, files);
+      onDone(send, result?.failed ?? 0);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -136,10 +144,16 @@ export default function ListingForm({ listing, types, schools, areas, onSubmit, 
     // noValidate: the browser's own bubble would hide our message and the red outlines
     <form className="lf" onSubmit={submit} noValidate>
       <p className="lf-note">
-        {editing
-          ? "Changes are checked before students see them."
-          : "Your place is checked before students see it. You can add photos once it is saved."}
+        {canDraft
+          ? "Save it as a draft to finish later, or submit it to be checked. Students see it once it is approved."
+          : "Changes are checked before students see them."}
       </p>
+      {/* the admin's reason stays in view while the owner fixes what it asks for */}
+      {listing?.reviewNote && (
+        <p className="lf-warn">
+          <strong>Sent back:</strong> {listing.reviewNote}
+        </p>
+      )}
       {/* a live listing leaves the site while the change is checked: say so before, not after */}
       {listing?.status === "published" && (
         <p className="lf-warn">Saving takes this place off the site until the change has been checked.</p>
@@ -269,6 +283,15 @@ export default function ListingForm({ listing, types, schools, areas, onSubmit, 
         <textarea rows={3} value={form.description} onChange={set("description")} maxLength={2000} placeholder="Rooms, rules, what's included in the rent" />
       </label>
 
+      {/* a div, not a label: it holds buttons. An existing place uploads at once; a new one
+          keeps the picks until it is saved, since an upload is signed for one listing. */}
+      <div className="lf-field">
+        <span>
+          Photos <small>optional, up to 5. The first is the cover students see</small>
+        </span>
+        {listing ? <PhotoStrip listing={listing} mine={mine} /> : <NewPhotos files={files} onChange={setFiles} />}
+      </div>
+
       <p className="lf-error" role="alert">
         {error}
       </p>
@@ -277,8 +300,13 @@ export default function ListingForm({ listing, types, schools, areas, onSubmit, 
         <button type="button" className="lf-cancel" onClick={onCancel}>
           Cancel
         </button>
+        {canDraft && (
+          <button type="button" className="lf-draft" disabled={busy} onClick={(e) => submit(e, false)}>
+            Save as draft
+          </button>
+        )}
         <button type="submit" className="lf-go" disabled={busy}>
-          {editing ? (busy ? "Saving…" : "Save changes") : busy ? "Adding…" : "Add listing"}
+          {busy ? (files.length ? "Saving and uploading…" : "Saving…") : canDraft ? "Submit for review" : "Save changes"}
         </button>
       </div>
     </form>

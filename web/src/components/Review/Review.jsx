@@ -4,10 +4,13 @@ import { formatPeso } from "../../lib/format.js";
 import "./Review.css";
 
 // The admin's queue: places owners have added, waiting to be checked.
-// Approving one makes it public, so read it before pressing the button.
+// Approving one makes it public, so read it before pressing the button. Sending one back
+// returns it to its owner as a draft, with a reason they will read.
 export default function Review({ open, onClose, review, onPublished }) {
   const dialogRef = useRef(null);
   const [error, setError] = useState("");
+  const [backId, setBackId] = useState(null); // the listing whose "send back" box is open
+  const [reason, setReason] = useState("");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -17,7 +20,24 @@ export default function Review({ open, onClose, review, onPublished }) {
 
   function handleClose() {
     setError("");
+    setBackId(null);
+    setReason("");
     onClose();
+  }
+
+  async function sendBack(id) {
+    setError("");
+    if (reason.trim().length < 3) {
+      setError("Write a short reason first. The owner reads it to know what to fix.");
+      return;
+    }
+    try {
+      await review.sendBack(id, reason.trim());
+      setBackId(null);
+      setReason("");
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   async function approve(id) {
@@ -86,14 +106,60 @@ export default function Review({ open, onClose, review, onPublished }) {
                     </a>
                   </p>
                 )}
-                <button
-                  type="button"
-                  className="rev-go"
-                  disabled={review.busyId === r.id}
-                  onClick={() => approve(r.id)}
-                >
-                  {review.busyId === r.id ? "Publishing…" : "Approve and publish"}
-                </button>
+                {backId === r.id ? (
+                  <div className="rev-back">
+                    <label className="rev-back-l" htmlFor={`revWhy${r.id}`}>
+                      Why is it going back? The owner sees this.
+                    </label>
+                    <textarea
+                      id={`revWhy${r.id}`}
+                      rows={3}
+                      maxLength={300}
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="e.g. The photos are of a different building. Please add photos of the rooms."
+                    />
+                    <div className="rev-actions">
+                      <button type="button" className="rev-send" disabled={review.busyId === r.id} onClick={() => sendBack(r.id)}>
+                        {review.busyId === r.id ? "Sending…" : "Send back to owner"}
+                      </button>
+                      <button
+                        type="button"
+                        className="rev-cancel"
+                        onClick={() => {
+                          setBackId(null);
+                          setReason("");
+                          setError("");
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rev-actions">
+                    <button
+                      type="button"
+                      className="rev-go"
+                      disabled={review.busyId === r.id}
+                      onClick={() => approve(r.id)}
+                    >
+                      {review.busyId === r.id ? "Publishing…" : "Approve and publish"}
+                    </button>
+                    <button
+                      type="button"
+                      className="rev-cancel"
+                      onClick={() => {
+                        setBackId(r.id);
+                        setReason("");
+                        setError("");
+                      }}
+                    >
+                      Send back
+                      <span className="visually-hidden">{`: ${r.name}`}</span>
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

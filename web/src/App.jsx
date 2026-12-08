@@ -30,6 +30,12 @@ export default function App() {
   const saved = useSaved();
   const auth = useAuth();
   const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
+  const [authRole, setAuthRole] = useState("student"); // the role Create account starts on
+  // Open the login dialog. Landowner buttons pass "owner" so sign-up starts on "List my place".
+  function openAuth(mode, role = "student") {
+    setAuthRole(role);
+    setAuthMode(mode);
+  }
   const mine = useMyListings(auth.user);
   const review = useReview(auth.user);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -49,7 +55,7 @@ export default function App() {
   const ownerLabel = isOwner ? "My listings" : auth.user ? "Create a landowner account" : "List your place free";
   function ownerAction() {
     if (isOwner) go("#/landowners");
-    else setAuthMode("signup"); // a student account cannot list, so it signs up as a landowner
+    else openAuth("signup", "owner"); // a student account cannot list, so it signs up as a landowner
   }
 
   // change some filters, keep the rest
@@ -90,7 +96,7 @@ export default function App() {
       <Header
         auth={auth}
         route={route}
-        onAuth={setAuthMode}
+        onAuth={openAuth}
         onReview={() => setReviewOpen(true)}
       />
       <main id="top">
@@ -98,7 +104,7 @@ export default function App() {
           <MyListings
             user={auth.user}
             isOwner={isOwner}
-            onAuth={setAuthMode}
+            onAuth={openAuth}
             mine={mine}
             view={route.view}
             editId={route.id}
@@ -135,6 +141,7 @@ export default function App() {
         )}
         <AuthDialog
           mode={authMode}
+          startRole={authRole}
           onMode={setAuthMode}
           auth={auth}
           onClose={() => {

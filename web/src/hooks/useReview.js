@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 // The admin's queue of listings waiting to be checked.
-// Contract: docs/api.md, GET /api/listings/pending and POST /api/listings/:id/publish.
+// Contract: docs/api.md, GET /api/listings/pending, POST /api/listings/:id/publish and
+// POST /api/listings/:id/reject.
 export function useReview(user) {
   const isAdmin = user?.role === "admin";
   // the rows are kept with the id of the admin they were fetched for, so signing in as
@@ -43,5 +44,23 @@ export function useReview(user) {
     }
   }
 
-  return { isAdmin, rows, ready, busyId, publish };
+  // Send one back to its owner with a reason. It becomes their draft again, so it leaves the queue.
+  async function sendBack(id, reason) {
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/listings/${id}/reject`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not send it back. Try again.");
+      setLoaded((l) => ({ userId, rows: l.rows.filter((r) => r.id !== id) }));
+      return data;
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return { isAdmin, rows, ready, busyId, publish, sendBack };
 }

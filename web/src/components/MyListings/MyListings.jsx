@@ -10,8 +10,10 @@ import "./MyListings.css";
 const STATUS = {
   published: { label: "Live", note: "Students can see this." },
   pending: { label: "Waiting to be checked", note: "Not on the site yet." },
-  draft: { label: "Draft", note: "Only you can see this." },
+  draft: { label: "Draft", note: "Only you can see this. Submit it when it is ready." },
 };
+// A draft the admin sent back carries the reason; it reads differently from a fresh draft.
+const SENT_BACK = { label: "Sent back", note: "Fix what the note asks, then submit it again." };
 
 const HOME = "#/landowners";
 
@@ -20,6 +22,8 @@ const HOME = "#/landowners";
 export default function MyListings({ user, isOwner, onAuth, mine, view, editId, types, schools, areas, onChanged }) {
   const title = useRef(null);
   const [notice, setNotice] = useState(""); // "Saved..." once, after a form is sent
+  const [sending, setSending] = useState(null); // id of the draft being submitted right now
+  const [listError, setListError] = useState("");
 
   // Each view starts at the top with its heading focused, before the browser paints (no lurch).
   useLayoutEffect(() => {
@@ -41,7 +45,7 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
           </p>
           {user && <p className="lo-lead">Your account is set up for finding rooms. Listing a place needs a landowner account.</p>}
           <div className="lo-actions">
-            <button type="button" className="mine-add" onClick={() => onAuth("signup")}>
+            <button type="button" className="mine-add" onClick={() => onAuth("signup", "owner")}>
               Create a landowner account
             </button>
             {!user && (
@@ -62,6 +66,47 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
     onChanged(); // the public list may have changed: a live place goes back to pending
     go(HOME);
   }
+
+  async function sendDraft(r) {
+    setSending(r.id);
+    setListError("");
+    setNotice("");
+    try {
+      await mine.submit(r.id);
+      setNotice(`${r.name} is sent. It goes on the site once it has been checked.`);
+    } catch (err) {
+      setListError(err.message);
+    } finally {
+      setSending(null);
+    }
+  }
+
+  // A new place with photos: saved as a draft first, photos uploaded, and only then sent, so
+  // it never sits in the admin's queue without the photos it is being judged on. A photo that
+  // fails does not undo the place; the message says how many to add again.
+  async function addWithPhotos(fields, send, files) {
+    const created = await mine.add(fields, files.length > 0 || !send);
+    let failed = 0;
+    for (const file of files) {
+      try {
+        await mine.addPhoto(created.id, file);
+      } catch {
+        failed += 1;
+      }
+    }
+    if (send && files.length) await mine.submit(created.id);
+    return { failed };
+  }
+
+  const photoTrouble = (failed) =>
+    failed ? ` ${failed} photo${failed === 1 ? "" : "s"} did not upload: add ${failed === 1 ? "it" : "them"} again below.` : "";
+
+  // Adding and changing both end here. `sent` says whether it went to be checked.
+  const SAVED = {
+    new: (sent) => (sent ? "Sent. It goes on the site once it has been checked." : "Saved as a draft. Only you can see it."),
+    edit: (sent) =>
+      sent ? "Saved and sent. It shows on the site once it has been checked." : "Draft saved. Only you can see it.",
+  };
 
   return (
     <section className="lo">
@@ -84,8 +129,9 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
               types={types}
               schools={schools}
               areas={areas}
-              onSubmit={mine.add}
-              onDone={() => done("Saved. It goes on the site once it has been checked.")}
+              mine={mine}
+              onSubmit={addWithPhotos}
+              onDone={(sent, failed) => done(SAVED.new(sent) + photoTrouble(failed))}
               onCancel={() => go(HOME)}
             />
           </>
@@ -100,11 +146,16 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
               <ListingForm
                 key={editing.id}
                 listing={editing}
+                mine={mine}
                 types={types}
                 schools={schools}
                 areas={areas}
-                onSubmit={(fields) => mine.save(editing.id, fields)}
-                onDone={() => done("Changes saved. They show on the site once they have been checked.")}
+                onSubmit={async (fields, send) => {
+                  await mine.save(editing.id, fields);
+                  // a draft is only sent when asked; a sent or live place was sent by saving
+                  if (send && editing.status === "draft") await mine.submit(editing.id);
+                }}
+                onDone={(sent) => done(SAVED.edit(sent))}
                 onCancel={() => go(HOME)}
               />
             )}
@@ -137,6 +188,12 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
               </p>
             )}
 
+            {listError && (
+              <p className="lf-error" role="alert">
+                {listError}
+              </p>
+            )}
+
             {!mine.ready && <p className="mine-empty">Loading…</p>}
 
             {mine.ready && mine.rows.length === 0 && (
@@ -148,21 +205,34 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
             {mine.rows.length > 0 && (
               <ul className="mine-list">
                 {mine.rows.map((r) => {
-                  const s = STATUS[r.status] ?? STATUS.pending;
+                  const s = r.status === "draft" && r.reviewNote ? SENT_BACK : (STATUS[r.status] ?? STATUS.pending);
                   return (
                     <li key={r.id}>
                       <div className="mine-head">
                         <h2>{r.name}</h2>
-                        <span className={`mine-chip mine-chip-${r.status}`}>{s.label}</span>
+                        <span className={`mine-chip mine-chip-${r.reviewNote ? "back" : r.status}`}>{s.label}</span>
                       </div>
                       <p className="mine-meta">{r.area ? `${r.type} · ${r.area}` : r.type}</p>
                       <p className="mine-rent">{r.rent == null ? "Rate on request" : `${formatPeso(r.rent)}/month`}</p>
                       <p className="mine-note">{s.note}</p>
+                      {r.reviewNote && (
+                        <p className="lf-warn mine-reason">
+                          <strong>Why it was sent back:</strong> {r.reviewNote}
+                        </p>
+                      )}
                       <PhotoStrip listing={r} mine={mine} />
-                      <a className="mine-edit" href={`#/landowners/${r.id}/edit`} onClick={() => setNotice("")}>
-                        Edit details
-                        <span className="visually-hidden">{` of ${r.name}`}</span>
-                      </a>
+                      <div className="mine-actions">
+                        <a className="mine-edit" href={`#/landowners/${r.id}/edit`} onClick={() => setNotice("")}>
+                          Edit details
+                          <span className="visually-hidden">{` of ${r.name}`}</span>
+                        </a>
+                        {r.status === "draft" && (
+                          <button type="button" className="mine-send" disabled={sending === r.id} onClick={() => sendDraft(r)}>
+                            {sending === r.id ? "Sending…" : "Submit for review"}
+                            <span className="visually-hidden">{`: ${r.name}`}</span>
+                          </button>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
