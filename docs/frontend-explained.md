@@ -148,7 +148,7 @@ web/
   src/main.jsx      the starting point: loads the global CSS and mounts <App />
   src/App.jsx       page layout and the shared state
   src/components/   one folder per component, its .jsx with its .css
-  src/hooks/        custom hooks: useListings, useSaved, useGridColumns
+  src/hooks/        custom hooks: useListings, useSaved, useRoute, useInbox, useReports, ...
   src/lib/          plain functions with no React: filtering, formatting, photos
   src/data/         the listings, until the API serves them
   src/styles/       global CSS: design tokens, fonts, base styles

@@ -4,59 +4,49 @@ Every feature follows the same path: say what it must do, prove the thinnest wor
 
 ## Step 1: write down what the site must do
 
-The site exists for five actions. A feature that doesn't serve one of them waits.
+The site exists for a few actions. A feature that doesn't serve one of them waits.
 
 | # | Core action | Who | Where it lives now |
 | --- | --- | --- | --- |
-| 1 | Find a room by budget, walk and must-haves | Student | Rooms (`index.html`), the map in the listing dialog |
-| 2 | Swipe and get a ranked match | Student | Discover |
-| 3 | Message a landowner and agree a deal | Both | Messages |
-| 4 | List a place | Landowner | My listings, "Add your property" on Rooms |
-| 5 | Ask Namo about rooms | Student | Ask Namo on every page |
+| 1 | Find a room by school, distance, budget and must-haves | Student | Rooms and the room page |
+| 2 | Message a landowner and agree a deal | Both | Messages: chats, offers, the tenants' group |
+| 3 | List a place | Landowner | Landowners page (`#/landowners`) |
+| 4 | Keep the site honest | Admin, everyone | Review (approve, send back) and Reports |
 
-This list is a draft read from the code. The team confirms or changes it before the map revamp starts, because the map's job comes from action 1: getting a student to the right room near campus.
+Matching ("swipe and get a ranked match") and Ask Namo were actions of the old site. They are not rebuilt yet.
 
 ## Step 2: prove the chain once per kind of data
 
-The chain is page → Supabase (or the worker) → database, and back to the page. For DormNamo it is already proven for some data and not for others:
+The chain is page → Hono route → PostgreSQL, and back to the page. It is proven for:
 
 | Data | Chain proven? | Source today |
 | --- | --- | --- |
-| Accounts and profiles | Yes | Supabase (`profiles`, `public_profiles`) |
-| Nearby places | Yes | Worker (`/nearby`) and the OSM snapshot |
-| Listings | No | `shared/js/data/data.js` and `localStorage` |
-| Saved state, messages, comments, hearts | No | `localStorage` |
-
-Listings come next, because every core action reads them. The thin skeleton is:
-
-1. Put a few listings in the existing `listings` table.
-2. On page load, read them through `DB.ready()` and merge them into `HOUSES`, the same way `Listings.apply()` merges owner listings today.
-3. If Supabase is not configured, slow or failing, keep `data.js` so the Rooms page is never empty.
-4. Show one listing on Rooms that only exists in the database. When it appears, the chain works.
-
-Nothing else changes in this step: no new UI, no photo upload, no owner editing.
-
-One open question to settle first: the `listings` table has no columns for the Google Maps fields in `data.js` (rating `r`, rating count `rc`, distance `d`, verified `v`, reviews `rev`). Either add them in a new migration, or keep the Google places in `data.js` and put only owner listings in the database.
+| Listings | Yes | `/api/listings`, with `houses.js` shown first and kept if the API is down |
+| Accounts | Yes | Better Auth (`/api/auth/*`, `/api/me`) |
+| Photos | Yes | Cloudinary, recorded in `listing_photos` |
+| Messages, offers, groups | Yes | `/api/threads` |
+| Reports | Yes | `/api/reports` |
+| Saved hearts | No, by choice | `localStorage` in the browser |
 
 ## Step 3: repeat the pattern for each feature
 
 Each later feature is the same loop on a proven chain:
 
 1. Name the core action it serves.
-2. Change the database through a migration (`supabase/migrations/`), grant it in `07_grants`, add a rule check to `supabase/tests/rules.mjs`, then `npm run db:bundle` and `npm run db:test`.
-3. Move the browser module onto it while keeping its API, with the `localStorage` fallback.
-4. Add or extend a test in `tests/`, then `npm test`.
-5. Check the page at desktop and 360 px.
-
-The order after listings is the one already planned: photos, then saved state, messages, comments and hearts.
+2. Change the database with a new numbered file in `server/sql/`. The owner runs it with `psql`; a file that has run is never edited.
+3. Add the route in `server/`, with a zod schema in `schemas.js` and `$1` placeholders in SQL. Update `docs/api.md` and `docs/schema.md`.
+4. Build the page side in `web/`: a hook in `src/hooks/` for the fetching, pure logic in `src/lib/`, the component in `src/components/`.
+5. If it changes what is stored or who sees it, change `Privacy.jsx` in the same commit.
+6. `npm run lint` and `npm run build` in `web/`, then check with Playwright at 1440, 1024, 390 and 360 px. Test accounts are deleted afterwards.
 
 ## Who does what
 
 | Step | Agent |
-| Migration, rules and their checks | `db-migrations` |
-| Browser module and page | `frontend-dev` |
-| Worker changes | `backend-dev` |
+| --- | --- |
+| Migration | `db-migrations` |
+| Page and components | `frontend-dev` |
+| Server routes | `backend-dev` |
 | Tests | `test-writer` |
 | Review before merging | `security-reviewer` |
 
-Agents work one feature at a time, in the order above, and the review runs on the finished diff.
+The owner names the agent; otherwise the work is done directly. Agents work one feature at a time, and the review runs on the finished diff.

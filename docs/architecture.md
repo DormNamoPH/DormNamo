@@ -166,7 +166,7 @@ db.query("select * from listings where id = " + id);      // unsafe
 
 With the unsafe version, a user could send `1; DROP TABLE listings` and delete the whole table.
 
-**Logins come later.** After you log in, the server gives the browser a **cookie**, and the browser sends it with every request, so the server knows who you are.
+**Logins use a cookie.** After you sign in, Better Auth gives the browser a **cookie**, and the browser sends it with every request, so the server knows who you are. Each route then checks what that person may do: only the owner edits a listing, only the people in a chat read it, and an admin reads a chat only through a report about it.
 
 ## 15. One request, start to finish
 

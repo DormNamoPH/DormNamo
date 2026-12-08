@@ -32,14 +32,14 @@ development:
   browser ──> Vite dev server (port 5173): the React page, reloaded on every save
                  └─ /api/*  proxied to ──> Hono server (port 8787) ──> PostgreSQL 19 (database "dormnamo")
 
-production (planned, not wired yet):
+production:
   browser ──> Hono server ──> /api/*  JSON API ──> PostgreSQL
                  └─ everything else: the built page from web/dist
 ```
 
 In development two programs run: Vite serves the page and Hono serves the API. Vite forwards every `/api` request to Hono (`web/vite.config.js`), so the page calls `fetch("/api/listings")` exactly as it will in production.
 
-For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript to `web/dist`, and Hono will serve that folder next to the API. One origin then serves both, so login cookies work without CORS. Until that is wired, Hono still serves the old static page at `http://localhost:8787` from an allowlist of paths (`/`, `/shared/*`, `/img/*`, `/health.html`), so `server/.env` is never reachable.
+For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript to `web/dist`, and `server/index.js` serves that folder after the API routes. One origin serves both, so login cookies work without CORS. Only files inside `web/dist` are served, so `server/.env` is never reachable.
 
 | Part | Choice | Why |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript 
 
 ![DormNamo database schema](schema.svg)
 
-Today the database has one table, `listings`: one row per place a student can rent, with every field the cards show (migrations `001` and `002`). Everything grey in the diagram is planned. Logins add `owner_id` and `status`, so only the owner can edit a listing and it can be checked before going live. Three tables join later, each pointing back to `listings` or `users`: `photos` (a listing has many), `saved` (the hearts: one row per student and listing) and `users` (made by Better Auth). Column-by-column detail is in [schema.md](schema.md).
+The database holds, by migration: `listings` (`001`, `002`, then `owner_id` and `status` in `005`), Better Auth's `user`, `session`, `account` and `verification` (`004`), `listing_photos` (`006`), the review note (`007`), the Messages tables `threads`, `thread_members`, `messages` and `dm_keys` (`008`), `reports` (`009`), and tenant groups (`010`: one group per listing, plus `joined_at`). Saved hearts are not in the database: they stay in the browser. The diagram may lag the migrations; column-by-column detail is in [schema.md](schema.md), which is kept current.
 
 ### `listings` (exists, migrations `001` and `002`)
 
@@ -68,7 +68,7 @@ Today the database has one table, `listings`: one row per place a student can re
 | `name` | `text`, required | |
 | `area` | `text` | Barangay or street, e.g. "Tibanga" |
 | `type` | `text`, required | One of Dormitory, Boarding house, Apartment |
-| `distance_km` | `numeric(4,2)` | Straight-line from MSU-IIT |
+| `distance_km` | `numeric(4,2)` | Straight-line from the campus of `school` |
 | `rent` | `integer`, > 0 | Pesos per month; `NULL` when not published |
 | `rating` | `numeric(2,1)` | From Google Maps |
 | `created_at` | `timestamptz` | Set by the database |
@@ -79,11 +79,11 @@ Today the database has one table, `listings`: one row per place a student can re
 | `description` | `text` | The listing's own words (`ds`) |
 | `maps_url` | `text` | Google Maps link (`map`) |
 
-After logins, listings also get `owner_id` (who may edit it) and `status` (`draft`, `pending`, `published`), so a landowner's listing is checked before students see it.
+Since `005`, listings also have `owner_id` (who may edit it) and `status` (`draft`, `pending`, `published`), so a landowner's listing is checked before students see it. `007` adds `review_note`, the admin's reason when a listing is sent back.
 
-### Later tables
+### The other tables
 
-`users` and sessions (created by Better Auth), `saved` (user, listing), `photos` (listing, file, credit, licence), then `messages`.
+See [schema.md](schema.md): accounts (Better Auth), `listing_photos`, the Messages tables and `reports`.
 
 ### Migration rules
 
@@ -109,7 +109,11 @@ The full contract (inputs, outputs, errors, JSON shapes) is in [api.md](api.md);
 | `PATCH /api/listings/:id` | Built | Owner of that listing, or an admin |
 | `/api/auth/*` | Built | Better Auth sign-up, sign-in, sign-out |
 | `GET /api/me` | Built | Who is signed in, or `null` |
-| `GET`, `PUT`, `DELETE /api/saved` | Planned | The signed-in student's saved rooms |
+| `/api/threads`, `/api/threads/:id/...` | Built | Chats: list, messages, offers, cancelling a deal, the tenant group |
+| `POST /api/listings/:id/interest` | Built | Opens (or reopens) the chat about a place |
+| `POST /api/listings/:id/report`, `POST /api/threads/:id/report` | Built | Reports a listing or a chat |
+| `GET /api/reports`, `POST /api/reports/:id/resolve` | Built | The admin's reports: close, or take a listing down |
+| `GET`, `PUT`, `DELETE /api/saved` | Not planned now | Hearts stay in the browser (see the privacy notice) |
 
 The server sends `camelCase` keys and real numbers, and errors as `{ "error": "..." }` with a matching status code.
 
@@ -128,7 +132,8 @@ App                  which page to show, and the state the pages share
 │  │  ├─ SearchBar   Where, Budget, Room type (three Dropdowns) and Search
 │  │  └─ Strip       moving band of listing names, each a link to its room
 │  └─ Rooms          heading, results count, Sort (a Dropdown), card grid, empty state
-│     ├─ Filters     search box, Near (a Dropdown), Max price, type and must-have chips
+│     ├─ Filters     search box, Near (a Dropdown, "Any school" first), Distance and
+│                    Max price sliders, type and must-have chips
 │     └─ RoomCard    one card per listing; "View details" is a link, not a button
 │
 ├─ room  (#/room/<id>-<name>)
@@ -140,15 +145,24 @@ App                  which page to show, and the state the pages share
 │                    sticks beside them.
 │                    └─ Gallery   the photos; arrows, dots and a counter appear only
 │                                 when the owner added more than one
-│                    Four sections are drawn but not built and carry a "Coming soon"
-│                    tag: Saved by students, Landowner, Location and nearby places,
-│                    Comments and tenant ratings
+│                    "I'm interested · Message" opens a chat; "Report this listing"
+│                    opens Report. Sections not built yet carry a "Coming soon" tag.
+│
+├─ messages  (#/messages, #/messages/<id>)
+│  └─ Messages       chat list and the open chat; polls every 15 s (list) and 5 s (chat)
+│     └─ OfferCard, OfferForm   an offer of rent and move-in date, and its answer;
+│                    an agreed deal shows a banner with the tenants' group and Cancel
+│
+├─ privacy  (#/privacy)
+│  └─ Privacy        the privacy notice; must match what the code stores
 │
 ├─ AuthDialog        sign in / create an account, and the student-or-landowner choice
 ├─ MyListings        the owner's own places, any status
 │  └─ ListingForm    "Add your property": the fields POST /api/listings accepts
 │  └─ PhotoStrip     the photos of one listing, with add and remove
-├─ Review            the admin's queue, with an Approve button on each
+├─ Review            the admin's tabs: Waiting (approve or send back with a note)
+│                    and Reports (ReportList; a reported chat shows its transcript)
+├─ Report            the report dialog: a reason and an optional note
 ├─ OwnerBand         the navy landowner band
 └─ Footer            footnotes and links
 ```
@@ -164,7 +178,7 @@ The header menu, the navy band and the dialogs are one route, so a landowner nev
 3. `MyListings` shows their places with a status chip: Live, Waiting to be checked, or Draft. "Add a place" swaps the dialog to `ListingForm`.
 4. Saving POSTs the listing, which comes back `pending`, goes to the top of the list, and shows "Saved. It goes on the site once it has been checked."
 
-An admin also sees "Waiting to be checked" in the menu. That dialog lists every `pending` place with enough of it to judge, and "Approve and publish" makes it live. The public grid fetches again straight after, so the place appears without a reload. Turning a listing down is not built yet: for now, leave it in the queue or change it in psql.
+An admin also sees "Review and reports" in the menu. The Waiting tab lists every `pending` place with enough of it to judge: "Approve and publish" makes it live, and sending it back returns it to `draft` with a note its owner reads in My listings. The public grid fetches again straight after, so an approved place appears without a reload. The Reports tab holds what students and landowners reported; one decision (close, or take the listing down) settles every open report on the same listing or chat.
 
 A student account has no "My listings" row; the band offers them a landowner account instead. The form never fills a price in: left blank, the rent is `null` and the listing says "Rate on request". The city line is fixed text, since every listing is in Iligan, and Area is free text with suggestions taken from the areas already in the data, because no barangay list has been checked yet. Plans and payment are not in the form: there is no billing to attach them to.
 
@@ -248,15 +262,21 @@ The page also works with the server stopped: it falls back to `houses.js`. Befor
 | 6 | Logins | A landowner can sign up and sign in | Done: Better Auth (`004`), sign-in dialog and avatar menu; tested in the browser |
 | 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | Done: `005`, zod rules, the "Add your property" form, and the admin's review queue |
 | 8 | Photos | Upload with a size limit; the credit stays visible | Done: `006`, Cloudinary, up to 5 per listing |
-| 9 | Saved rooms, then messages | Hearts follow the account across devices | |
+| 9 | Messages | A student and a landowner chat about a place and agree a deal | Done: `008`, interest, chats, offers, cancelling a deal |
+| 10 | Reports and moderation | Anyone can report a listing or chat; an admin decides | Done: `009`, the Report dialog, the Reports tab |
+| 11 | Tenant groups | Students who agreed a deal share a group with the landowner | Done: `010`; a new tenant sees the group from the day they join |
+| 12 | Privacy and clean-up | The privacy notice matches the code; unused photos are removed | Done: `#/privacy`, photo files deleted with their row, `npm run sweep-photos`. Contact address still empty |
+| 13 | Map and per-school distances | Distances measured from each school, shown on a map | Not started: needs a map library approved first |
+| 14 | Deploy | The site is public over HTTPS | Not started |
 
 Each milestone ends with a check at desktop and 360 px and a commit to `revamp`.
 
 ## Open questions
 
-- **Review before publishing.** Built as "an admin approves it": a new listing is `pending` until an admin presses Approve. Still missing: a way to turn one down with a reason its owner can read, and a softer rule so small edits (rent, phone) stay live while only big ones go back for checking.
+- **Review before publishing.** Built as "an admin approves it", with send-back and a note. Still missing: a softer rule so small edits (rent, phone) stay live while only big ones go back for checking.
 - **Photo cost.** The free Cloudinary plan is 25 credits a month, shared between storage, bandwidth and transforms. At roughly 300 KB a photo that is thousands of photos, but busy months need watching.
-- **Distance.** The form does not ask for it, so an owner's listing has no `distanceKm` and the card says "Near MSU-IIT" instead of a number. Measuring it from a Maps link, or asking for it, is unsettled.
-- **Contact.** Phone links only, or messages inside DormNamo from milestone 9?
+- **Distance.** The form does not ask for it, so an owner's listing has no `distanceKm` and the card says "Near" its school instead of a number; the Distance filter hides those places rather than guessing. Measuring it from a map pin is milestone 13.
+- **Schools.** The Near list (MSU-IIT plus five Iligan colleges, in `houses.js`) needs checking against the real names.
+- **Blocking.** One person cannot yet block another in Messages; reports are the only tool.
 - **Hosting.** Where the server and database live once the site is public (for example Railway, Render or Fly for the server and Neon for PostgreSQL).
 - **The "Wi-Fi" filter.** One listing says "Wi-Fi hotspot", and the filter needs an exact match. Loosen it to "contains Wi-Fi", or tidy the data during the import.
