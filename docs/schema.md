@@ -28,6 +28,7 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 | `owner_id` | `text` | Points at `user."id"` | Who may edit it. `NULL` on the 13 places taken from Google Maps |
 | `status` | `text` | `NOT NULL`, one of `draft`, `pending`, `published` | Only `published` ones appear on the site |
 | `review_note` | `text` | 1 to 300 characters | Why an admin sent it back or took it down. Added by `007_review_note.sql` |
+| `lat`, `lng` | `double precision` | Valid degrees; both set or both `NULL` | The pin on the map. Added by `011_listing_location.sql` |
 
 **Why `status` exists:** anyone with a landowner account can add a place, so a new listing starts as `pending` and is checked before students see it. Editing a published listing sends it back to `pending`.
 
@@ -36,6 +37,34 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 **Why `amenities` is a list, not a string:** the filter asks "does this place have Aircon?". With a list, the answer is a clean `'Aircon' = ANY(amenities)`. With one long string, "Aircon" would also match "No aircon".
 
 **Why the rules sit in the database:** the server checks input too, but the database is the last guard. A bug in the server still cannot save a negative rent or an unknown type.
+
+## places and routes
+
+Added by `012_nearby_places.sql`, for nearby places on a room page.
+
+`places` is a copy of OpenStreetMap shops and services around Iligan, refreshed by `npm run fetch-places` in `server/` (monthly). Each run updates what is still on the map, adds what is new and deletes what is gone.
+
+| Column | Type | Rules | Meaning |
+| --- | --- | --- | --- |
+| `osm_id` | `text` | Primary key | Its OpenStreetMap address, e.g. `node/4567` |
+| `name` | `text` | | `NULL` when unnamed |
+| `kind` | `text` | `NOT NULL` | e.g. `Pharmacy`, `ATM` |
+| `category` | `text` | `NOT NULL`, one of `convenience`, `market`, `food`, `shopping`, `health`, `money` | Which chip it belongs to |
+| `lat`, `lng` | `double precision` | `NOT NULL` | Where it is |
+| `fetched_at` | `timestamptz` | `NOT NULL` | When the last run saw it |
+
+`routes` keeps each walk from a listing to a place once FOSSGIS's router has worked it out, so the router is asked about each pair once. Deleting the listing or the place deletes its routes.
+
+| Column | Type | Rules | Meaning |
+| --- | --- | --- | --- |
+| `listing_id`, `place_id` | `integer`, `text` | Primary key together | From where, to where |
+| `from_lat`, `from_lng` | `double precision` | `NOT NULL` | The listing's pin when it was worked out. A moved pin gets a new route |
+| `meters`, `seconds` | `integer` | 0 or more | Length along the streets, and the router's walking time |
+| `line` | `jsonb` | `NOT NULL` | `[[lat, lng], ...]` along the way |
+
+**Why a copy of the places:** Overpass, the free service that searches OpenStreetMap, asks public sites not to query it on every page view. One query a month is well within its rules, and room pages never wait on it.
+
+**Why the pin is two columns, not `distance_km` alone:** a distance is from one school only. With a pin, the page measures the straight line to any school whose campus is pinned (`SCHOOL_PINS` in `web/src/data/houses.js`). `distance_km` stays for places with no pin yet.
 
 **Why rent can be `NULL`:** most owners don't publish a price. `NULL` says "unknown". `0` would say "free", which is a lie.
 

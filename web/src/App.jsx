@@ -21,6 +21,7 @@ import { useReports } from "./hooks/useReports.js";
 import { go, useRoute } from "./hooks/useRoute.js";
 import { NO_FILTERS, distanceTop, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
+import { withDistances } from "./lib/distance.js";
 
 // Every listing today is near MSU-IIT, so the hero's Where starts there.
 const START_SEARCH = { near: "MSU-IIT", budget: "", type: "" };
@@ -29,7 +30,9 @@ const TYPING_DELAY = 150; // ms to wait after the last key before filtering
 // The whole page. App keeps the state that more than one part of the page needs:
 // the filters (the hero writes them, Rooms reads and edits them) and the open dialog.
 export default function App() {
-  const { listings, ready, reload } = useListings();
+  const { listings: raw, ready, reload } = useListings();
+  // each place measured from its own school, from its pin where it has one (lib/distance.js)
+  const listings = withDistances(raw, "");
   const route = useRoute();
   const saved = useSaved();
   const auth = useAuth();
@@ -55,7 +58,9 @@ export default function App() {
   const roomsTitle = useRef(null);
 
   const top = priceTop(listings);
-  const distTop = distanceTop(listings); // the Distance slider's "Any" stop
+  // the Rooms grid measures every place from the school chosen under Near
+  const near = withDistances(raw, filters.near);
+  const distTop = distanceTop(near); // the Distance slider's "Any" stop
   const types = roomTypes(listings);
   // the areas already on the site, offered as suggestions in the listing form
   const areas = [...new Set(listings.map((h) => h.a).filter(Boolean))].sort();
@@ -143,7 +148,7 @@ export default function App() {
               <Strip listings={listings} />
             </Hero>
             <Rooms
-              listings={listings}
+              listings={near}
               filters={filters}
               onFilter={updateFilters}
               searchText={searchText}

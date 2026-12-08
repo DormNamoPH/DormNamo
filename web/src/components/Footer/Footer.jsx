@@ -6,7 +6,10 @@ export default function Footer() {
     <footer className="site-foot" id="footer">
       <div className="wrap">
         <ol>
-          <li>Distances are straight-line from the campus centre of the school a place is listed near, not walking routes.</li>
+          <li>
+            Distances are straight-line from the school you choose under Near (or the one a place is listed near), not
+            walking routes. Maps © OpenStreetMap contributors.
+          </li>
           <li>
             Ratings and review counts come from Google Maps. Rent is shown only where a source publishes it; otherwise, ask
             the owner.

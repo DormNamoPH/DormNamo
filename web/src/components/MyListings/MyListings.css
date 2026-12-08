@@ -536,3 +536,10 @@
 .pstrip-error:empty {
   display: none;
 }
+
+/* holds the picker's height while Leaflet loads */
+.lf-map-wait {
+  height: 320px;
+  border-radius: var(--r-card);
+  background: var(--fill);
+}

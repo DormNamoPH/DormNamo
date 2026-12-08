@@ -108,7 +108,7 @@ export function loosenHint(listings, f) {
   if (f.q)
     tries.push([{ q: "" }, (n) => `Nothing here is called “${f.q}”. Check the spelling, or clear the search box to see ${places(n)}.`]);
   if (f.within != null)
-    tries.push([{ within: null }, (n) => `Set Distance back to Any and ${places(n)} come back. Some owners haven't given their distance yet.`]);
+    tries.push([{ within: null }, (n) => `Set Distance back to Any and ${places(n)} come back. Some places aren't pinned on the map yet.`]);
   if (f.near) tries.push([{ near: "" }, (n) => `Set Near back to Any school and ${places(n)} come back.`]);
 
   let best = null;

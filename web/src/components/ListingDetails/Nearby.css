@@ -1,0 +1,191 @@
+/* "Location and nearby places" on a pinned room page. See Nearby.jsx. */
+
+.nb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+.nb-head .ld-sec-h {
+  margin: 0;
+}
+/* its hover fill ends where the map ends. margin-left: auto keeps it on the right when it
+   wraps under the heading on a phone. */
+.nb-go {
+  min-height: 40px;
+  margin-left: auto;
+}
+
+/* the route card: a soft blue panel under the map */
+.nb-route {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--fill);
+}
+.nb-route-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent);
+}
+.nb-route-text {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-15);
+}
+.nb-route-text a {
+  justify-self: start;
+  font-size: var(--fs-14);
+}
+.nb-route-h {
+  overflow-wrap: anywhere;
+}
+.nb-kind {
+  color: var(--mute);
+  font-size: var(--fs-13);
+}
+.nb-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.nb-close:hover {
+  background: var(--tint);
+}
+.nb-close svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* chips: legend and switches */
+.nb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.nb-chips-h {
+  margin-right: 2px;
+  color: var(--mute);
+  font-size: var(--fs-14);
+}
+.nb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+.nb-chip:hover:not(:disabled) {
+  background: var(--tint);
+}
+.nb-chip.is-on {
+  border-color: var(--brand);
+  background: var(--track);
+  color: var(--ink);
+  font-weight: var(--fw-semi);
+}
+.nb-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.nb-chip-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.nb-chip:not(.is-on) .nb-chip-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.nb-chip:disabled .nb-chip-dot {
+  box-shadow: inset 0 0 0 2px var(--mute);
+}
+.nb-count {
+  color: var(--mute);
+  font-weight: var(--fw-body);
+  font-size: var(--fs-13);
+}
+
+/* the nearest of each kind */
+.nb-near {
+  margin-top: 16px;
+}
+.nb-near-h {
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-size: var(--fs-13);
+}
+.nb-near ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nb-near button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-15);
+  text-align: left;
+  cursor: pointer;
+}
+.nb-near button:hover,
+.nb-near button.is-on {
+  background: var(--fill);
+}
+.nb-near-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nb-near-m {
+  color: var(--mute);
+  font-size: var(--fs-14);
+}
+.nb-none {
+  margin-top: 12px;
+  color: var(--mute);
+  font-size: var(--fs-14);
+}

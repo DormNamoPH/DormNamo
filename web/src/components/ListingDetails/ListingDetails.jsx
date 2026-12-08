@@ -8,6 +8,7 @@ import { distanceText, formatPeso, hasPhone, refNo, reviewsText, telHref } from 
 import { startInterest } from "../../hooks/useInbox.js";
 import { go } from "../../hooks/useRoute.js";
 import Report from "../Report/Report.jsx";
+import Nearby from "./Nearby.jsx";
 import "./ListingDetails.css";
 
 // A labelled block. The gold dash is the brand mark that starts every section. `soon` marks a
@@ -165,18 +166,10 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
             </Section>
           </div>
 
-          {/* Messaging is not built. Say so plainly and point at the phone that does work. */}
-          <Section label="Landowner" soon>
-            {/* "soon" is the owner's profile; messaging already works for owners on DormNamo */}
-            <p className="ld-none">
-              {h.cm
-                ? "Listed by its landowner on DormNamo. Use I'm interested · Message to ask them anything."
-                : phone
-                  ? `This owner is not on DormNamo yet, so you cannot message them here. Call or text ${h.c} instead.`
-                  : "This owner is not on DormNamo yet, and no phone is listed. The Google Maps page is the only way through for now."}
-            </p>
-          </Section>
-
+          {h.pin ? (
+            // keyed by room, so a picked place and its route never carry over to the next room
+            <Nearby key={h.id} h={h} />
+          ) : (
           <Section label="Location and nearby places" soon>
             <div className="ld-map">
               <span className="ld-map-pin">
@@ -194,6 +187,7 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
               )}
             </div>
           </Section>
+          )}
 
           <Section label="Comments and tenant ratings" soon>
             <p className="ld-empty">

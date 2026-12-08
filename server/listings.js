@@ -21,11 +21,22 @@ const COLUMN = {
   amenities: "amenities",
   description: "description",
   mapsUrl: "maps_url",
+  // the API's one `location` field is two columns; see flat() below
+  lat: "lat",
+  lng: "lng",
 };
+
+// The pin arrives as location: { lat, lng }, or null to take it off. The queries below work
+// one key per column, so it is split into lat and lng first. Left out, it stays left out.
+function flat(body) {
+  const { location, ...rest } = body;
+  if (location === undefined) return rest;
+  return { ...rest, lat: location?.lat ?? null, lng: location?.lng ?? null };
+}
 
 const SELECT = `select id, name, area, type, distance_km, rent, rating, rating_count,
                        contact, amenities, school, description, maps_url, owner_id, status,
-                       review_note
+                       review_note, lat, lng
                   from listings`;
 
 // pg hands back numeric columns as strings ("0.40"); the API promises numbers
@@ -46,6 +57,8 @@ function toApi(r) {
     school: r.school,
     description: r.description,
     mapsUrl: r.maps_url,
+    // the pin; null until someone places it. double precision arrives as a number already.
+    location: r.lat == null ? null : { lat: r.lat, lng: r.lng },
     status: r.status,
     reviewNote: r.review_note ?? null, // why it was sent back; only ever set on a draft
     // someone on DormNamo can answer messages about it. The owner's id itself stays private.
@@ -93,11 +106,14 @@ listings.get("/api/listings", async (c) => {
 });
 
 // An owner's own listings, at any status, so they can see what is still waiting.
+// An admin also gets the places with no landowner (the ones taken from Google Maps): nobody
+// else can edit those, and they need pins too.
 listings.get("/api/listings/mine", async (c) => {
   try {
     const user = await whoever(c);
     if (!user) return c.json({ error: "Sign in first." }, 401);
-    const { rows } = await db.query(`${SELECT} where owner_id = $1 order by id`, [user.id]);
+    const orphans = user.role === "admin" ? " or owner_id is null" : "";
+    const { rows } = await db.query(`${SELECT} where owner_id = $1${orphans} order by id`, [user.id]);
     return c.json(await withPhotos(rows));
   } catch {
     return oops(c);
@@ -131,7 +147,7 @@ listings.post("/api/listings", checked(NewListing), async (c) => {
       return c.json({ error: "Only landowner accounts can add a place." }, 403);
     }
 
-    const body = c.req.valid("json");
+    const body = flat(c.req.valid("json"));
     const keys = Object.keys(COLUMN).filter((k) => body[k] !== undefined);
     const columns = keys.map((k) => COLUMN[k]);
     const values = keys.map((k) => body[k]);
@@ -355,7 +371,7 @@ listings.patch("/api/listings/:id", checked(ListingEdit), async (c) => {
       return c.json({ error: "This is not your listing." }, 403);
     }
 
-    const body = c.req.valid("json");
+    const body = flat(c.req.valid("json"));
     const keys = Object.keys(COLUMN).filter((k) => body[k] !== undefined);
     const sets = keys.map((k, i) => `${COLUMN[k]} = $${i + 1}`);
     // An owner's edit goes back for checking; an admin's does not. A draft stays a draft:

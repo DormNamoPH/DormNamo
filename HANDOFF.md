@@ -57,6 +57,59 @@ them), and `-- --delete` removes them.
   from any school needs coordinates and probably a map; suggest libraries with trade-offs first, add
   nothing until Ralph approves.
 
+## Feature checklist
+
+Ralph's original list of pages, checked against the code and updated after `49528bd`.
+
+**Search results (home)**
+- [x] Search bar (Where, Budget, Room type)
+- [x] Price filter
+- [x] Room type filter
+- [x] Distance filter: a slider in 100 m steps, straight-line from the school
+- [x] Near: any school, with six Iligan colleges and "Any school" first
+- [x] Compact, minimal filter panel
+- [x] Listing cards
+
+**Listing detail**
+- [x] Photo gallery, description, price
+- [x] Contact landlord with "I'm interested · Message"
+- [x] Report button
+- [x] Map on the room page (Leaflet 1.9.4, OpenStreetMap tiles) and a pin picker in the listing form
+- [x] Nearby places on a pinned room page (OpenStreetMap copy) with walking routes (FOSSGIS)
+- [ ] Run `npm run fetch-places` in `server/` monthly; nothing runs it on a schedule
+- [ ] Pin the 13 imported places (admin: My listings shows them, marked "No pin on the map yet")
+- [ ] Map of all listings on the home page (later)
+
+**Sign up and log in**
+- [x] Sign-up with a role choice, and log-in
+
+**Landowners**
+- [x] Landowners page, add and edit forms, photos
+- [x] Drafts, submit for review, and the "sent back" reason
+
+**Admin**
+- [x] Review queue with approve and send back
+- [x] Reports tab: take down a listing, close a report, read a reported chat
+- [ ] Blocking accounts. For now a chat report can only be closed.
+
+**Messages**
+- [x] Phase 1: text chats, unread counts, reporting
+- [x] Phase 2: offers, counter-offers, accept, decline, withdraw
+- [x] Phase 3: tenant groups
+- [x] Cancel an agreed deal
+- [ ] Phase 4: photos and emoji in chats
+
+**Gaps**
+- [x] Cloudinary cleanup (`destroyPhoto`, `npm run sweep-photos`)
+- [x] Privacy notice at `#/privacy` (contact address still empty, see above)
+- [ ] Distances from every school: the code is done (`lib/distance.js`); `SCHOOL_PINS` in
+  `web/src/data/houses.js` needs the six campus locations from Ralph
+- [ ] Confirm the school list (see above)
+- [ ] Before deploy: `NODE_ENV=production`, HTTPS, a strong admin password
+
+**Suggested order from here:** school pins and the 13 listing pins, chat photos and emoji,
+blocking accounts, deploy prep.
+
 ## Open work, nothing started
 
 - Photos and emoji in chats (phase 4 of Messages). `messages.kind` already allows `photo`.

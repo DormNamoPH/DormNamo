@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import Dropdown from "../Dropdown/Dropdown.jsx";
 import NewPhotos from "./NewPhotos.jsx";
 import PhotoStrip from "./PhotoStrip.jsx";
+import { SCHOOL_PINS } from "../../data/houses.js";
+
+// the map is fetched only when the form opens, not with the rest of the site
+const PinMap = lazy(() => import("../PinMap/PinMap.jsx"));
 
 // Everything a listing needs on the page is optional except the name and the type.
 // An empty box means "not published", which is what the database stores: never a guess.
@@ -15,6 +19,7 @@ const EMPTY = {
   contact: "",
   mapsUrl: "",
   description: "",
+  location: null, // { lat, lng } once the owner places the pin
 };
 
 const onlyDigits = (s) => s.replace(/\D/g, "");
@@ -62,6 +67,7 @@ function toApi(form) {
     contact: clean(showPhone(form.contact)),
     mapsUrl: clean(form.mapsUrl),
     description: clean(form.description),
+    location: form.location, // null takes the pin off
   };
 }
 
@@ -76,6 +82,7 @@ function fromApi(r) {
     contact: onlyDigits(r.contact ?? ""),
     mapsUrl: r.mapsUrl ?? "",
     description: r.description ?? "",
+    location: r.location ?? null,
   };
 }
 
@@ -84,7 +91,7 @@ function fromApi(r) {
 // and `files` are the photos picked for a new place. It may answer `{ failed }`: photos that did
 // not upload. A place that is already sent or live has only one way to finish: saving sends it.
 // `mine` (useMyListings) lets an existing place change its photos right here.
-export default function ListingForm({ listing, mine, types, schools, areas, onSubmit, onDone, onCancel }) {
+export default function ListingForm({ listing, mine, types, schools, areas, isAdmin = false, onSubmit, onDone, onCancel }) {
   const canDraft = !listing || listing.status === "draft";
   const [files, setFiles] = useState([]); // photos for a new place, uploaded once it is saved
   const [form, setForm] = useState(() => (listing ? fromApi(listing) : EMPTY));
@@ -155,7 +162,7 @@ export default function ListingForm({ listing, mine, types, schools, areas, onSu
         </p>
       )}
       {/* a live listing leaves the site while the change is checked: say so before, not after */}
-      {listing?.status === "published" && (
+      {listing?.status === "published" && !isAdmin && (
         <p className="lf-warn">Saving takes this place off the site until the change has been checked.</p>
       )}
 
@@ -242,6 +249,26 @@ export default function ListingForm({ listing, mine, types, schools, areas, onSu
           <span id="lfNearL">Near</span>
           <Dropdown id="lfNear" labelId="lfNearL" className="lf-dd" options={schoolOptions} value={form.school} onChange={(school) => setForm({ ...form, school })} />
         </div>
+      </div>
+
+      {/* a div, not a label: the map holds buttons */}
+      <div className="lf-field">
+        <span id="lfPinL">
+          Pin on the map <small>optional. Students see it, so put it on your gate</small>
+        </span>
+        <p className="lf-hint">
+          {form.location
+            ? "Pinned. Drag the pin onto your building if it is not quite there."
+            : "Click the map where your place is, or move the map with the arrow keys and press Pin the centre."}
+        </p>
+        <Suspense fallback={<div className="lf-map-wait" />}>
+          <PinMap
+            pin={form.location}
+            onPick={(location) => setForm({ ...form, location })}
+            start={SCHOOL_PINS[form.school]}
+            label="Map for placing your pin"
+          />
+        </Suspense>
       </div>
 
       <div className="lf-row">

@@ -24,6 +24,14 @@ const fields = z.strictObject({
   amenities,
   description: text(2000).nullish(),
   mapsUrl: webUrl.nullish(),
+  // the pin on the map, or null to take it off. Only inside a box around Iligan City: every
+  // listing is there, and a pin in the sea is a slip of the mouse.
+  location: z
+    .strictObject({
+      lat: z.number().min(7.9).max(8.5),
+      lng: z.number().min(123.9).max(124.6),
+    })
+    .nullish(),
 });
 
 // A new listing: name and type are required, and two fields have a sensible default.

@@ -31,5 +31,21 @@ export const SCHOOLS = [
   "St. Michael's College",
   "St. Peter's College",
 ];
+
+// Where each school's campus is, as { lat, lng }: the point distances are measured from.
+// null until Ralph sets it. Never fill one in from a guess: a wrong campus pin makes every
+// distance from that school wrong. While a school has none, places near it keep the distance
+// typed into their listing, and other places have no distance from it.
+export const SCHOOL_PINS = {
+  "MSU-IIT": null,
+  "Iligan Capitol College": null,
+  "Iligan Medical Center College": null,
+  "Lyceum of Iligan Foundation": null,
+  "St. Michael's College": null,
+  "St. Peter's College": null,
+};
+
+// Where a map opens when it has no pin to show: central Iligan, zoomed out to the city.
+export const ILIGAN = { lat: 8.228, lng: 124.245, zoom: 13 };
 export const TYPES = ["Dormitory","Boarding house","Apartment"];
 export const AMS = ["Wi-Fi","Aircon","CR inside","Water included"];

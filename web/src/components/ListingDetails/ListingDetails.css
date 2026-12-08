@@ -373,8 +373,9 @@
 .ld-sec p + a {
   margin-top: 4px;
 }
-/* plain text links only: a .btn inside a section keeps its own centred, inline-flex shape */
-.ld-sec a:not(.btn) {
+/* plain text links only: a .btn or an action link (Get directions) inside a section keeps its
+   own inline-flex shape */
+.ld-sec a:not(.btn, .ld-act-link) {
   display: inline-block;
   font-size: var(--fs-15);
   font-weight: var(--fw-semi);
@@ -556,4 +557,11 @@
   .ld-head-acts {
     margin-left: -12px;
   }
+}
+
+/* holds the map's height while Leaflet loads (Nearby.jsx) */
+.ld-map-wait {
+  height: 280px; /* the map's own height, see PinMap.css */
+  border-radius: var(--r-card);
+  background: var(--fill);
 }

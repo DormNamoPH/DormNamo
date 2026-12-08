@@ -38,8 +38,8 @@ export default function Privacy() {
           stored only as a hash, so nobody, us included, can read it.
         </li>
         <li>
-          <b>Places landowners list:</b> what the form asks for, including the contact number. A listed place and its
-          number are public once an admin approves it.
+          <b>Places landowners list:</b> what the form asks for, including the contact number and the pin on the map.
+          A listed place, its number and its pin are public once an admin approves it.
         </li>
         <li>
           <b>Photos of places</b> are stored by Cloudinary, the photo service the site uses. Removing a photo deletes
@@ -59,6 +59,17 @@ export default function Privacy() {
       <p>
         Saved rooms (the hearts) never reach us: they are kept in your own browser, and clearing it clears them. The
         places that came from Google Maps show what Google Maps shows publicly.
+      </p>
+      <p>
+        Maps are drawn by OpenStreetMap. When a page shows a map, your browser fetches the map pictures from
+        OpenStreetMap's servers, so they see your IP address, as any website you visit does. They are not told who you
+        are on DormNamo.
+      </p>
+      <p>
+        Nearby shops and services come from our own copy of OpenStreetMap, so looking at them sends nothing anywhere.
+        A walking route is worked out by FOSSGIS, a non-profit that runs a free route service for OpenStreetMap. Our
+        server asks them, not your browser, so they see only the two points on the map, never who asked. We keep the
+        route, so the same walk is only asked for once.
       </p>
 
       <h2>Who can see your messages</h2>

@@ -102,10 +102,12 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
     failed ? ` ${failed} photo${failed === 1 ? "" : "s"} did not upload: add ${failed === 1 ? "it" : "them"} again below.` : "";
 
   // Adding and changing both end here. `sent` says whether it went to be checked.
+  // an admin's change goes live at once (see PATCH /api/listings/:id)
+  const isAdmin = user?.role === "admin";
   const SAVED = {
     new: (sent) => (sent ? "Sent. It goes on the site once it has been checked." : "Saved as a draft. Only you can see it."),
     edit: (sent) =>
-      sent ? "Saved and sent. It shows on the site once it has been checked." : "Draft saved. Only you can see it.",
+      isAdmin ? "Saved. Admin changes go live at once." : sent ? "Saved and sent. It shows on the site once it has been checked." : "Draft saved. Only you can see it.",
   };
 
   return (
@@ -150,6 +152,7 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
                 types={types}
                 schools={schools}
                 areas={areas}
+                isAdmin={isAdmin}
                 onSubmit={async (fields, send) => {
                   await mine.save(editing.id, fields);
                   // a draft is only sent when asked; a sent or live place was sent by saving
@@ -212,7 +215,11 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
                         <h2>{r.name}</h2>
                         <span className={`mine-chip mine-chip-${r.reviewNote ? "back" : r.status}`}>{s.label}</span>
                       </div>
-                      <p className="mine-meta">{r.area ? `${r.type} · ${r.area}` : r.type}</p>
+                      <p className="mine-meta">
+                        {[r.type, r.area, !r.location && "No pin on the map yet"].filter(Boolean).join(" · ")}
+                      </p>
+                      {/* only an admin sees these: places taken from Google Maps, with nobody else to edit them */}
+                      {!r.canMessage && <p className="mine-note">From Google Maps. No landowner on DormNamo, so you look after it.</p>}
                       <p className="mine-rent">{r.rent == null ? "Rate on request" : `${formatPeso(r.rent)}/month`}</p>
                       <p className="mine-note">{s.note}</p>
                       {r.reviewNote && (

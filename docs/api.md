@@ -56,6 +56,7 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
     "school": "MSU-IIT",
     "description": "Dormitory near MSU-IIT. Contact the owner for rent.",
     "mapsUrl": "https://maps.google.com/?cid=...",
+    "location": { "lat": 8.2401, "lng": 124.2443 },
     "status": "published"
   }
 ]
@@ -76,6 +77,7 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
 | `school` | string | The campus it is near, `"MSU-IIT"` by default |
 | `description` | string or `null` | The listing's own words |
 | `mapsUrl` | string or `null` | Link to the place on Google Maps, `http` or `https` only |
+| `location` | object or `null` | The pin on the map, `{ "lat": number, "lng": number }`. `null` until someone places it. Public, like the address |
 | `status` | string | `draft`, `pending` or `published`. This route only ever returns `published` |
 | `reviewNote` | string or `null` | Why an admin sent it back. Only ever set on a `draft`; cleared when it is submitted or published |
 | `canMessage` | boolean | A landowner on DormNamo answers messages about it. `false` for the places taken from Google Maps. The owner's id is never sent |
@@ -86,6 +88,7 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
 ## GET /api/listings/mine
 
 The signed-in person's own listings, at any status, so an owner can see what is still waiting to be checked.
+An `admin` also gets every place with no landowner (the ones taken from Google Maps, `canMessage: false`), since nobody else can edit them.
 
 - **Who:** anyone signed in.
 - **200:** the same shape as above, including `pending` and `draft` rows.
@@ -149,6 +152,7 @@ Adds a place. It starts as `pending`, so nobody else sees it until it is checked
 | `amenities` | array of strings | Up to 10, `[]` if left out |
 | `description` | string or `null` | Up to 2000 characters |
 | `mapsUrl` | string or `null` | A `http` or `https` link, up to 500 characters |
+| `location` | object or `null` | `{ "lat", "lng" }`, both numbers, inside a box around Iligan City (lat 7.9 to 8.5, lng 123.9 to 124.6). No other keys. `null` takes the pin off |
 | `draft` | boolean | `true` saves it as a draft only its owner sees. `false` if left out |
 
 Any other key, such as `id`, `rating`, `status` or `ownerId`, is refused with `400`. Text is trimmed.
@@ -157,6 +161,59 @@ Any other key, such as `id`, `rating`, `status` or `ownerId`, is refused with `4
 - **400:** `{ "error": "name: Too small: expected string to have >=2 characters", "field": "name" }`
 - **401:** `{ "error": "Sign in first." }`
 - **403:** `{ "error": "Only landowner accounts can add a place." }` for a student account.
+
+## Nearby places
+
+Shops and services around a pinned listing, and the walk to one of them, for the room page's
+map. Both are in `server/places.js`. The places are our own copy of OpenStreetMap, filled by
+`npm run fetch-places`; the browser never asks OpenStreetMap or the route service itself.
+
+### GET /api/listings/:id/nearby
+
+Every place within 1 km in a straight line of the listing's pin, nearest first, at most 20 of
+each category.
+
+- **Who:** anyone. Only for a `published` listing.
+- **200:**
+
+```json
+{
+  "places": [
+    {
+      "id": "node/4567",
+      "name": "7-Eleven",
+      "kind": "Convenience store",
+      "category": "convenience",
+      "location": { "lat": 8.2412, "lng": 124.2458 },
+      "meters": 420
+    }
+  ],
+  "more": ["food"]
+}
+```
+
+| Key | Type | Notes |
+| --- | --- | --- |
+| `id` | string | The place's OpenStreetMap address, e.g. `node/4567` or `way/89` |
+| `name` | string or `null` | `null` when it has no name on the map; show `kind` instead |
+| `kind` | string | What it is, e.g. `"Pharmacy"`, `"ATM"` |
+| `category` | string | `convenience`, `market`, `food`, `shopping`, `health` or `money` |
+| `meters` | integer | Straight line from the pin |
+| `more` | array of strings | Categories with more than 20 places nearby (the page shows "20+") |
+
+- **404:** `{ "error": "Unknown listing." }` (missing or not published) **409:** `{ "error": "This place is not pinned on the map yet." }`
+
+### GET /api/listings/:id/route/:placeId
+
+The walk from the listing's pin to one place, along mapped streets. `placeId` is the place's `id`
+as it is, slash included (`/api/listings/12/route/node/4567`). Worked out by FOSSGIS's walking
+router the first time and saved; asked again only if the pin has moved. The server asks the
+router at most once a second, so a new route can take a moment.
+
+- **Who:** anyone. Only for a `published`, pinned listing and a place within its 1 km.
+- **200:** `{ "meters": 530, "seconds": 420, "line": [[8.2405, 124.2441], ...] }`. `line` is `[lat, lng]` pairs along the way.
+- **404:** `{ "error": "Not a place near this listing." }`, `{ "error": "No walking route was found." }` or `{ "error": "Unknown listing." }`
+- **409:** not pinned. **503:** `{ "error": "The route service is not answering. Try again in a minute." }`
 
 ## Photos
 

@@ -7,6 +7,7 @@ import { auth } from "./auth.js";
 import { listings } from "./listings.js";
 import { messages } from "./messages.js";
 import { reports } from "./reports.js";
+import { places } from "./places.js";
 
 const app = new Hono();
 
@@ -46,6 +47,8 @@ app.route("/", listings);
 app.route("/", messages);
 // Reports of listings and chats, and the admin's decisions: see reports.js
 app.route("/", reports);
+// Nearby places and walking routes on a room page's map: see places.js
+app.route("/", places);
 
 // The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));

@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --env-file=.env --watch index.js",
-    "sweep-photos": "node --env-file=.env scripts/sweep-photos.js"
+    "sweep-photos": "node --env-file=.env scripts/sweep-photos.js",
+    "fetch-places": "node --env-file=.env scripts/fetch-places.js"
   },
   "keywords": [],
   "author": "",
