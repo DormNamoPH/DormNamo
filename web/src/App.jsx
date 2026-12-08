@@ -3,7 +3,7 @@ import Header from "./components/Header/Header.jsx";
 import Hero from "./components/Hero/Hero.jsx";
 import Strip from "./components/Strip/Strip.jsx";
 import Rooms from "./components/Rooms/Rooms.jsx";
-import DetailsDialog from "./components/DetailsDialog/DetailsDialog.jsx";
+import RoomPage from "./components/RoomPage/RoomPage.jsx";
 import AuthDialog from "./components/AuthDialog/AuthDialog.jsx";
 import MyListings from "./components/MyListings/MyListings.jsx";
 import Review from "./components/Review/Review.jsx";
@@ -14,6 +14,7 @@ import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useMyListings } from "./hooks/useMyListings.js";
 import { useReview } from "./hooks/useReview.js";
+import { useRoute } from "./hooks/useRoute.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
 
@@ -24,7 +25,8 @@ const TYPING_DELAY = 150; // ms to wait after the last key before filtering
 // The whole page. App keeps the state that more than one part of the page needs:
 // the filters (the hero writes them, Rooms reads and edits them) and the open dialog.
 export default function App() {
-  const { listings, reload } = useListings();
+  const { listings, ready, reload } = useListings();
+  const route = useRoute();
   const saved = useSaved();
   const auth = useAuth();
   const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
@@ -35,7 +37,6 @@ export default function App() {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
   const [searchText, setSearchText] = useState(""); // what is in the Rooms search box right now
-  const [details, setDetails] = useState(null); // { listing, opener } while the dialog is open
   const typingTimer = useRef(null);
   const roomsTitle = useRef(null);
 
@@ -81,7 +82,9 @@ export default function App() {
     setSearch(START_SEARCH);
   }
 
-  const openDetails = (listing, opener) => setDetails({ listing, opener });
+  // The room page is the only thing that changes between routes; the header, the landowner
+  // band and the footer are on every page.
+  const room = route.name === "room" ? listings.find((l) => l.id === route.id) : null;
 
   return (
     <>
@@ -92,23 +95,32 @@ export default function App() {
         onReview={() => setReviewOpen(true)}
       />
       <main id="top">
-        <Hero search={search} onSearchChange={setSearch} onSubmit={runSearch} roomTypes={types}>
-          <Strip listings={listings} onOpen={openDetails} />
-        </Hero>
-        <Rooms
-          listings={listings}
-          filters={filters}
-          onFilter={updateFilters}
-          searchText={searchText}
-          onSearchText={typeSearch}
-          onReset={resetAll}
-          saved={saved}
-          onOpen={openDetails}
-          roomTypes={types}
-          top={top}
-          titleRef={roomsTitle}
-        />
-        <DetailsDialog listing={details?.listing} opener={details?.opener} onClose={() => setDetails(null)} />
+        {route.name === "room" ? (
+          <RoomPage
+            listing={room}
+            ready={ready}
+            saved={room ? saved.isSaved(room.n) : false}
+            onToggleSave={() => saved.toggle(room.n)}
+          />
+        ) : (
+          <>
+            <Hero search={search} onSearchChange={setSearch} onSubmit={runSearch} roomTypes={types}>
+              <Strip listings={listings} />
+            </Hero>
+            <Rooms
+              listings={listings}
+              filters={filters}
+              onFilter={updateFilters}
+              searchText={searchText}
+              onSearchText={typeSearch}
+              onReset={resetAll}
+              saved={saved}
+              roomTypes={types}
+              top={top}
+              titleRef={roomsTitle}
+            />
+          </>
+        )}
         <AuthDialog
           mode={authMode}
           onMode={setAuthMode}
@@ -138,7 +150,7 @@ export default function App() {
           review={review}
           onPublished={reload}
         />
-        <OwnerBand onList={ownerAction} label={ownerLabel} />
+        <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />
       </main>
       <Footer />
     </>

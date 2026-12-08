@@ -1,0 +1,72 @@
+/* RoomPage.css - the page around one listing: a way back, the listing, a way back again. */
+
+.rp {
+  padding: 24px 0 var(--section-y);
+}
+.rp-in {
+  width: min(1120px, 100% - var(--gutter) * 2);
+  margin: 0 auto;
+}
+
+.rp-back {
+  margin-bottom: 16px;
+}
+.rp-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-decoration: none;
+}
+.rp-back a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rp-back-ic {
+  width: 18px;
+  height: 18px;
+  rotate: 90deg; /* the chevron points down; turn it to point back */
+}
+
+/* a second way back, for someone who read to the bottom and does not want to scroll up */
+.rp-foot {
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.rp-foot-back {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  cursor: pointer;
+}
+.rp-foot-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* a link to a room that is gone, or a typed id that never existed */
+.rp-missing {
+  padding: 64px 0 var(--section-y);
+  text-align: center;
+}
+.rp-missing h1 {
+  font-size: var(--fs-32);
+}
+.rp-missing p {
+  max-width: 44ch;
+  margin: 10px auto 22px;
+  font-size: var(--fs-17);
+  color: var(--mute);
+}
+.rp-missing .btn {
+  text-decoration: none;
+}

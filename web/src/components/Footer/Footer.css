@@ -1,7 +1,7 @@
 /* Footer.css - footnotes, then links, then small print. */
 
 .site-foot {
-  padding: 20px 0 24px;
+  padding: 40px 0 28px; /* room to breathe under the navy owner band */
   background: var(--fill);
   font-size: var(--fs-12);
   line-height: 1.34;

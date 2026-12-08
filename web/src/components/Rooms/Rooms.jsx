@@ -1,18 +1,15 @@
-import { useRef } from "react";
+
 import Dropdown from "../Dropdown/Dropdown.jsx";
 import Icon from "../Icon/Icon.jsx";
 import Filters from "./Filters.jsx";
 import RoomCard from "./RoomCard.jsx";
-import { useGridColumns } from "../../hooks/useGridColumns.js";
 import { SORTS, filterAndSort, loosenHint } from "../../lib/filters.js";
-import { photoFor } from "../../lib/photos.js";
+import { samplePhotoFor } from "../../lib/photos.js";
 import "./Rooms.css";
 
 // The Rooms section: filter panel on the left, results on the right (stacked on phones).
 // It owns no filter state; App passes the filters down and gets changes back through onFilter.
-export default function Rooms({ listings, filters, onFilter, searchText, onSearchText, onReset, saved, onOpen, roomTypes, top, titleRef }) {
-  const gridRef = useRef(null);
-  const columns = useGridColumns(gridRef);
+export default function Rooms({ listings, filters, onFilter, searchText, onSearchText, onReset, saved, roomTypes, top, titleRef }) {
   const shown = filterAndSort(listings, filters);
 
   function showAll() {
@@ -56,15 +53,14 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
               </Dropdown>
             </div>
 
-            <ul className="grid" ref={gridRef}>
-              {shown.map((h, i) => (
+            <ul className="grid">
+              {shown.map((h) => (
                 <RoomCard
                   key={h.id}
                   listing={h}
-                  photo={photoFor(i, columns)}
+                  photo={samplePhotoFor(h)}
                   saved={saved.isSaved(h.n)}
                   onToggleSave={() => saved.toggle(h.n)}
-                  onOpen={onOpen}
                 />
               ))}
             </ul>

@@ -1,30 +1,52 @@
-// photos.js - area photos from Wikimedia Commons. No listing has its own photos yet, so every
-// card shows one of these, labelled "Area photo" with a visible credit (CC BY-SA asks for it).
+// photos.js - which picture a listing shows.
+//
+// Most owners have not uploaded photos yet. Until they do, cards, the strip and the room page show
+// example student rooms from public/img/sample/, always badged "Example room", because they are
+// not that dorm. (The area photos in public/img/area/ were used before; they are no longer shown.)
 
-export const AREA_PHOTOS = [
-  {
-    src: "/img/area/tibanga-avenue-500.jpg",
-    width: 500,
-    height: 375,
-    alt: "Andres Bonifacio Avenue in Tibanga, the main road beside MSU-IIT, lined with shops and fast-food places",
-    credit: "Patrickroque01",
-    license: "CC BY-SA 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Iligan_Tibanga,_Andres_Bonfacio_Avenue_(Iligan,_Lanao_Del_Norte;_10-15-2023).jpg",
-  },
-  {
-    src: "/img/area/msu-iit-gym-500.jpg",
-    width: 500,
-    height: 225,
-    alt: "The MSU-IIT gymnasium with the big MSU-IIT letters in front and students walking by",
-    credit: "Exec8",
-    license: "CC BY-SA 4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Facade_of_Mindanao_State_University_%E2%80%93_Iligan_Institute_of_Technology_Gymnasium.jpg",
-  },
+// Stand-in room photos, used only until owners upload their own. They are NOT this dorm, and
+// the gallery says so on the picture, the same way an area photo does. No credit line: these
+// are placeholders, not a photographer's work we are leaning on.
+export const SAMPLE_PHOTOS = [
+  { src: "/img/sample/room-1.jpg", width: 800, height: 500, alt: "a dorm room with two raised beds, a desk and a chair" },
+  { src: "/img/sample/room-2.jpg", width: 547, height: 365, alt: "a dorm room with a built-in wardrobe and a bunk bed" },
+  { src: "/img/sample/room-3.jpg", width: 516, height: 387, alt: "a dorm room with a tall wardrobe, a bed and a desk" },
 ];
 
-// Rotating by list position makes neighbours differ. With an even number of columns that would
-// stack the same photo down each column, so shift by one on every row as well.
-export function photoFor(position, columns) {
-  const k = columns % 2 === 0 ? position + Math.floor(position / columns) : position;
-  return AREA_PHOTOS[k % AREA_PHOTOS.length];
+// The pictures for one listing: the owner's own photos when there are any, otherwise the one
+// area photo the card showed. The area photo comes from the listing's id, not from where the
+// card sat in the grid, so a shared link opens on the same picture the card showed.
+export function shotsFor(h) {
+  if (h.ph?.length) {
+    return h.ph.map((p) => ({
+      key: `own-${p.id}`,
+      src: p.url,
+      width: p.width,
+      height: p.height,
+      alt: `${h.n}, photo from the owner`,
+      caption: p.credit || "",
+      area: false,
+    }));
+  }
+  // No owner photos: stand-ins, so the page still shows what a student room looks like.
+  // The area photos stay on the cards, where they describe the place; a gallery headed
+  // "the room" is no place for a picture of a street.
+  return SAMPLE_PHOTOS.map((p, i) => ({
+    key: `sample-${i}`,
+    src: p.src,
+    width: p.width,
+    height: p.height,
+    alt: `Example of a student room: ${p.alt}. Not a photo of ${h.n}.`,
+    caption: "",
+    sample: true,
+  }));
+}
+
+// Which example room a card shows. It comes from the listing's id, not from where the card sits
+// in the grid, so the card and the strip agree. Sequential ids would cycle 1-2-3 down a grid of
+// three columns and stack the same photo in each column; multiplying by a large odd number first
+// scatters them.
+export function samplePhotoFor(h) {
+  const k = Math.imul(h?.id ?? 0, 2654435761) >>> 0;
+  return SAMPLE_PHOTOS[k % SAMPLE_PHOTOS.length];
 }

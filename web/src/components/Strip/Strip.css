@@ -1,14 +1,11 @@
-/* Strip.css - the band of listing names under the hero. */
+/* Strip.css - the band of listing cards under the hero.
 
-/* ---------- listing strip: every listing's name, drifting slowly like a band of logos ----------
-   Hairlines above and below, no box. The names are set like wordmarks in a quiet blue-grey and
-   darken to ink on hover or focus. The track holds the set twice (the copy is aria-hidden and
-   inert) and slides by half its width, so the loop has no seam. Strip.jsx sets --strip-dur from
-   the set's width (about 40px a second) and adds the pause button's state. */
+   Hairlines above and below, no box. Each card is a photo with the name, rent and distance under
+   it. The track holds the set twice (the copy is aria-hidden and inert); Strip.jsx moves it with
+   a transform, drifting on its own, easing to a stop under the mouse or keyboard focus, and
+   following a drag. */
 .strip {
-  display: flex;
-  align-items: center;
-  margin-top: 56px;
+  margin-top: 36px;
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
 }
@@ -16,101 +13,102 @@
   display: none;
 }
 .strip-view {
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
-  overflow: clip; /* focus cannot scroll it; Strip.jsx brings a focused name into view instead */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  overflow: clip; /* focus cannot scroll it; Strip.jsx brings a focused card into view instead */
+  touch-action: pan-y; /* a sideways swipe drags the strip, an up-down one still scrolls the page */
+  user-select: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.strip-view.is-dragging,
+.strip-view.is-dragging .strip-card {
+  cursor: grabbing;
 }
 .strip-track {
   display: flex;
   width: max-content;
-  animation: strip var(--strip-dur, 90s) linear infinite;
+  will-change: transform;
 }
 .strip-set {
   flex: none;
   display: flex;
-  align-items: center;
-  gap: 52px;
+  gap: 16px;
   margin: 0;
-  padding: 16px 52px 16px 0; /* the gap after the last name, so both halves are the same width */
+  padding: 14px 16px 8px 0; /* the gap after the last card, so both halves are the same width */
   list-style: none;
 }
-.strip-name {
-  display: block;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  font: var(--fw-bold) var(--fs-21) / 1.2 var(--font-display);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  color: var(--mute);
-  color: color-mix(in srgb, var(--mute) 78%, transparent);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.strip-name:hover,
-.strip-name:focus-visible {
+.strip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 184px;
+  padding: 6px;
+  border-radius: calc(var(--r-card) + 6px);
   color: var(--ink);
+  text-align: left; /* the hero around it is centred; a card reads like the room cards */
+  text-decoration: none;
+  -webkit-user-drag: none;
+  transition: background 0.2s;
 }
-/* stop while the pointer is over the names, while one has keyboard focus, or when paused */
-.strip-view:hover .strip-track,
-.strip.is-paused .strip-track {
-  animation-play-state: paused;
+.strip-card:hover,
+.strip-card:focus-visible {
+  background: var(--fill);
 }
-/* keyboard focus also lifts the edge fade, so a name at either end is never half hidden */
+.strip-ph {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--tint);
+}
+.strip-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+.strip-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  font-size: var(--fs-11);
+  line-height: 1.35;
+  letter-spacing: var(--track-small);
+  color: var(--on);
+  background: var(--photo-label);
+  border-radius: var(--r-pill);
+}
+.strip-name {
+  overflow: hidden;
+  font: var(--fw-bold) var(--fs-15) / 1.25 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.strip-meta {
+  font-size: var(--fs-13);
+  line-height: 1.35;
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+/* keyboard focus lifts the edge fade, so a card at either end is never half hidden */
 .strip-view:has(:focus-visible) {
   -webkit-mask-image: none;
   mask-image: none;
 }
-.strip-view:has(:focus-visible) .strip-track {
-  animation-play-state: paused;
-}
-@keyframes strip {
-  to {
-    transform: translateX(-50%);
-  }
-}
-/* pause / play: a small hairline circle at the end of the strip (WCAG 2.2.2) */
-.strip-pause {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: 0 var(--gutter) 0 8px;
-  padding: 0;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--mute);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.strip-pause:hover {
-  background: var(--tint);
-  color: var(--ink);
-}
-.strip-pause .ic {
-  width: 16px;
-  height: 16px;
-}
-.strip-pause .ic-play,
-.strip.is-paused .strip-pause .ic-pause {
-  display: none;
-}
-.strip.is-paused .strip-pause .ic-play {
-  display: block;
-}
-/* reduced motion: one still row of names that scrolls sideways inside itself; no copy, no button */
+
+/* reduced motion: one still row that scrolls sideways inside itself; no copy, no drift */
 @media (prefers-reduced-motion: reduce) {
   .strip-view {
     overflow-x: auto;
     overflow-y: hidden;
+    touch-action: auto;
+    cursor: auto;
     -webkit-mask-image: none;
     mask-image: none;
     scrollbar-width: thin;
@@ -118,34 +116,24 @@
   .strip-track {
     margin: 0 auto;
     padding: 0 var(--gutter);
-    animation: none;
   }
   .strip-track .strip-set {
-    padding-right: 0; /* beats the phone padding below */
+    padding-right: 0;
   }
-  .strip-set[aria-hidden="true"],
-  .strip-pause {
+  .strip-set[aria-hidden="true"] {
     display: none;
   }
 }
 
 @media (max-width: 734px) {
   .strip {
-    margin-top: 40px;
+    margin-top: 28px;
   }
   .strip-set {
-    gap: 32px;
-    padding: 12px 32px 12px 0;
+    gap: 10px;
+    padding: 12px 10px 6px 0;
   }
-  .strip-name {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: var(--fs-19);
-  }
-  .strip-pause {
-    width: 44px;
-    height: 44px;
-    margin-right: 12px;
+  .strip-card {
+    width: 164px; /* a bit narrower than desktop, so a phone shows two and a part */
   }
 }

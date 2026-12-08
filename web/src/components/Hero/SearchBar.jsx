@@ -59,9 +59,10 @@ export default function SearchBar({ search, onChange, onSubmit, roomTypes }) {
           Room type
         </span>
       </Dropdown>
+      {/* on desktop just the icon in a gold circle; the word stays for screen readers and phones */}
       <button className="btn btn-gold search-go" type="submit">
         <Icon name="search" />
-        Search
+        <span className="search-go-text">Search</span>
       </button>
     </form>
   );

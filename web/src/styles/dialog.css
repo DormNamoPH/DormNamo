@@ -1,0 +1,33 @@
+/* dialog.css - the bits every <dialog> on the site shares: the round close button and the
+   entrance. Each dialog (AuthDialog, MyListings, Review) styles its own box and body. */
+
+@keyframes dlg-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.dlg-x {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  cursor: pointer;
+}
+.dlg-x:hover {
+  background: var(--tint);
+}
+.dlg-x .ic {
+  width: 20px;
+  height: 20px;
+}

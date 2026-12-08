@@ -1,0 +1,235 @@
+import { useEffect, useState } from "react";
+import Icon from "../Icon/Icon.jsx";
+import Mosaic from "./Mosaic.jsx";
+import PhotoViewer from "./PhotoViewer.jsx";
+import { ratingScore } from "../../lib/filters.js";
+import { shotsFor } from "../../lib/photos.js";
+import { distanceText, formatPeso, hasPhone, refNo, reviewsText, telHref } from "../../lib/format.js";
+import "./ListingDetails.css";
+
+// A labelled block. The gold dash is the brand mark that starts every section. `soon` marks a
+// part that is drawn but not built, so nobody taps it expecting it to work.
+function Section({ label, children, soon = false }) {
+  return (
+    <section className="ld-sec">
+      <h3 className="ld-sec-h">
+        {label}
+        {soon && <span className="ld-soon">Coming soon</span>}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+// Copies something and says so for a moment, then goes quiet again.
+function useCopied() {
+  const [copied, setCopied] = useState("");
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(""), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  async function copy(text, what) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(what);
+    } catch {
+      setCopied(""); // no clipboard permission: the text is on screen to read anyway
+    }
+  }
+  return [copied, copy];
+}
+
+// Everything there is to say about one listing: the photos, the price, the one action, then a
+// labelled section per question a student asks. One component, every dorm.
+export default function ListingDetails({ listing: h, saved, onToggleSave, headingId = "ldTitle" }) {
+  const [copied, copy] = useCopied();
+  const [viewer, setViewer] = useState(null); // which photo the viewer opened on, or null
+
+  const shots = shotsFor(h);
+  const phone = hasPhone(h);
+
+  return (
+    <div className="ld">
+      <header className="ld-head">
+        <div>
+          <h2 id={headingId}>{h.n}</h2>
+          <p className="ld-meta">{[h.t, h.addr || h.a, h.src && `From ${h.src}`].filter(Boolean).join(" · ")}</p>
+        </div>
+        <div className="ld-head-acts">
+          <button className="ld-act-link" type="button" onClick={() => copy(location.href, "link")}>
+            <Icon name="share" />
+            {copied === "link" ? "Link copied" : "Share"}
+          </button>
+          {onToggleSave && (
+            <button className="ld-act-link ld-save" type="button" aria-pressed={!!saved} onClick={onToggleSave}>
+              <Icon name="heart" />
+              {saved ? "Saved" : "Save"}
+            </button>
+          )}
+        </div>
+      </header>
+
+      <Mosaic listing={h} shots={shots} onOpen={setViewer} />
+
+      <div className="ld-cols">
+        <div className="ld-left">
+          {h.ds && <p className="ld-ds">{h.ds}</p>}
+
+          <Section label="Amenities">
+            {h.am?.length ? (
+              <ul className="ld-ams">
+                {h.am.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="ld-none">Not published. Ask the owner what is included.</p>
+            )}
+          </Section>
+
+          {/* A flat grid, so the two cards in a row are the same height and their bottom
+              edges line up. Nested stacks did not line up. */}
+          <div className="ld-grid">
+            <Section label="Location">
+              <p>{h.addr || h.a}</p>
+              {/* "in a straight line" only makes sense when there is a number */}
+              <p className="ld-none">
+                {h.d == null ? distanceText(h) : `About ${distanceText(h)} in a straight line`}
+                <sup>1</sup>
+              </p>
+              {h.map && (
+                <a href={h.map} target="_blank" rel="noopener">
+                  Open in Google Maps
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              )}
+            </Section>
+
+            <Section label="Quality rating">
+              {ratingScore(h) ? (
+                <>
+                  <p className="ld-stars">
+                    <Icon name="star" className="star" />
+                    <span aria-hidden="true">{h.r.toFixed(1)}</span>
+                    <span className="ld-rc" aria-hidden="true">{`(${reviewsText(h.rc, "rating")})`}</span>
+                    <span className="visually-hidden">{`Rated ${h.r.toFixed(1)} from ${reviewsText(h.rc, "Google review")}`}</span>
+                  </p>
+                  <p className="ld-none">{`Google ${h.r.toFixed(1)} from ${reviewsText(h.rc, "Google review")}. Stars rate the place overall, not the room.`}</p>
+                </>
+              ) : (
+                <p className="ld-none">No ratings yet.</p>
+              )}
+            </Section>
+
+            <Section label="Contact">
+              {phone ? (
+                <p>
+                  <a href={telHref(h.c)}>{h.c}</a>
+                </p>
+              ) : (
+                <p className="ld-none">No phone listed. Try the Google Maps page.</p>
+              )}
+            </Section>
+
+            {/* Hearts live in this browser only, so there is no count to show yet. */}
+            <Section label="Saved by students" soon>
+              <p className="ld-none">
+                Hearts are kept on your own phone for now, so nobody has a count yet. Saving shows
+                popularity, never quality.
+              </p>
+            </Section>
+          </div>
+
+          {/* Messaging is not built. Say so plainly and point at the phone that does work. */}
+          <Section label="Landowner" soon>
+            <p className="ld-none">
+              {phone
+                ? `This owner is not on DormNamo yet, so you cannot message them here. Call or text ${h.c} instead.`
+                : "This owner is not on DormNamo yet, and no phone is listed. The Google Maps page is the only way through for now."}
+            </p>
+          </Section>
+
+          <Section label="Location and nearby places" soon>
+            <div className="ld-map">
+              <span className="ld-map-pin">
+                <Icon name="pin" />
+              </span>
+              <p className="ld-map-h">Exact location not set yet</p>
+              <p className="ld-none">
+                This place has not been pinned on a map. Google Maps is the way to find it today.
+              </p>
+              {h.map && (
+                <a className="btn btn-outline" href={h.map} target="_blank" rel="noopener">
+                  Get directions
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              )}
+            </div>
+          </Section>
+
+          <Section label="Comments and tenant ratings" soon>
+            <p className="ld-empty">
+              <Icon name="message" />
+              Students who lived here will be able to say what it was really like: water, noise, the
+              landlord, the walk to class. Not open yet.
+            </p>
+          </Section>
+        </div>
+
+        {/* The price and the one action follow the reader down the page, so the way to act is
+            never more than a glance away. */}
+        <aside className="ld-side">
+          <div className="ld-card">
+            {h.p != null ? (
+              <p className="ld-rent">
+                {formatPeso(h.p)}
+                <small> a month</small>
+              </p>
+            ) : (
+              <p className="ld-rent ld-rent-none">Rate on request</p>
+            )}
+
+            {phone ? (
+              <a className="btn btn-blue ld-call" href={telHref(h.c)}>
+                <Icon name="phone" />
+                Call owner
+              </a>
+            ) : (
+              h.map && (
+                <a className="btn btn-blue ld-call" href={h.map} target="_blank" rel="noopener">
+                  Open in Google Maps
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              )
+            )}
+
+            <p className="ld-card-note">
+              {h.p != null
+                ? "Confirm the rent with the owner before you pay anything."
+                : "This owner has not published a rent. Ask before you visit."}
+            </p>
+
+            <p className="ld-ref">
+              <span className="ld-ref-k">Ref. no.</span>
+              <code>{refNo(h)}</code>
+              <button
+                className="ld-ref-cp"
+                type="button"
+                aria-label="Copy the reference number"
+                onClick={() => copy(refNo(h), "ref")}
+              >
+                <Icon name={copied === "ref" ? "check" : "copy"} />
+              </button>
+              <span className="ld-ref-said" role="status">
+                {copied === "ref" ? "Copied" : ""}
+              </span>
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <PhotoViewer listing={h} shots={shots} start={viewer} onClose={() => setViewer(null)} />
+    </div>
+  );
+}

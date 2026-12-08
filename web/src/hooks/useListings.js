@@ -33,6 +33,8 @@ function fromApi(row) {
 // `reload` fetches again: an admin approving a place needs it to appear without a refresh.
 export function useListings() {
   const [listings, setListings] = useState(HOUSES);
+  // false until the API has answered (or failed): a room page must not say "not here" too soon
+  const [ready, setReady] = useState(!USE_API);
   // a counter, not a boolean: every bump is a new value, so the effect runs each time
   const [attempt, setAttempt] = useState(0);
   const reload = () => setAttempt((n) => n + 1);
@@ -51,7 +53,10 @@ export function useListings() {
         if (rows.length) setListings(rows.map(fromApi));
       })
       .catch(() => {}) // slow, down or bad data: keep HOUSES
-      .finally(() => clearTimeout(timer));
+      .finally(() => {
+        clearTimeout(timer);
+        setReady(true);
+      });
 
     // runs if the component goes away before the answer comes back
     return () => {
@@ -60,5 +65,5 @@ export function useListings() {
     };
   }, [attempt]);
 
-  return { listings, reload };
+  return { listings, ready, reload };
 }

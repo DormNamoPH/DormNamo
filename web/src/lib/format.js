@@ -26,3 +26,10 @@ export function telHref(phone) {
 export function reviewsText(count, word = "review") {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
+
+// The number a student quotes to the owner: "DN-1D318BF6" from the listing's own reference,
+// or "DN-00027" from its id when the server has not sent one. Short enough to read aloud.
+export function refNo(h) {
+  if (h.ref) return "DN-" + h.ref.slice(0, 8).toUpperCase();
+  return h.id == null ? "" : "DN-" + String(h.id).padStart(5, "0");
+}

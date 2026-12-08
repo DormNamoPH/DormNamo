@@ -1,5 +1,5 @@
-/* AuthDialog.css - sign in and create account. Reuses .dlg-x (the round close button)
-   from DetailsDialog.css. One filled button; everything else is a text link. */
+/* AuthDialog.css - sign in and create account. Reuses .dlg-x and the dlg-in entrance from
+   styles/dialog.css. One filled button; everything else is a text link. */
 
 .auth {
   width: min(440px, calc(100% - 24px));

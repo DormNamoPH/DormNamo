@@ -120,15 +120,30 @@ The home page lives in `web/` as a Vite + React app. It looks and behaves the sa
 ### Component map
 
 ```
-App                  page layout and the shared state
-├─ Header            logo, segmented nav, "List your place", menu
-├─ Hero              headline and subhead
-│  ├─ SearchBar      Where, Budget, Room type (three Dropdowns) and Search
-│  └─ Strip          moving band of listing names (passed in as children)
-├─ Rooms             heading, results count, Sort (a Dropdown), card grid, empty state
-│  ├─ Filters        search box, Near (a Dropdown), Max price, type and must-have chips
-│  └─ RoomCard       one card per listing
-├─ DetailsDialog     native <dialog> with one listing's facts
+App                  which page to show, and the state the pages share
+├─ Header            logo, segmented nav, "List your place", menu   (every page)
+│
+├─ home  (#/ or no hash)
+│  ├─ Hero           headline and subhead
+│  │  ├─ SearchBar   Where, Budget, Room type (three Dropdowns) and Search
+│  │  └─ Strip       moving band of listing names, each a link to its room
+│  └─ Rooms          heading, results count, Sort (a Dropdown), card grid, empty state
+│     ├─ Filters     search box, Near (a Dropdown), Max price, type and must-have chips
+│     └─ RoomCard    one card per listing; "View details" is a link, not a button
+│
+├─ room  (#/room/<id>-<name>)
+│  └─ RoomPage       a way back, the listing, a way back again; says so plainly when
+│                    the id is unknown, and waits for the API before saying it
+│     └─ ListingDetails   one listing in full, reused by every room. Name and the
+│                    Share and Save actions, then the photo mosaic, then the facts.
+│                    From 900px the price and the one action sit in a card that
+│                    sticks beside them.
+│                    └─ Gallery   the photos; arrows, dots and a counter appear only
+│                                 when the owner added more than one
+│                    Four sections are drawn but not built and carry a "Coming soon"
+│                    tag: Saved by students, Landowner, Location and nearby places,
+│                    Comments and tenant ratings
+│
 ├─ AuthDialog        sign in / create an account, and the student-or-landowner choice
 ├─ MyListings        the owner's own places, any status
 │  └─ ListingForm    "Add your property": the fields POST /api/listings accepts
@@ -160,7 +175,7 @@ A student account has no "My listings" row; the band offers them a landowner acc
 | `filters`: search, near, max price, types, must-haves, sort | `App` | The hero writes it and Rooms reads it |
 | `search`: the hero's three menus before Search is pressed | `App` | "Show all rooms" in Rooms resets it |
 | `searchText`: what is in the search box | `App` | The box updates at once; `filters.q` follows 150 ms after typing stops |
-| `details`: the open listing and the button that opened it | `App` | Cards and the strip both open the dialog |
+| `route`: which page the address bar asks for | `useRoute` | Read from the hash, so a link can be shared and Back works |
 | Saved hearts | `useSaved`, `localStorage` key `dn2:saved` | Survives a reload; moves to the database after logins |
 | Listings | `useListings` | One place to switch from `houses.js` to the API |
 | Who is signed in | `useAuth` | The header, both dialogs and the band all need it |
@@ -173,7 +188,9 @@ The rules (matching, sorting, the budget rule, the empty-state hint) are pure fu
 
 ### Data flow
 
-`useListings()` returns `{ listings, reload }`. It shows `HOUSES` from `web/src/data/houses.js` straight away, then fetches `/api/listings` with a two-second timeout, converts each row to the short keys the components read, and keeps `HOUSES` on any failure. `reload()` fetches again, which is what an admin's Approve calls so the new place appears at once.
+`useListings()` returns `{ listings, ready, reload }`. `ready` turns true once the API has answered or failed, so a room page never says "that room is not here" while it is still loading. It shows `HOUSES` from `web/src/data/houses.js` straight away, then fetches `/api/listings` with a two-second timeout, converts each row to the short keys the components read, and keeps `HOUSES` on any failure. `reload()` fetches again, which is what an admin's Approve calls so the new place appears at once.
+
+Pages are chosen by the hash in the address bar, read by `web/src/hooks/useRoute.js`: nothing (or `#/`) is the home page, `#/room/<id>-<name>` is one listing. The hash is used instead of a real path because a real path needs the server to answer every URL with `index.html`; a hash never reaches the server, so links work anywhere, including static hosting. The id comes first so the words after it can change without breaking old links. `roomHref(listing)` builds the link and `go(href)` follows one from code.
 
 `App` passes the listings and `filters` down as props. `Rooms` runs `filterAndSort(listings, filters)` on every render and draws the cards. Changes travel back up through callbacks such as `onFilter({ near: "MSU-IIT" })`.
 
@@ -185,7 +202,9 @@ Checked at 390, 360 and 320 px. 320 is the floor (old budget Android), 360 the w
 - **Cards are shorter.** The photo is 150 px instead of a 16:10 block, and the padding is tighter, so three cards fit a screen instead of one and a half. Comparing two places no longer needs a scroll between them.
 - **Everything a thumb uses is at least 44 px.** The one deliberate exception is the photo credit link, at 24 px: it is an attribution, not an action, and a 44 px pill would cover the picture.
 - **Filters, the result count and the sort menu sit in one band** with a hairline under it, so the controls read as one group and the cards start cleanly.
+- **A room is a page, not a dialog.** A dialog cannot be linked, shared in a group chat, or closed with Back. One `ListingDetails` serves every dorm; the id in the address picks which.
 - The licence credit on an area photo never goes, at any width.
+- **Two kinds of photo, two jobs.** A card shows an area photo, because a card is about where the place is; it keeps its CC BY-SA credit. A room page shows the room, so its mosaic holds only the owner's photos, or, until they upload any, three examples from `web/public/img/sample/`. The first tile carries an "Example room · not this dorm" badge. Examples are placeholders, so they carry no credit line.
 
 Design: Apple-style restraint with the DormNamo blue and gold. Bricolage Grotesque for headings, Figtree for text, both self-hosted from `web/public/fonts`. Gold is used once per screen for the main action. Each component imports its own plain CSS file; the tokens, fonts and base styles are in `web/src/styles`. Checked at 1440, 1024, 390 and 360 px with no sideways scroll.
 

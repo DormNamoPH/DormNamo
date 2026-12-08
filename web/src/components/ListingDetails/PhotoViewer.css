@@ -1,0 +1,252 @@
+/* PhotoViewer.css - one photo at a time, floating over the page with the page blurred
+   behind it. The controls sit beside the picture, never on top of it. */
+
+.pv {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none; /* the dialog is only a frame; the panel inside is the thing you see */
+  color: var(--ink);
+}
+.pv[open] {
+  display: grid;
+  place-items: center;
+  animation: pv-in 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes pv-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* the page behind goes soft rather than dark, so you can still see where you are */
+.pv::backdrop {
+  background: rgba(10, 47, 115, 0.34);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+}
+.pv[open]::backdrop {
+  animation: pv-scrim 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes pv-scrim {
+  from {
+    background: rgba(10, 47, 115, 0);
+    backdrop-filter: blur(0px) saturate(1);
+    -webkit-backdrop-filter: blur(0px) saturate(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv[open],
+  .pv[open]::backdrop {
+    animation: none;
+  }
+}
+
+/* back | picture | forward, with Close above the right-hand corner */
+.pv-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 48px);
+}
+
+/* one size for every photo. The pictures are not all the same shape, so a panel that hugged
+   each one moved the arrows and the caption on every step; now only the picture changes. */
+.pv-fig {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  max-width: 100%;
+  /* no white card: the picture floats on the blurred page, so nothing competes with it */
+}
+.pv-stage {
+  /* flex, not grid: a grid row sizes itself to the picture, so the picture's max-height in
+     per cent had nothing to measure against and a tall photo spilled out of the frame */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* the frame holds its size while the picture inside grows, so zooming moves nothing else */
+  overflow: hidden;
+  border-radius: var(--r-box);
+  cursor: zoom-in;
+  touch-action: none;
+  width: min(var(--pv-w, 980px), 72vw, 980px);
+  height: min(var(--pv-h, 660px), 66vh, 660px);
+  max-width: 100%;
+}
+.pv-fig img {
+  display: block;
+  /* fits inside the stage, never stretched past its own size */
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: var(--r-box);
+  background: var(--track);
+  box-shadow: 0 24px 70px rgba(10, 47, 115, 0.32);
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  user-select: none;
+}
+/* zoomed in: the pointer says the picture can be pushed around */
+.pv-big {
+  cursor: grab;
+}
+.pv-big:active {
+  cursor: grabbing;
+}
+/* a drag must follow the finger exactly, so no easing while one is in progress */
+.pv-big img {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-fig img {
+    transition: none;
+  }
+}
+/* the text sits under the picture, not over it */
+.pv-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 0 2px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  /* white on the blurred page; the shadow keeps it readable over a pale patch */
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(10, 47, 115, 0.55);
+}
+.pv-what {
+  min-width: 0;
+}
+.pv-cap a {
+  color: #fff;
+  text-underline-offset: 3px;
+}
+.pv-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+.pv-zoom {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  cursor: pointer;
+}
+.pv-zoom:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+.pv-zoom .ic {
+  width: 19px;
+  height: 19px;
+}
+.pv-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semi);
+}
+
+.pv-arr,
+.pv-x {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-menu);
+  cursor: pointer;
+}
+.pv-arr:hover,
+.pv-x:hover {
+  background: var(--fill);
+}
+.pv-arr .ic,
+.pv-x .ic {
+  width: 22px;
+  height: 22px;
+}
+/* the chevron points down; turn one each way */
+.pv-prev {
+  rotate: 90deg;
+}
+.pv-next {
+  rotate: -90deg;
+}
+.pv-x {
+  position: absolute;
+  top: -60px;
+  right: 0;
+}
+
+/* ---------- on a phone ---------- */
+@media (max-width: 734px) {
+  /* no room for arrows beside the picture: they go under it, either side of Close */
+  .pv-panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: calc(100% - 20px);
+  }
+  .pv-fig {
+    padding: 10px;
+    order: 1;
+  }
+  /* On a phone the frame takes the ratio of the photos, so a wide set leaves no tall empty
+     band above and below the picture. The height is worked out rather than left to
+     aspect-ratio: a picture sized in per cent needs a parent whose height is a real number,
+     or a tall photo spills past the frame. 52px is the panel's margin plus the figure's
+     padding, the only things between the frame and the screen edge. */
+  .pv-stage {
+    --pv-fit: min(var(--pv-w, 100vw), 100vw - 52px);
+    width: var(--pv-fit);
+    height: min(calc(var(--pv-fit) / var(--pv-r, 1.5)), 58vh);
+    max-width: 100%;
+  }
+  .pv-x {
+    position: static;
+  }
+  /* the three controls share one row under the picture */
+  .pv-panel {
+    grid-template-areas:
+      "pic pic pic"
+      "back close next";
+    grid-template-columns: 1fr auto 1fr;
+    justify-items: center;
+  }
+  .pv-fig {
+    grid-area: pic;
+    width: 100%;
+  }
+  .pv-prev {
+    grid-area: back;
+    justify-self: end;
+  }
+  .pv-next {
+    grid-area: next;
+    justify-self: start;
+  }
+  .pv-x {
+    grid-area: close;
+  }
+}

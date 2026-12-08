@@ -1,11 +1,12 @@
 import Icon from "../Icon/Icon.jsx";
 import { ratingScore } from "../../lib/filters.js";
 import { distanceText, formatPeso, hasPhone, reviewsText } from "../../lib/format.js";
+import { roomHref } from "../../hooks/useRoute.js";
 import "./RoomCard.css";
 
-// One room in the grid. `photo` is the area photo picked by Rooms (see lib/photos.js),
+// One room in the grid. `photo` is the example room picked by Rooms (see lib/photos.js),
 // used only when the owner has not added a photo of their own.
-export default function RoomCard({ listing: h, photo, saved, onToggleSave, onOpen }) {
+export default function RoomCard({ listing: h, photo, saved, onToggleSave }) {
   const rating = h.r?.toFixed(1);
   const own = h.ph?.[0]; // the owner's cover photo, if there is one
 
@@ -19,24 +20,17 @@ export default function RoomCard({ listing: h, photo, saved, onToggleSave, onOpe
             src={photo.src}
             width={photo.width}
             height={photo.height}
-            alt={`Area near ${h.n}: ${photo.alt}`}
+            alt={`Example of a student room, not a photo of ${h.n}: ${photo.alt}`}
             loading="lazy"
             decoding="async"
           />
         )}
-        {/* the credit stays visible: CC BY-SA requires it on the area photos, and an owner
-            who names a source keeps that source on the picture */}
+        {/* an owner who names a source keeps it on the picture; an example room says it is
+            one, so nobody takes it for this dorm */}
         {own ? (
           own.credit && <p className="ph-label">{own.credit}</p>
         ) : (
-          <p className="ph-label">
-            {"Area photo · "}
-            <a href={photo.page} target="_blank" rel="noopener">
-              {`© ${photo.credit}`}
-              <span className="visually-hidden"> on Wikimedia Commons (opens in a new tab)</span>
-            </a>
-            {`, ${photo.license}`}
-          </p>
+          <p className="ph-label">Example room · not this dorm</p>
         )}
         <button className="heart" type="button" aria-label={`Save ${h.n}`} aria-pressed={saved} onClick={onToggleSave}>
           <Icon name="heart" />
@@ -77,9 +71,10 @@ export default function RoomCard({ listing: h, photo, saved, onToggleSave, onOpe
               Phone listed
             </span>
           )}
-          <button className="btn btn-blue" type="button" aria-label={`View details: ${h.n}`} onClick={(e) => onOpen(h, e.currentTarget)}>
+          {/* a real link, so it can be opened in a new tab, copied, or shared */}
+          <a className="btn btn-blue" href={roomHref(h)} aria-label={`View details: ${h.n}`}>
             View details
-          </button>
+          </a>
         </div>
       </div>
     </li>

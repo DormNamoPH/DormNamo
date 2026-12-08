@@ -1,0 +1,521 @@
+/* ListingDetails.css - one listing in full: photos, then the price and the one action, then a
+   labelled section per question. Used by the room page; written so it also fits in a column. */
+
+.ld {
+  display: grid;
+  gap: 16px;
+}
+
+/* ---------- the name, and what to do with the page ---------- */
+.ld-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.ld-head-acts {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.ld-act-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ld-act-link:hover {
+  background: var(--fill);
+}
+.ld-act-link .ic {
+  width: 18px;
+  height: 18px;
+}
+.ld-save[aria-pressed="true"] {
+  color: var(--heart);
+}
+.ld-save[aria-pressed="true"] .ic {
+  fill: currentColor;
+}
+
+/* ---------- the photos: one big, the rest beside it ---------- */
+.ld-mos {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  /* the mosaic fills the column, so its edges match the text and the price card below.
+     Without width:100% a capped height shrinks the width to keep the ratio, and the
+     pictures end short of the card. */
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  /* a very wide screen would otherwise make the pictures taller than the screen itself */
+  max-height: 520px;
+  border-radius: var(--r-box);
+  overflow: hidden;
+}
+/* the first picture is the one worth looking at, so it takes half the width */
+.ld-mos .ld-tile:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+/* fewer pictures, fewer columns: a tile must never be a sliver */
+.ld-mos-1 {
+  grid-template-columns: 1fr;
+}
+.ld-mos-2,
+.ld-mos-3 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.ld-mos-2 .ld-tile:first-child,
+.ld-mos-3 .ld-tile:first-child {
+  grid-row: span 2;
+}
+.ld-mos-2 .ld-tile:last-child {
+  grid-row: span 2;
+}
+.ld-mos-4 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ld-mos-4 .ld-tile:first-child {
+  grid-column: span 2;
+}
+
+.ld-tile {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: var(--track);
+  cursor: pointer;
+  overflow: hidden;
+}
+.ld-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.3s ease-out;
+}
+.ld-tile:hover img {
+  scale: 1.03;
+}
+.ld-tile:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: -3px;
+}
+.ld-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+}
+.ld-badge {
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+}
+.ld-badge-type {
+  background: var(--gold);
+  color: var(--goldink);
+}
+.ld-badge-area {
+  background: rgb(255 255 255 / 0.92);
+  color: var(--ink);
+}
+.ld-all {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ld-all:hover {
+  background: var(--fill);
+}
+.ld-all .ic {
+  width: 15px;
+  height: 15px;
+}
+
+/* the licence credit for the area photos, once, under the tiles */
+.ld-shot-credit {
+  margin: -6px 0 0;
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.ld-shot-credit a {
+  color: var(--mute);
+  text-underline-offset: 3px;
+}
+
+/* ---------- the facts, and the card that stays with them ---------- */
+.ld-cols {
+  display: grid;
+  gap: 24px;
+  margin-top: 8px;
+}
+.ld-side {
+  min-width: 0;
+}
+.ld-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-box);
+  background: var(--bg);
+  box-shadow: var(--shadow-pill);
+}
+.ld-card-note {
+  margin: 12px 0 0;
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+
+/* ---------- inside the card ---------- */
+.ld h2 {
+  margin: 0;
+  text-wrap: balance;
+  font-size: var(--fs-32);
+  overflow-wrap: anywhere;
+}
+.ld-meta {
+  margin-top: 4px;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+.ld-ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.ld-ref code {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--fill);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-12);
+  letter-spacing: 0.02em;
+}
+.ld-ref-cp {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+}
+.ld-ref-cp:hover {
+  background: var(--fill);
+  color: var(--brand);
+}
+.ld-ref-cp .ic {
+  width: 16px;
+  height: 16px;
+}
+.ld-ref-said {
+  color: var(--brand);
+  font-weight: var(--fw-semi);
+}
+
+.ld-rent {
+  margin: 0 0 14px;
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-21);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ld-rent small {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+}
+/* no published rent is a fact, not a number: the pill stays quiet so it is never read as one */
+.ld-rent-none {
+  background: var(--fill);
+  color: var(--mute);
+  font-weight: var(--fw-semi);
+}
+.ld-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  text-decoration: none;
+}
+.ld-call .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.ld-ds {
+  /* the description is the first thing in the left column; the card's own padding puts its
+     first line level with this one, so the two columns start together */
+  margin: 0;
+  font-size: var(--fs-17);
+  line-height: var(--lh-body);
+  color: var(--mute);
+}
+
+/* ---------- one labelled section per question ---------- */
+.ld-sec {
+  margin-top: 22px;
+}
+.ld-sec-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  font-family: var(--font);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.ld-sec-h::before {
+  content: "";
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+.ld-sec p {
+  margin: 0;
+  font-size: var(--fs-15);
+}
+.ld-sec p + p,
+.ld-sec p + a {
+  margin-top: 4px;
+}
+/* plain text links only: a .btn inside a section keeps its own centred, inline-flex shape */
+.ld-sec a:not(.btn) {
+  display: inline-block;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-underline-offset: 3px;
+}
+.ld-none {
+  color: var(--mute);
+}
+
+/* drawn but not built: the label says so, so nobody waits for it to answer */
+.ld-soon {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  color: var(--mute);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  text-transform: none;
+}
+
+/* no align-items here: the default stretch is what makes two cards in a row end level */
+.ld-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+.ld-grid .ld-sec {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--fill);
+}
+
+/* Where the map will go. Left-aligned like every other section: it was the one centred
+   block on the page, which read as a stray. */
+.ld-map {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--fill);
+}
+.ld-map-pin {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--brand);
+}
+.ld-map-h {
+  font-weight: var(--fw-bold);
+}
+.ld-map .btn {
+  /* the button's own edge lines up with the block's text; pulling it out by its padding
+     put the border outside the card, which read as crooked */
+  margin: 6px 0 0;
+  text-decoration: none;
+}
+
+.ld-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-19);
+  font-weight: var(--fw-bold);
+}
+.ld-stars .star {
+  width: 18px;
+  height: 18px;
+  fill: var(--star);
+  stroke: none;
+}
+.ld-rc {
+  font-size: var(--fs-15);
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+
+.ld-ams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-ams li {
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  font-size: var(--fs-14);
+}
+
+/* an empty section still answers the question, so nobody wonders whether it failed to load */
+.ld-empty {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-card);
+  color: var(--mute);
+}
+.ld-empty .ic {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+/* ---------- wide enough for two columns ---------- */
+@media (min-width: 900px) {
+  /* no align-items: start here. A grid item that is only as tall as its content leaves
+     the sticky card nothing to slide along, so it never sticks. */
+  .ld-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: 40px;
+  }
+  /* the price follows the reader down the facts */
+  .ld-card {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+  .ld h2 {
+    font-size: var(--fs-40);
+  }
+}
+
+@media (max-width: 734px) {
+  .ld h2 {
+    font-size: var(--fs-24);
+  }
+  .ld-ds {
+    font-size: var(--fs-15);
+  }
+  /* One big picture, then a strip of three. The Show photos button drops below them:
+     floating it covered two of the three thumbnails at this width. */
+  .ld-mos {
+    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-rows: 210px 88px auto;
+    gap: 6px;
+    aspect-ratio: auto;
+    max-height: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .ld-tile {
+    border-radius: var(--r-card);
+  }
+  .ld-mos .ld-tile:first-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .ld-mos .ld-tile:nth-child(n + 5) {
+    display: none;
+  }
+  .ld-all {
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 2px;
+  }
+  .ld-grid {
+    grid-template-columns: 1fr;
+  }
+  .ld-head-acts {
+    margin-left: -12px;
+  }
+}

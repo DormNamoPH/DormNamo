@@ -1,5 +1,5 @@
 /* MyListings.css - the owner's own places, and the form for adding one.
-   Reuses .dlg-x (the round close button) from DetailsDialog.css. */
+   Reuses .dlg-x and the dlg-in entrance from styles/dialog.css. */
 
 .mine {
   width: min(680px, calc(100% - 24px));
@@ -117,7 +117,6 @@
 .mine-add:hover {
   background: var(--gold-hover);
 }
-
 /* ---------- the form ---------- */
 
 .lf {
