@@ -21,6 +21,15 @@ export const HOUSES = [
   {"id":13,"ref":"5a4c7cfe-740b-4b18-9b57-06ef011263bd","n":"Valera Residence Hall","a":"Champaca St","addr":"Champaca St, Iligan City","s":"MSU-IIT","d":1.2,"t":"Dormitory","p":null,"r":3.7,"rc":3,"v":0,"f":0,"am":[],"ds":"Residence hall on Champaca St. Rent, rules and amenities are not published online. Distance is approximate (straight line).","o":"Contact the owner","c":"+63 917 617 8053","rev":[],"h":291,"map":"https://maps.google.com/?cid=9469455030104355457","src":"Google Maps"},
 ];
 
-export const SCHOOLS = ["MSU-IIT"];
+// The colleges a place can be listed near: the hero's Where, the filter's Near and the owner's
+// form all read this list. MSU-IIT first, as most places are near it; the rest A to Z.
+export const SCHOOLS = [
+  "MSU-IIT",
+  "Iligan Capitol College",
+  "Iligan Medical Center College",
+  "Lyceum of Iligan Foundation",
+  "St. Michael's College",
+  "St. Peter's College",
+];
 export const TYPES = ["Dormitory","Boarding house","Apartment"];
 export const AMS = ["Wi-Fi","Aircon","CR inside","Water included"];

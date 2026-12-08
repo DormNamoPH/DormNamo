@@ -21,7 +21,8 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
   const dist = filters.within ?? distTop;
   const distText = filters.within == null ? "Any" : `Within ${distanceLabel(filters.within)}`;
   const distFill = (((dist - DIST_FLOOR) / (distTop - DIST_FLOOR)) * 100).toFixed(1) + "%";
-  const school = filters.near || SCHOOLS[0];
+  // with Any school, each place is measured from the school it is listed near
+  const from = filters.near || "each place's own school";
 
   // chips are toggles: a tap adds the value to the list, a second tap takes it out
   function chips(key, values) {
@@ -77,14 +78,11 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
           </span>
         </div>
 
-        {/* With one school, "Near" filters nothing, so it waits until there is a second */}
-        {SCHOOLS.length > 1 && (
-          <Dropdown id="fNear" labelId="fNearL" className="f-field dd f-dd" options={NEAR_OPTIONS} value={filters.near} onChange={(near) => onFilter({ near })}>
-            <span className="f-lab" id="fNearL">
-              Near
-            </span>
-          </Dropdown>
-        )}
+        <Dropdown id="fNear" labelId="fNearL" className="f-field dd f-dd" options={NEAR_OPTIONS} value={filters.near} onChange={(near) => onFilter({ near })}>
+          <span className="f-lab" id="fNearL">
+            Near
+          </span>
+        </Dropdown>
 
         <div className="f-field">
           <div className="f-range-h">
@@ -103,12 +101,12 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
             step="0.1"
             value={dist}
             style={{ "--fill": distFill }}
-            aria-valuetext={filters.within == null ? "Any distance" : `${distText} of ${school}, in a straight line`}
+            aria-valuetext={filters.within == null ? "Any distance" : `${distText} of ${from}, in a straight line`}
             onChange={(e) => onFilter({ within: distanceCap(e.target.value, distTop) })}
           />
           {/* always said: a straight line is not the walk, and the page never calls it one */}
           <p className="f-note">
-            Straight line from {school}.{filters.within != null && " Hides places with no distance yet."}
+            Straight line from {from}.{filters.within != null && " Hides places with no distance yet."}
           </p>
         </div>
 
