@@ -69,9 +69,11 @@ that a suspension reason is kept and shown to the person.
 
 - **The 13 listing pins.** None of the imported places are on OpenStreetMap. Sign in as admin,
   Landowners, each one says "No pin on the map yet". Do not copy coordinates from Google Maps.
-- **Privacy contact.** `CONTACT` in `Privacy.jsx` is empty; it must be filled before the site is
-  public.
-- **St. Michael's campus.** Confirm the city-proper campus is the right one (see above).
+- **Privacy contact.** Set to Ralph's Gmail for now; swap it for a DormNamo project address before
+  the site is public.
+- **St. Michael's campus: confirmed 9 Dec 2026.** `way/1051458152` is the main campus: Quezon Avenue,
+  Poblacion, official name "Saint Michael's College of Iligan", the school's website, founded 1915. The
+  San Miguel outline (`way/848236277`) has only a name and a street. Keep the current pin.
 
 ## Feature checklist
 
@@ -110,14 +112,21 @@ Ralph's original list of pages, checked against the code.
 
 **Gaps and routine**
 - [x] Cloudinary cleanup, privacy notice, distances from every school, school names checked
-- [ ] Privacy contact address (Ralph)
+- [x] Privacy contact address: Ralph's Gmail for now. Swap `CONTACT` in `Privacy.jsx` for a project address
+  before launch
 - [ ] `npm run fetch-places` monthly and `npm run sweep-photos` now and then, both in `server/`;
   nothing runs them on a schedule
-- [ ] The 10-reports-a-day limit is untested
+- [x] The 10-reports-a-day limit: tested 9 Dec 2026 (rolling 24 h, all kinds together, the dialog says so).
+  Counted before the insert, so a burst could in theory let one or two extra through; not worth a lock
 - [ ] Before deploy: `NODE_ENV=production` (without it Better Auth has no brute-force limit), HTTPS,
   a strong admin password
+- [ ] Also before deploy (found 9 Dec 2026, not built): `trustedOrigins` in `auth.js` lists only localhost,
+  so sign-in fails on a real domain (read it from `.env`); no `start` script (`node index.js` with
+  `NODE_ENV=production`); `secureHeaders` from Hono; rate limits behind the host's proxy need the real
+  client IP; one `npm run monthly` for `fetch-places`, `sweep-photos` and photo expiry. Host not chosen
+  (Railway suggested).
 
-**Suggested order:** Ralph's pins and privacy contact, then deploy prep.
+**Suggested order:** Ralph's pins and privacy contact. Deploy is parked until Ralph decides to go live.
 
 ## Tests
 

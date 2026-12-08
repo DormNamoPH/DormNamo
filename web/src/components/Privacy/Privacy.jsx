@@ -7,7 +7,8 @@ import "./Privacy.css";
 
 // Where people send privacy requests. Fill this in before the site goes public: the Data Privacy
 // Act expects a way to reach whoever runs the site.
-const CONTACT = "";
+// for now Ralph's own address; swap for a DormNamo project address once there is one
+const CONTACT = "ralphmichaelsolistan@gmail.com";
 const UPDATED = "9 December 2026";
 
 export default function Privacy() {
