@@ -2,13 +2,12 @@ import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { fileURLToPath } from "node:url";
-import pg from "pg";
+import { db } from "./db.js";
+import { auth } from "./auth.js";
 
 const app = new Hono();
-const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
-// CHANGE 1: point at the built React site, not the old dormnamo_2.0 folder.
-// Only web/dist is served, so server/.env can never be fetched.
+// The built React site. Only web/dist is served, so server/.env can never be fetched.
 const dist = fileURLToPath(new URL("../web/dist/", import.meta.url));
 
 // API (all routes before serve). The promise each route keeps is in docs/api.md.
@@ -30,7 +29,7 @@ app.get("/api/listings", async (c) => {
     const { rows } = await db.query(
       `select id, name, area, type, distance_km, rent, rating,
               rating_count, contact, amenities, school, description, maps_url
-         from listings order by distance_km`
+         from listings order by id` // the page does its own sorting; id order matches houses.js
     );
     // database names (snake_case) -> API names (camelCase)
     return c.json(
@@ -55,7 +54,22 @@ app.get("/api/listings", async (c) => {
   }
 });
 
-// CHANGE 3: the website. Run `npm run build` in web/ first.
+// Logins: sign up, sign in, sign out and the rest, all handled by Better Auth.
+app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+// Who is signed in? The page asks this on load to show "Sign in" or the user's name.
+app.get("/api/me", async (c) => {
+  try {
+    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    if (!session) return c.json({ user: null });
+    const { id, name, email, role } = session.user; // only what the page needs
+    return c.json({ user: { id, name, email, role } });
+  } catch {
+    return c.json({ error: "Database is not answering." }, 503);
+  }
+});
+
+// The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));
 
 const port = Number(process.env.PORT) || 8787;

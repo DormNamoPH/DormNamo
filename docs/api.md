@@ -32,7 +32,7 @@ Used by `web/public/health.html`.
 
 ## GET /api/listings
 
-All listings, closest to campus first.
+All listings, in `id` order. The page sorts them itself (Recommended, closest, price), so the API keeps the same order as the fallback data.
 
 - **Who:** anyone.
 - **Input:** none for now. Filtering happens on the page.
@@ -77,6 +77,59 @@ All listings, closest to campus first.
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
 
+## Logins
+
+Handled by Better Auth under `/api/auth/*`. Signing in sets an `httpOnly` cookie: the page cannot read it, and the browser sends it with every request by itself. The page never stores passwords or tokens.
+
+Better Auth's own routes reply to errors with `{ "code": "...", "message": "..." }` instead of `{ "error": "..." }`. Show `message` to the person.
+
+### POST /api/auth/sign-up/email
+
+Creates an account and signs it in.
+
+- **Who:** anyone.
+- **Input (JSON):**
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `name` | string | Required |
+| `email` | string | Required, a valid email, not already used |
+| `password` | string | Required, 8 to 128 characters |
+| `role` | string | `"student"` or `"owner"`; `"student"` if left out. `"admin"` is refused |
+
+- **200:** `{ "token": "...", "user": { "id", "name", "email", "role", ... } }` and the login cookie.
+- **Errors** (tested):
+
+| Status | `message` | When |
+| --- | --- | --- |
+| `422` | User already exists. Use another email. | Email already used |
+| `400` | Password too short | Under 8 characters |
+| `400` | Role must be student or owner. | Any other role, including `"admin"` |
+| `403` | Invalid origin | The request came from a page not in `trustedOrigins` |
+
+A signed-in user can change their name with `POST /api/auth/update-user`, but not their role: that returns `400` "Role cannot be changed."
+
+### POST /api/auth/sign-in/email
+
+- **Who:** anyone.
+- **Input (JSON):** `email`, `password`.
+- **200:** the user and the login cookie.
+- **401:** wrong email or password. The message never says which one was wrong.
+
+### POST /api/auth/sign-out
+
+- **Who:** signed-in user.
+- **200:** `{ "success": true }`; the cookie is cleared.
+
+### GET /api/me
+
+Who is signed in. The page calls this when it loads.
+
+- **Who:** anyone.
+- **200:** `{ "user": { "id": "...", "name": "Ana", "email": "ana@example.com", "role": "student" } }`
+- **200, signed out:** `{ "user": null }`. Being signed out is not an error.
+- **503:** `{ "error": "Database is not answering." }`
+
 ## Planned
 
 Written here in full when each is built.
@@ -86,7 +139,6 @@ Written here in full when each is built.
 | `GET /api/listings/:id` | Anyone | One listing, or `404` |
 | `POST /api/listings` | Signed-in owner | Create a listing (checked with zod) |
 | `PATCH /api/listings/:id` | That listing's owner | Change a listing |
-| `/api/auth/*` | Anyone | Sign up, sign in, sign out (Better Auth) |
 | `GET`, `PUT`, `DELETE /api/saved` | Signed-in student | Saved rooms (hearts) |
 
 Adding a key to a response never breaks the page; renaming or removing one does, so that needs a change here first.

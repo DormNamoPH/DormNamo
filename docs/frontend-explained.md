@@ -134,7 +134,7 @@ const listings = useListings(); // where listings come from
 const saved = useSaved();       // hearts in localStorage
 ```
 
-`useListings` hides the decision between the built-in list and the API. It is switched off with `const USE_API = false` until the database has every field the cards need, and when it is on, a slow or failing API still leaves the built-in list on screen. Components do not need to know any of that.
+`useListings` hides the decision between the built-in list and the API. With `const USE_API = true` it asks the server, and a slow or failing API still leaves the built-in list on screen. Components do not need to know any of that.
 
 Two rules for every hook: call them at the top of a component, and never inside an `if` or a loop. React tells hooks apart by the order they are called in.
 

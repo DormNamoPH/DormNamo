@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { HOUSES } from "../data/houses.js";
 
-// Switched off for now: the database does not have every field the cards read yet (rating count,
-// contact, amenities, school, description, map link: migrations 002 and 003). Set this to true once
-// they exist. With it off, the page uses HOUSES straight away and never calls the server.
-const USE_API = false;
+// On: the page asks the server for listings (migrations 002 and 003 put every card field in the
+// database). Set to false to use HOUSES only and never call the server.
+const USE_API = true;
 
 const TIMEOUT_MS = 2000; // after this the page gives up on the API and keeps HOUSES
 

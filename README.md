@@ -2,7 +2,7 @@
 
 DormNamo helps students find a room near MSU-IIT in Iligan City and helps landowners list one. Students compare real boarding houses and dorms by price, room type, straight-line distance and Google rating, without visiting every one.
 
-Status: in development. The home page is being rebuilt in React and reads its listings from a local file; the server and database exist and serve a test listing. Logins, landowner listings and messages are planned.
+Status: in development. The home page is built in React and reads its listings from the server's PostgreSQL database, with a built-in copy as a fallback. Logins, landowner listings and messages are planned.
 
 ## Stack
 

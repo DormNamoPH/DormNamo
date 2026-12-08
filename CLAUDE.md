@@ -26,7 +26,7 @@ No test runner yet. Verify UI with Playwright (Chromium) at 1440, 1024, 390 and 
 - **Server is the authority.** The browser never talks to the database; the server checks login, ownership and every field (zod, planned). SQL always uses `$1` placeholders.
 - **No `dangerouslySetInnerHTML`.** Listing text comes from owners and outside sources.
 - **No new libraries without the owner's approval.** Suggest options with a recommendation and trade-offs first. Frontend is `react` + `react-dom` only.
-- **`USE_API = false`** in `web/src/hooks/useListings.js` until migrations 002/003 give the table every card field; it falls back to `houses.js` when the API fails.
+- **Listings come from `/api/listings`** (`USE_API = true` in `web/src/hooks/useListings.js`); the page shows `houses.js` first and keeps it whenever the API is slow or down, so it is never empty.
 - **Look:** Apple-style restraint with the DormNamo blue and gold; Bricolage Grotesque headings, Figtree text, self-hosted. Gold marks the one main action per screen. No sideways scroll at 360 and 390 px. Keyboard and screen-reader support stays as built (dropdowns, dialog, moving strip with pause).
 - Don't commit or push unless asked.
 

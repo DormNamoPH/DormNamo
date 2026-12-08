@@ -32,12 +32,24 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 
 **Why rent can be `NULL`:** most owners don't publish a price. `NULL` says "unknown". `0` would say "free", which is a lie.
 
+## Login tables (Better Auth)
+
+Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Better Auth reads and writes these itself; our code only reads `user` through `/api/me`. Their columns are `camelCase` in quotes (`"userId"`), Better Auth's own convention.
+
+| Table | One row per | Key columns |
+| --- | --- | --- |
+| `user` | Person with an account | `id`, `name`, `email` (unique), `role` (`student`, `owner` or `admin`) |
+| `session` | Signed-in browser | `token` (in the login cookie), `expiresAt`, `userId` |
+| `account` | Way of signing in | `userId`, `providerId`, `password` (a hash, never the password itself) |
+| `verification` | Short-lived code | For email checks and password resets later |
+
+Deleting a user deletes their sessions and accounts too (`ON DELETE CASCADE`).
+
 ## Planned
 
 | Migration | Change |
 | --- | --- |
-| `003_import_listings.sql` | Import the 13 real places; remove the test rows |
-| Later | `owner_id` and `status` on `listings`; Better Auth's user and session tables; `saved`; `photos`; `messages` |
+| Later | `owner_id` and `status` on `listings`; `saved`; `photos`; `messages` |
 
 ## Rules for changing it
 

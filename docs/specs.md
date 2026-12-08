@@ -2,7 +2,7 @@
 
 DormNamo helps students find a room near MSU-IIT in Iligan City and helps landowners list one. This spec covers the rebuild on the `revamp` branch: what the site does, how it is built, and the order the work happens in. The original site stays on `main` and is not changed by this work.
 
-Status: in development. The home page is being rebuilt in Vite + React (`web/`) and runs on `web/src/data/houses.js`; the old static page stays until the React version is accepted. The server and database exist and serve a test listing.
+Status: in development. The home page is built in Vite + React (`web/`) and reads the 13 listings from the database through `/api/listings`, falling back to `web/src/data/houses.js` when the server is down.
 
 ## Core actions
 
@@ -145,7 +145,7 @@ The rules (matching, sorting, the budget rule, the empty-state hint) are pure fu
 
 ### Data flow
 
-`useListings()` returns the listings. While `USE_API` is `false` (until migrations 002 and 003 add the card fields) it returns `HOUSES` from `web/src/data/houses.js` straight away. With it on, it fetches `/api/listings` with a two-second timeout, converts each row to the short keys the components read, and keeps `HOUSES` on any failure.
+`useListings()` returns the listings. It shows `HOUSES` from `web/src/data/houses.js` straight away, then fetches `/api/listings` with a two-second timeout, converts each row to the short keys the components read, and keeps `HOUSES` on any failure.
 
 `App` passes the listings and `filters` down as props. `Rooms` runs `filterAndSort(listings, filters)` on every render and draws the cards. Changes travel back up through callbacks such as `onFilter({ near: "MSU-IIT" })`.
 
@@ -178,8 +178,8 @@ The page also works with the server stopped: it falls back to `houses.js`. Befor
 | 1 | Server and database talk | `/api/health` says `ok` | Built; confirm after the `.env` password fix |
 | 2 | Listings table and endpoint | `/api/listings` returns the test dorm | Built; confirm after the `.env` password fix |
 | 3 | Full listing columns | Migration `002` runs | Written; run it |
-| 4 | Real data imported | The 13 places are in the database; the test dorm is gone | |
-| 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | |
+| 4 | Real data imported | The 13 places are in the database; the test dorm is gone | Written (`003`); run it |
+| 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | `USE_API = true`; test after `003` |
 | 6 | Logins | A landowner can sign up and sign in | |
 | 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | |
 | 8 | Photos | Upload with a size limit; the credit stays visible | |
