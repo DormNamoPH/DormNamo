@@ -177,6 +177,16 @@ The rules (matching, sorting, the budget rule, the empty-state hint) are pure fu
 
 `App` passes the listings and `filters` down as props. `Rooms` runs `filterAndSort(listings, filters)` on every render and draws the cards. Changes travel back up through callbacks such as `onFilter({ near: "MSU-IIT" })`.
 
+### On a phone
+
+Checked at 390, 360 and 320 px. 320 is the floor (old budget Android), 360 the width to make look right, since that is what most students carry.
+
+- **The header is one row, 56 px.** The tab bar is hidden below 735 px: it cost a second row of a small screen, and two of its four tabs did nothing. The menu beside it already lists every destination.
+- **Cards are shorter.** The photo is 150 px instead of a 16:10 block, and the padding is tighter, so three cards fit a screen instead of one and a half. Comparing two places no longer needs a scroll between them.
+- **Everything a thumb uses is at least 44 px.** The one deliberate exception is the photo credit link, at 24 px: it is an attribution, not an action, and a 44 px pill would cover the picture.
+- **Filters, the result count and the sort menu sit in one band** with a hairline under it, so the controls read as one group and the cards start cleanly.
+- The licence credit on an area photo never goes, at any width.
+
 Design: Apple-style restraint with the DormNamo blue and gold. Bricolage Grotesque for headings, Figtree for text, both self-hosted from `web/public/fonts`. Gold is used once per screen for the main action. Each component imports its own plain CSS file; the tokens, fonts and base styles are in `web/src/styles`. Checked at 1440, 1024, 390 and 360 px with no sideways scroll.
 
 ## Local setup

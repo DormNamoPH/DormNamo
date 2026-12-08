@@ -265,12 +265,15 @@ a.tab:hover {
     white-space: nowrap;
   }
 }
-/* phone: the nav gets its own row, four equal segments with the label under the icon */
+/* Phone: one row, logo and menu. The tab bar goes, for three reasons:
+   it cost a whole second row of a small screen; two of its four tabs did nothing
+   ("coming soon"), which is a choice that cannot be chosen; and the menu beside it
+   already lists Rooms, Landowners and List your place. */
 @media (max-width: 734px) {
   .nav {
     grid-template-columns: 1fr auto;
-    grid-template-rows: var(--nav-row) var(--tab-row);
-    grid-template-areas: "logo right" "tabs tabs";
+    grid-template-areas: "logo right";
+    align-items: center;
     row-gap: 0;
   }
   .logo {
@@ -280,30 +283,19 @@ a.tab:hover {
     grid-area: right;
   }
   .tabs {
-    grid-area: tabs;
-    align-self: start;
-    min-width: 0;
-  }
-  .tab {
-    flex: 1 1 0;
-    min-width: 0;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 44px;
-    padding: 0 4px;
-    font-size: var(--fs-12);
-  }
-  .tl {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
+    display: none;
   }
   .owner-link {
     display: none;
   }
   .menu-sm {
     display: list-item;
+  }
+}
+
+/* the wordmark is a link, so it gets a thumb-sized row on a phone */
+@media (max-width: 734px) {
+  .logo {
+    min-height: 44px;
   }
 }

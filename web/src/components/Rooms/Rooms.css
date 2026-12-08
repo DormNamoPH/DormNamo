@@ -162,8 +162,12 @@
   .finder {
     display: block;
   }
+  /* Filters, the count and the sort menu are one job: control the list. A hairline under
+     them makes them one band, so the cards below start cleanly (common region). */
   .bar {
-    margin-top: 0;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
   }
   .grid {
     gap: 20px;

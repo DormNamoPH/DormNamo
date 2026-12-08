@@ -84,7 +84,10 @@
 
 @media (max-width: 734px) {
   :root {
-    --section-y: 56px;
-    --header-h: 112px; /* 52px logo row + 60px nav row */
+    --section-y: 48px;
+    /* One row, not two. The tab bar is hidden on a phone because the menu already holds
+       every destination, and a second row would cover an eighth of the screen for good. */
+    --header-h: 56px;
+    --gutter: 16px;
   }
 }

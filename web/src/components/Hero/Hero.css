@@ -105,12 +105,16 @@
 }
 @media (max-width: 734px) {
   .hero {
-    padding-top: 56px;
+    padding-top: 40px;
   }
   .hero h1 {
     font-size: var(--fs-40);
   }
+  /* the search card is what the hero is for, so the words above it stay short
+     and it starts higher up the screen, nearer the thumb (Fitts) */
   .lead {
+    max-width: 30ch;
+    margin-inline: auto;
     font-size: var(--fs-17);
   }
   /* search stacks into a card with a full-width gold button */

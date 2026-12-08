@@ -117,3 +117,19 @@
 .dd.is-open .sel .ic {
   transform: rotate(180deg);
 }
+
+/* Phone: the sort menu is only as tall as its text, about 24px, which is below what a
+   thumb hits reliably (Fitts). Only the sort one: the filter panel's Near menu puts its
+   label above the field, and making every .dd a flex row would sit the two side by side. */
+@media (max-width: 734px) {
+  .dd.sort {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .dd.sort .dd-btn {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

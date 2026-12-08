@@ -138,9 +138,14 @@
     padding: 12px 32px 12px 0;
   }
   .strip-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: var(--fs-19);
   }
   .strip-pause {
+    width: 44px;
+    height: 44px;
     margin-right: 12px;
   }
 }

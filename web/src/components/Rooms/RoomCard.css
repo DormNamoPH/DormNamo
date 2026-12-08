@@ -204,9 +204,44 @@ sup {
   color: var(--mute);
 }
 
+/* Phone: the same card, packed tighter. A 16:10 photo pushed every card to about
+   450px, so a screen held one and a half of them and comparing two meant scrolling.
+   A shorter photo and tighter padding fit three to a screen without losing a word. */
 @media (max-width: 734px) {
   .heart {
     width: 44px;
     height: 44px;
+  }
+  .ph {
+    aspect-ratio: auto;
+    height: 150px;
+  }
+  .cb {
+    padding: 14px 16px;
+  }
+  .card h3 {
+    font-size: var(--fs-17);
+  }
+  .c-dist {
+    margin-top: 6px;
+  }
+  .price {
+    margin: 8px 0 10px;
+  }
+  .c-foot {
+    padding-top: 12px;
+  }
+  /* the credit must stay readable: it shrinks with the photo, it does not go */
+  .ph-label {
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    padding: 5px 10px;
+  }
+  /* an attribution link is not a main action, so it is not 44px; 24px is the smallest
+     a finger can hit at all, and the licence needs the link to stay a link */
+  .ph-label a {
+    display: inline-block;
+    padding: 4px 0;
   }
 }
