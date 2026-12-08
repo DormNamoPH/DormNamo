@@ -1,33 +1,89 @@
-/* MyListings.css - the owner's own places, and the form for adding one.
-   Reuses .dlg-x and the dlg-in entrance from styles/dialog.css. */
+/* MyListings.css - the Landowners page (#/landowners): the owner's own places, and the form
+   for adding or changing one. Anyone who is not a landowner sees a short pitch instead. */
 
-.mine {
-  width: min(680px, calc(100% - 24px));
-  max-height: calc(100% - 32px);
+.lo {
+  /* a short page still fills the window, so the footer sits at the bottom, not mid-screen
+     (200px is about the footer's height) */
+  min-height: calc(100dvh - var(--header-h) - 200px);
+  padding: 32px 0 var(--section-y);
+}
+.lo-in {
+  width: min(760px, 100% - var(--gutter) * 2);
+  margin: 0 auto;
+}
+.lo h1 {
+  margin: 0;
+  font-size: var(--fs-40);
+}
+.lo h1:focus {
+  outline: none; /* focused only so screen readers start here; it is not a control */
+}
+.lo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.lo-head .mine-add {
+  margin-top: 0;
+}
+.lo-back {
+  margin: 0 0 12px;
+}
+.lo-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-decoration: none;
+}
+.lo-back a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lo-back-ic {
+  width: 18px;
+  height: 18px;
+  rotate: 90deg; /* the chevron points down; turn it to point back */
+}
+
+/* the pitch for guests and students */
+.lo-pitch {
+  padding: 40px 0 16px;
+}
+.lo-lead {
+  max-width: 36em;
+  margin: 14px 0 0;
+  font-size: var(--fs-19);
+  color: var(--mute);
+}
+.lo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 24px;
+}
+.lo-actions .mine-add {
+  margin-top: 0;
+}
+.lo-link {
+  min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 24px;
-  background: var(--bg);
-  color: var(--ink);
-  overscroll-behavior: contain;
+  background: none;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  cursor: pointer;
 }
-.mine[open] {
-  animation: dlg-in 0.2s ease-out;
-}
-.mine::backdrop {
-  background: var(--scrim);
-}
-.mine .dlg-x {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-.mine-body {
-  padding: 30px 28px 28px;
-}
-.mine h2 {
-  margin: 0 0 6px;
-  font-size: var(--fs-28);
+.lo-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- the list ---------- */
@@ -64,7 +120,7 @@
   align-items: center;
   justify-content: space-between;
 }
-.mine-head h3 {
+.mine-head h2 {
   margin: 0;
   font-size: var(--fs-19);
 }
@@ -117,6 +173,26 @@
 .mine-add:hover {
   background: var(--gold-hover);
 }
+.mine-edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-underline-offset: 3px;
+}
+/* a live place leaves the site while an edit is checked; the owner should know before saving */
+.lf-warn {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--r-card);
+  background: #fff3d1;
+  font-size: var(--fs-15);
+  color: var(--goldink);
+}
+
 /* ---------- the form ---------- */
 
 .lf {
@@ -208,7 +284,7 @@
   left: 0;
   top: calc(100% + 6px);
   min-width: 100%;
-  max-height: 240px; /* the dialog scrolls, so a long menu would be cut off at its edge */
+  max-height: 240px; /* a long menu stays a tidy size */
 }
 /* nothing chosen yet: read it as a placeholder, like the empty boxes around it */
 .lf-dd-empty .dd-value {
@@ -298,8 +374,8 @@
 }
 
 @media (max-width: 560px) {
-  .mine-body {
-    padding: 26px 18px 20px;
+  .lo h1 {
+    font-size: var(--fs-32);
   }
   .lf-row {
     grid-template-columns: 1fr;

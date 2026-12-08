@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { removePhoto, uploadPhoto } from "../lib/upload.js";
 
 // The signed-in owner's own places, including the ones still waiting to be checked.
-// Contract: docs/api.md, GET /api/listings/mine and POST /api/listings.
+// Contract: docs/api.md, GET /api/listings/mine, POST /api/listings and PATCH /api/listings/:id.
 export function useMyListings(user) {
   const userId = user?.id ?? null;
   // whose rows these are is kept with them, so a new sign-in never shows the last person's
@@ -47,6 +47,20 @@ export function useMyListings(user) {
       rows: l.rows.map((r) => (r.id === id ? { ...r, ...change(r) } : r)),
     }));
 
+  // Change a place. The server puts an owner's edit back to "pending" and answers with the
+  // listing as it now is, status included, so that answer replaces the row whole.
+  async function save(id, change) {
+    const res = await fetch(`/api/listings/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(change),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not save the changes. Try again.");
+    replace(id, () => data);
+    return data;
+  }
+
   async function addPhoto(listingId, file) {
     const photo = await uploadPhoto(listingId, file);
     replace(listingId, (r) => ({ photos: [...(r.photos ?? []), photo] }));
@@ -58,5 +72,5 @@ export function useMyListings(user) {
     replace(listingId, (r) => ({ photos: (r.photos ?? []).filter((p) => p.id !== photoId) }));
   }
 
-  return { rows, ready, add, addPhoto, dropPhoto };
+  return { rows, ready, add, save, addPhoto, dropPhoto };
 }

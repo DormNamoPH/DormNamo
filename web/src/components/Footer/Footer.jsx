@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="foot-bar">
           <nav aria-label="Footer">
             <a href="#rooms">Rooms</a>
-            <a href="#owners">List your place</a>
+            <a href="#/landowners">List your place</a>
             <a href="#top">Back to top</a>
           </nav>
           <p className="legal">DormNamo, Iligan City.</p>

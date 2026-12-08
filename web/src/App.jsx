@@ -14,7 +14,7 @@ import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useMyListings } from "./hooks/useMyListings.js";
 import { useReview } from "./hooks/useReview.js";
-import { useRoute } from "./hooks/useRoute.js";
+import { go, useRoute } from "./hooks/useRoute.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
 
@@ -31,7 +31,6 @@ export default function App() {
   const auth = useAuth();
   const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
   const mine = useMyListings(auth.user);
-  const [mineOpen, setMineOpen] = useState(false);
   const review = useReview(auth.user);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -49,7 +48,7 @@ export default function App() {
   // The landowner band does whatever suits the reader: sign up, or open their listings.
   const ownerLabel = isOwner ? "My listings" : auth.user ? "Create a landowner account" : "List your place free";
   function ownerAction() {
-    if (isOwner) setMineOpen(true);
+    if (isOwner) go("#/landowners");
     else setAuthMode("signup"); // a student account cannot list, so it signs up as a landowner
   }
 
@@ -82,20 +81,33 @@ export default function App() {
     setSearch(START_SEARCH);
   }
 
-  // The room page is the only thing that changes between routes; the header, the landowner
-  // band and the footer are on every page.
+  // The page in the middle changes with the route; the header and the footer are on every page,
+  // and the landowner band on every page but the Landowners one, which it would only repeat.
   const room = route.name === "room" ? listings.find((l) => l.id === route.id) : null;
 
   return (
     <>
       <Header
         auth={auth}
+        route={route}
         onAuth={setAuthMode}
-        onMine={() => setMineOpen(true)}
         onReview={() => setReviewOpen(true)}
       />
       <main id="top">
-        {route.name === "room" ? (
+        {route.name === "landowners" ? (
+          <MyListings
+            user={auth.user}
+            isOwner={isOwner}
+            onAuth={setAuthMode}
+            mine={mine}
+            view={route.view}
+            editId={route.id}
+            types={types}
+            schools={SCHOOLS}
+            areas={areas}
+            onChanged={reload}
+          />
+        ) : route.name === "room" ? (
           <RoomPage
             listing={room}
             ready={ready}
@@ -130,17 +142,6 @@ export default function App() {
             document.getElementById("menuBtn")?.focus(); // back to where the dialog was opened from
           }}
         />
-        <MyListings
-          open={mineOpen}
-          onClose={() => {
-            setMineOpen(false);
-            document.getElementById("menuBtn")?.focus();
-          }}
-          mine={mine}
-          types={types}
-          schools={SCHOOLS}
-          areas={areas}
-        />
         <Review
           open={reviewOpen}
           onClose={() => {
@@ -150,7 +151,7 @@ export default function App() {
           review={review}
           onPublished={reload}
         />
-        <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />
+        {route.name !== "landowners" && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
       </main>
       <Footer />
     </>

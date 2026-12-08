@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 //
 //   (nothing) or #/        the home page
 //   #/room/12-shades-...   one listing, by id; the words after the id are only for the reader
+//   #/landowners           the landowner's page: their listings, or how to start listing
+//   #/landowners/new       the form for adding a place
+//   #/landowners/12/edit   the form for changing place 12
 //
 // The back button works because changing the hash is a history entry the browser already keeps.
 
@@ -37,6 +40,10 @@ function read() {
   const hash = location.hash.replace(/^#/, "");
   const room = /^\/room\/(\d+)/.exec(hash);
   if (room) return { name: "room", id: Number(room[1]) };
+  if (/^\/landowners\/new\/?$/.test(hash)) return { name: "landowners", view: "new" };
+  const edit = /^\/landowners\/(\d+)\/edit\/?$/.exec(hash);
+  if (edit) return { name: "landowners", view: "edit", id: Number(edit[1]) };
+  if (/^\/landowners\/?/.test(hash)) return { name: "landowners", view: "list" };
   return { name: "home" };
 }
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 DormNamo helps students find rooms near MSU-IIT, Iligan City, and lets landowners list them. This repo is the rebuild on branch `revamp`; the original site lives on `main` and must not be touched. The owner is a first-year BSCS student: keep code short, readable and commented for why, not what.
 
-Docs: `docs/specs.md` (plan, data model, API, milestones), `docs/architecture.md` (backend explained), `docs/frontend-explained.md` (React explained), `docs/build-process.md`.
+Docs: `docs/specs.md` (plan, data model, milestones), `docs/api.md` (what each route promises), `docs/schema.md` (tables), `docs/architecture.md` (backend explained), `docs/frontend-explained.md` (React explained), `docs/build-process.md`. Keep `docs/api.md` in step when a route changes.
 
 ## Layout and commands
 
@@ -12,23 +12,37 @@ Docs: `docs/specs.md` (plan, data model, API, milestones), `docs/architecture.md
   - `cd web && npm run dev` serves on http://localhost:5173 and proxies `/api` to the backend.
   - `npm run build` outputs `web/dist`; `npm run lint` runs oxlint. Both must pass.
   - `src/components/<Name>/<Name>.jsx` + `<Name>.css`, `src/hooks/` (`use*`), `src/lib/` (pure logic: filters, sort, formatting), `src/data/houses.js` (the 13 listings), `src/styles/` (tokens, fonts, base).
-  - Shared page state (filters, open dialog) lives in `App.jsx` and flows down as props.
+  - Shared page state (filters, open dialog, current route) lives in `App.jsx` and flows down as props.
+  - Routing is hand-rolled hash routing in `src/hooks/useRoute.js` (no router library): a room lives at `#/room/<id>-<slug>`, the landowner page at `#/landowners` (plus `/new` and `/<id>/edit`), and `App.jsx` switches between the home page, `RoomPage` and `MyListings` (the Landowners page, no longer a dialog). A hash never reaches the server, so Hono needs no catch-all.
+  - `ListingDetails` is the one room view (photo mosaic, sections, sticky price card); `RoomPage` wraps it. Grid cards show an area photo with its CC BY-SA credit; the room page shows owner photos, or the badged placeholders in `public/img/sample/` until there are any.
 - `server/`: backend, Node + Hono + `pg` on local PostgreSQL 19 (database and user `dormnamo`).
   - `cd server && npm run dev` serves on http://localhost:8787. Secrets in `server/.env` (git-ignored; restart after changing it).
+  - `index.js` mounts the API and then serves the built `web/dist`, so in production one process serves both; in development Vite proxies `/api`. `auth.js` is Better Auth (`/api/auth/*`, roles incl. admin), `listings.js` holds every `/api/listings` route, `schemas.js` the zod input schemas, `photos.js` Cloudinary signed uploads (max 5 per listing), `db.js` the `pg` pool.
+  - The API speaks camelCase, the database snake_case; `listings.js` maps them through one `COLUMN` table, so add new columns there.
   - Migrations: numbered `server/sql/00N_name.sql`, run by the owner with `psql -U dormnamo -d dormnamo -h localhost -f ...`. Never edit one that has run; fix forward with a new file.
 
-No test runner yet. Verify UI with Playwright (Chromium) at 1440, 1024, 390 and 360 px.
+No test runner yet (`server`'s `npm test` is the npm placeholder). Verify UI with Playwright (Chromium) at 1440, 1024, 390 and 360 px, with `web` dev server running. Any script that creates test accounts must delete them afterwards.
 
 ## Rules
 
 - **Never invent rent.** No published rent is `null` and shows "Rate on request"; with a budget filter on, those listings are hidden, not guessed into range.
 - **Distances are straight-line** from campus. Never call them walking distances.
-- **Server is the authority.** The browser never talks to the database; the server checks login, ownership and every field (zod, planned). SQL always uses `$1` placeholders.
+- **Server is the authority.** The browser never talks to the database; the server checks login, ownership and every field with zod (`schemas.js`, via `@hono/zod-validator`). SQL always uses `$1` placeholders.
 - **No `dangerouslySetInnerHTML`.** Listing text comes from owners and outside sources.
 - **No new libraries without the owner's approval.** Suggest options with a recommendation and trade-offs first. Frontend is `react` + `react-dom` only.
 - **Listings come from `/api/listings`** (`USE_API = true` in `web/src/hooks/useListings.js`); the page shows `houses.js` first and keeps it whenever the API is slow or down, so it is never empty.
-- **Look:** Apple-style restraint with the DormNamo blue and gold; Bricolage Grotesque headings, Figtree text, self-hosted. Gold marks the one main action per screen. No sideways scroll at 360 and 390 px. Keyboard and screen-reader support stays as built (dropdowns, dialog, moving strip with pause).
+- **Look:** Apple-style restraint with the DormNamo blue and gold; Bricolage Grotesque headings, Figtree text, self-hosted. Gold marks the one main action per screen. No sideways scroll at 360 and 390 px. Keyboard and screen-reader support stays as built (dropdowns, dialog, moving strip). The strip has no pause button by the owner's choice; it eases to a stop under the mouse, keyboard focus and a press, and stands still under reduced motion. Keep all three.
 - Don't commit or push unless asked.
+
+## Traps already paid for
+
+- **oxlint** rejects `set-state-in-effect` and `only-export-components`: derive state or reset it in the handler, and keep non-component exports in `src/lib/`.
+- **Never give a modal `<dialog>` a `position`.** It lives in the top layer; a `position` drops it into document flow and the page scrolls to it.
+- **Scroll resets on route change go in `useLayoutEffect`**, not `useEffect`, or the new page paints one frame at the old scroll position.
+- **A sticky child needs a tall parent**: `align-items: start` on the column grid kills the sticky price card.
+- **`aspect-ratio` plus `max-height` shrinks the width**; pin it with `width: 100%`.
+- **The photo viewer frame is a fixed size** (largest photo of the listing) so the arrows do not move under the pointer.
+- Before deploy: `NODE_ENV=production` (otherwise Better Auth has no brute-force limit), HTTPS, a strong admin password.
 
 ## Agents
 

@@ -17,8 +17,9 @@ function SoonTab({ icon, label }) {
 const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
 
 // `auth` comes from useAuth (who is signed in); `onAuth("signin" | "signup")` opens the login dialog,
-// `onMine()` opens the owner's own listings and `onReview()` the admin's queue.
-export default function Header({ auth, onAuth, onMine, onReview }) {
+// `onReview()` opens the admin's queue. `route` says which tab is the current page.
+export default function Header({ auth, route, onAuth, onReview }) {
+  const onLandowners = route.name === "landowners";
   const { user, ready } = auth;
   // only landowners can add a place, so only they see "My listings"
   const canList = user?.role === "owner" || user?.role === "admin";
@@ -73,12 +74,12 @@ export default function Header({ auth, onAuth, onMine, onReview }) {
         </a>
 
         <nav className="tabs" aria-label="Main">
-          <a className="tab" href="#rooms" aria-current="page">
+          <a className="tab" href="#rooms" aria-current={onLandowners ? undefined : "page"}>
             <Icon name="home" className="ti" />
             <span className="tl">Rooms</span>
           </a>
           <SoonTab icon="compass" label="Discover" />
-          <a className="tab" href="#owners">
+          <a className="tab" href="#/landowners" aria-current={onLandowners ? "page" : undefined}>
             <Icon name="people" className="ti" />
             <span className="tl">Landowners</span>
           </a>
@@ -86,7 +87,7 @@ export default function Header({ auth, onAuth, onMine, onReview }) {
         </nav>
 
         <div className="nav-r">
-          <a className="owner-link" href="#owners">
+          <a className="owner-link" href="#/landowners">
             List your place
           </a>
           <button
@@ -131,7 +132,7 @@ export default function Header({ auth, onAuth, onMine, onReview }) {
                 </>
               )}
               <li className="menu-sm">
-                <a href="#owners">
+                <a href="#/landowners">
                   <Icon name="people" />
                   List your place
                 </a>
@@ -143,7 +144,7 @@ export default function Header({ auth, onAuth, onMine, onReview }) {
                 </a>
               </li>
               <li>
-                <a href="#owners">
+                <a href="#/landowners">
                   <Icon name="people" />
                   Landowners
                 </a>
@@ -156,10 +157,10 @@ export default function Header({ auth, onAuth, onMine, onReview }) {
               </li>
               {canList && (
                 <li>
-                  <button type="button" onClick={() => pick(onMine)}>
+                  <a href="#/landowners">
                     <Icon name="key" />
                     My listings
-                  </button>
+                  </a>
                 </li>
               )}
               {canReview && (

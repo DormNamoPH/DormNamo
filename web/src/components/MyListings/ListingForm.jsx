@@ -63,8 +63,24 @@ function toApi(form) {
   };
 }
 
-export default function ListingForm({ types, schools, areas, onAdd, onDone, onCancel }) {
-  const [form, setForm] = useState(EMPTY);
+// A saved listing as the form holds it: text in every box, digits only for rent and phone.
+function fromApi(r) {
+  return {
+    name: r.name ?? "",
+    area: r.area ?? "",
+    type: r.type ?? "",
+    school: r.school ?? "MSU-IIT",
+    rent: r.rent == null ? "" : String(r.rent),
+    contact: onlyDigits(r.contact ?? ""),
+    mapsUrl: r.mapsUrl ?? "",
+    description: r.description ?? "",
+  };
+}
+
+// Adds a place, or changes one when `listing` is given. `onSubmit(fields)` does the saving.
+export default function ListingForm({ listing, types, schools, areas, onSubmit, onDone, onCancel }) {
+  const editing = Boolean(listing);
+  const [form, setForm] = useState(() => (listing ? fromApi(listing) : EMPTY));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false); // Add listing was pressed at least once
@@ -90,8 +106,7 @@ export default function ListingForm({ types, schools, areas, onAdd, onDone, onCa
     setBusy(true);
     setError("");
     try {
-      await onAdd(toApi(form));
-      setForm(EMPTY);
+      await onSubmit(toApi(form));
       onDone();
     } catch (err) {
       setError(err.message);
@@ -100,7 +115,7 @@ export default function ListingForm({ types, schools, areas, onAdd, onDone, onCa
     }
   }
 
-  // The dialog scrolls, so a menu opened right at its bottom edge would be cut off. This runs
+  // In a scrolling box, a menu opened right at its bottom edge would be cut off. This runs
   // on the click or key press that is about to open one (the DOM still says closed, because
   // React has not re-rendered yet) and lifts the field into the middle first. The Dropdown is
   // shared with the hero, so the fix lives here instead of in it.
@@ -109,6 +124,7 @@ export default function ListingForm({ types, schools, areas, onAdd, onDone, onCa
     const dd = field.querySelector(".lf-dd");
     if (!dd.contains(e.target) || dd.classList.contains("is-open")) return;
     const dialog = field.closest("dialog");
+    if (!dialog) return; // on a page the window scrolls, and the menu has room
     const below = dialog.getBoundingClientRect().bottom - dd.getBoundingClientRect().bottom;
     if (below < 250) field.scrollIntoView({ block: "center" }); // 250 = the list's own max height
   }
@@ -120,8 +136,14 @@ export default function ListingForm({ types, schools, areas, onAdd, onDone, onCa
     // noValidate: the browser's own bubble would hide our message and the red outlines
     <form className="lf" onSubmit={submit} noValidate>
       <p className="lf-note">
-        Your place is checked before students see it. You can add photos and house rules later.
+        {editing
+          ? "Changes are checked before students see them."
+          : "Your place is checked before students see it. You can add photos once it is saved."}
       </p>
+      {/* a live listing leaves the site while the change is checked: say so before, not after */}
+      {listing?.status === "published" && (
+        <p className="lf-warn">Saving takes this place off the site until the change has been checked.</p>
+      )}
 
       <div className="lf-row">
         <label className="lf-field">
@@ -256,7 +278,7 @@ export default function ListingForm({ types, schools, areas, onAdd, onDone, onCa
           Cancel
         </button>
         <button type="submit" className="lf-go" disabled={busy}>
-          {busy ? "Adding…" : "Add listing"}
+          {editing ? (busy ? "Saving…" : "Save changes") : busy ? "Adding…" : "Add listing"}
         </button>
       </div>
     </form>
