@@ -4,11 +4,13 @@ import { formatPeso } from "../../lib/format.js";
 import { samplePhotoFor } from "../../lib/photos.js";
 import { roomHref } from "../../hooks/useRoute.js";
 import Report from "../Report/Report.jsx";
+import { OfferCard, OfferForm } from "./Offer.jsx";
+import { moveInText, offerStatus } from "../../lib/offers.js";
 import "./Messages.css";
 
 // The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
 // Conversations on the left, the open chat on the right. On a phone only one shows at a time:
-// the list, or the chat with a way back. Phase 1 is text; offers and tenant groups come later.
+// the list, or the chat with a way back. Text and offers (phases 1 and 2); tenant groups later.
 // `threads` is useThreads(), `chat` is useChat() for the open conversation.
 
 const TABS = [
@@ -49,6 +51,8 @@ function preview(t) {
   if (!m) return "";
   const who = m.mine ? "You: " : "";
   if (m.kind === "interest") return `${who}Interested in ${t.listing.name}`;
+  if (m.kind === "offer") return `${who}Offer: ${formatPeso(m.data.rent)} a month`;
+  if (m.kind === "system") return m.body; // already names who did it
   return who + m.body;
 }
 
@@ -177,6 +181,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [reporting, setReporting] = useState(false);
+  const [offering, setOffering] = useState(false); // the offer form is open
 
   // The newest message stays in view: on opening, and whenever one arrives. Before paint, so
   // the chat never shows its top for a frame and then jumps.
@@ -216,7 +221,24 @@ function Chat({ threadId, thread: t, chat, onSent }) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
   }
 
-  const at = t ? STEP_AT[t.status] : undefined;
+  // Where the deal is. The list says so too, but it checks less often than the chat, so the
+  // chat's own messages win: an offer means negotiating, an accepted one means agreed.
+  const statusOf = offerStatus(chat.rows);
+  const offers = chat.rows.filter((m) => m.kind === "offer");
+  const agreed = offers.find((m) => statusOf(m) === "accepted") ?? null;
+  const deal = agreed ? "agreed" : offers.length && t?.status === "inquiry" ? "negotiating" : t?.status;
+  const canOffer = t?.kind === "dm" && (deal === "inquiry" || deal === "negotiating");
+  const waiting = offers.some((m) => statusOf(m) === "open");
+  const at = STEP_AT[deal];
+
+  async function answer(offerId, action) {
+    setError("");
+    try {
+      await chat.answer(offerId, action);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
   const thumb = t ? (t.listing.photo ?? samplePhotoFor({ id: t.listing.id }).src) : null;
 
   // a day line goes before the first message of each day
@@ -255,13 +277,21 @@ function Chat({ threadId, thread: t, chat, onSent }) {
             </span>
           </a>
           {t.kind === "dm" && (
-            <ol className={t.status === "declined" ? "mx-steps is-closed" : "mx-steps"} aria-label="Deal progress">
+            <ol className={deal === "declined" ? "mx-steps is-closed" : "mx-steps"} aria-label="Deal progress">
               {STEPS.map((s, i) => (
                 <li key={s} className={i < at ? "is-done" : i === at ? "is-on" : ""} aria-current={i === at ? "step" : undefined}>
                   {s}
                 </li>
               ))}
             </ol>
+          )}
+          {agreed && (
+            <p className="mx-deal">
+              <b>
+                Agreed: {formatPeso(agreed.data.rent)} a month, moving in {moveInText(agreed.data.moveIn)}.
+              </b>{" "}
+              See the room in person and get a receipt before you pay anything.
+            </p>
           )}
         </div>
       )}
@@ -281,7 +311,9 @@ function Chat({ threadId, thread: t, chat, onSent }) {
                 <p className="mx-sys">{m.body}</p>
               ) : (
                 <div className={m.mine ? "mx-msg is-mine" : "mx-msg"}>
-                  {m.kind === "interest" ? (
+                  {m.kind === "offer" ? (
+                    <OfferCard m={m} status={statusOf(m)} onAnswer={(action) => answer(m.id, action)} />
+                  ) : m.kind === "interest" ? (
                     <div className="mx-card">
                       <span className="mx-card-k">
                         <Icon name="heart" />
@@ -302,7 +334,31 @@ function Chat({ threadId, thread: t, chat, onSent }) {
         {chat.ready && chat.rows.length === 0 && <p className="mx-sys">Say hello</p>}
       </div>
 
+      {offering && canOffer && (
+        <OfferForm
+          listedRent={t.listing.rent}
+          isCounter={waiting}
+          onSend={async (fields) => {
+            await chat.offer(fields);
+            setOffering(false);
+          }}
+          onCancel={() => setOffering(false)}
+        />
+      )}
       <form className="mx-comp" onSubmit={send}>
+        {/* the deal's own action, beside the box: a price and a day, never typed as plain text */}
+        {canOffer && (
+          <button
+            type="button"
+            className="mx-offer-btn"
+            aria-expanded={offering}
+            aria-label={waiting ? "Make a counter-offer" : "Make an offer"}
+            title={waiting ? "Make a counter-offer" : "Make an offer"}
+            onClick={() => setOffering((o) => !o)}
+          >
+            ₱
+          </button>
+        )}
         <label className="visually-hidden" htmlFor="mxText">
           Message
         </label>

@@ -252,7 +252,7 @@ An owner's edit puts the listing back to `pending`, so a checked listing cannot 
 
 ## Messages
 
-Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text; offers, tenant groups and photos come later and use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
+Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text, phase 2 offers; tenant groups and photos come later and use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
 
 Sending is limited to 60 messages an hour per account: past that, `429` with `{ "error": "That is a lot of messages in one hour..." }`.
 
@@ -276,7 +276,7 @@ Every chat you are in, newest activity first.
   "id": 7, "kind": "dm", "status": "inquiry", "myRole": "student", "updatedAt": "...", "unread": 2,
   "other": { "name": "Maria", "role": "owner" },
   "listing": { "id": 12, "name": "Sunrise Boarding House", "rent": 3500, "area": "Tibanga", "type": "Dormitory", "photo": "https://..." },
-  "last": { "kind": "text", "body": "Is there a curfew?", "mine": false, "at": "..." }
+  "last": { "kind": "text", "body": "Is there a curfew?", "data": {}, "mine": false, "at": "..." }
 }]
 ```
 
@@ -292,7 +292,15 @@ The messages of one chat, oldest first (up to 500). `?after=<id>` returns only n
 [{ "id": 31, "kind": "text", "body": "Hello", "data": {}, "mine": true, "senderName": "Juan", "at": "..." }]
 ```
 
-`kind` is `text`, `interest` (`data`: `{ "listingId", "name" }`), and later `offer`, `system` and `photo`.
+`kind` is one of:
+
+- `text`.
+- `interest`: the card that opens a chat. `data`: `{ "listingId", "name" }`.
+- `offer`: `body` is the note (may be empty). `data`: `{ "rent": 3000, "moveIn": "2027-01-04", "status": "open", "replaces": null }`. `status` is `open`, `accepted`, `declined`, `withdrawn` or `replaced`. `replaces` is the id of the offer it countered, or `null`.
+- `system`: a line about the deal, written by the server ("Maria accepted the offer: ..."). `data`: `{ "offerId", "outcome" }`.
+- `photo`, later.
+
+An offer's `status` is current when the message is fetched, but `?after=` only returns new messages, so an offer already on the page never changes there. Read its status from what came after it instead: a `system` message whose `offerId` names it, or an `offer` that `replaces` it. `web/src/lib/offers.js` does this.
 
 - **401:** not signed in. **404:** no such chat, or not yours.
 
@@ -303,6 +311,25 @@ Sends a text message.
 - **Input (JSON):** `{ "body": "..." }`, 1 to 2000 characters after trimming.
 - **201:** the message, in the shape above.
 - **400:** empty or too long. **401:** not signed in. **404:** no such chat, or not yours. **429:** over the hourly limit.
+
+### POST /api/threads/:id/offers
+
+Makes an offer on the place, or a counter-offer. Either person in the chat may make one. Any offer still waiting for an answer becomes `replaced`. The deal moves from `inquiry` to `negotiating`.
+
+- **Input (JSON):** `{ "rent": 3000, "moveIn": "2027-01-04", "note": "..." }`. `rent` is whole pesos a month, 500 to 100000. `moveIn` is a real calendar day, from today (in Iligan) to a year ahead. `note` is optional, up to 500 characters.
+- **201:** the offer message.
+- **400:** a field out of range; `field` says which. **401**, **404**, **429** as for messages.
+- **409:** the deal is already agreed or declined, or this is a group chat.
+
+Offers count toward the hourly message limit.
+
+### POST /api/threads/:id/offers/:offerId
+
+Answers an offer.
+
+- **Input (JSON):** `{ "action": "accept" | "decline" | "withdraw" }`. The other person accepts or declines; the person who made it withdraws it.
+- **201:** the `system` message it posts, which names the outcome. Accepting moves the deal to `agreed`, after which no more offers can be made.
+- **403:** answering your own offer, or withdrawing someone else's. **404:** no such offer in this chat. **409:** the offer is no longer open, or the deal is already agreed.
 
 ## Reports
 

@@ -2,10 +2,11 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { db } from "./db.js";
 import { auth } from "./auth.js";
-import { Interest, NewMessage } from "./schemas.js";
+import { Interest, NewMessage, NewOffer, OfferAction } from "./schemas.js";
 import { photosByListing } from "./photos.js";
 
-// Messages, phase 1: a student and a landowner chatting about one listing.
+// Messages: a student and a landowner chatting about one listing (phase 1), and making offers
+// on it (phase 2).
 // The promise each route keeps is in docs/api.md, under "Messages".
 // Every route checks that the person asking is in the chat: a thread id alone opens nothing.
 export const messages = new Hono();
@@ -151,8 +152,8 @@ messages.get("/api/threads", async (c) => {
       `select t.id, t.kind, t.status, t.updated_at, me.role as my_role,
               l.id as listing_id, l.name as listing_name, l.rent, l.area, l.type,
               other.name as other_name, other_m.role as other_role,
-              last.kind as last_kind, last.body as last_body, last.sender_id as last_sender,
-              last.created_at as last_at,
+              last.kind as last_kind, last.body as last_body, last.data as last_data,
+              last.sender_id as last_sender, last.created_at as last_at,
               (select count(*)::int from messages m
                  where m.thread_id = t.id and m.created_at > me.last_read_at
                    and m.sender_id is distinct from $1) as unread
@@ -161,7 +162,7 @@ messages.get("/api/threads", async (c) => {
          join listings l on l.id = t.listing_id
          left join thread_members other_m on other_m.thread_id = t.id and other_m.user_id <> $1
          left join "user" other on other.id = other_m.user_id
-         left join lateral (select kind, body, sender_id, created_at from messages
+         left join lateral (select kind, body, data, sender_id, created_at from messages
                              where thread_id = t.id order by id desc limit 1) last on true
         where me.user_id = $1
         order by t.updated_at desc`,
@@ -186,7 +187,9 @@ messages.get("/api/threads", async (c) => {
           type: r.type,
           photo: photos[r.listing_id]?.[0]?.url ?? null,
         },
-        last: r.last_kind ? { kind: r.last_kind, body: r.last_body, mine: r.last_sender === user.id, at: r.last_at } : null,
+        last: r.last_kind
+          ? { kind: r.last_kind, body: r.last_body, data: r.last_data, mine: r.last_sender === user.id, at: r.last_at }
+          : null,
       }))
     );
   } catch {
@@ -236,6 +239,136 @@ messages.post("/api/threads/:id/messages", checked(NewMessage), async (c) => {
     if (await overLimit(user.id)) return tooMany(c);
     await client.query("begin");
     const m = await post(id, user.id, "text", c.req.valid("json").body.trim(), {}, client);
+    await client.query("commit");
+    return c.json(messageToApi(m, user.id), 201);
+  } catch {
+    await client.query("rollback").catch(() => {});
+    return oops(c);
+  } finally {
+    client.release();
+  }
+});
+
+/* ---------- offers (phase 2) ---------- */
+
+// An offer is a message of kind "offer" whose `data` holds { rent, moveIn, status, replaces }.
+// Its status starts "open" and changes once: "accepted", "declined", "withdrawn", or "replaced"
+// when a newer offer comes in. Every change also posts a "system" line carrying { offerId,
+// outcome }, so a chat that only fetches new messages still learns of it.
+// Either side may make an offer (the second one is a counter-offer); only the other side may
+// accept or decline it. One acceptance agrees the deal, and then no more offers are made.
+
+const peso = (n) => "\u20b1" + n.toLocaleString("en-PH");
+// "Jan 4, 2027", read as a calendar day: no time zone can move it to the day before
+const dayText = (iso) =>
+  new Intl.DateTimeFormat("en-PH", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    new Date(iso + "T00:00:00Z")
+  );
+// today in Iligan, as YYYY-MM-DD, so "not in the past" means the same thing on any server
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+function dayPlus(iso, days) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// The chat, locked for this transaction so two answers to the same offer cannot both land.
+async function lockedThread(client, id) {
+  const { rows } = await client.query("select kind, status from threads where id = $1 for update", [id]);
+  return rows[0];
+}
+
+// Make an offer, or a counter-offer. Any open offer in the chat is replaced by it.
+messages.post("/api/threads/:id/offers", checked(NewOffer), async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id)) return c.json({ error: "Unknown conversation." }, 404);
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  const { rent, moveIn, note } = c.req.valid("json");
+  const now = today();
+  if (moveIn < now) return c.json({ error: "moveIn: The move-in day cannot be in the past.", field: "moveIn" }, 400);
+  if (moveIn > dayPlus(now, 366)) {
+    return c.json({ error: "moveIn: Pick a move-in day within the next year.", field: "moveIn" }, 400);
+  }
+
+  const client = await db.connect();
+  try {
+    if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+    if (await overLimit(user.id)) return tooMany(c);
+
+    await client.query("begin");
+    const thread = await lockedThread(client, id);
+    if (thread.kind !== "dm" || !["inquiry", "negotiating"].includes(thread.status)) {
+      await client.query("rollback");
+      return c.json({ error: "This deal is already settled, so there is nothing to offer on." }, 409);
+    }
+    const open = await client.query(
+      `update messages set data = data || '{"status": "replaced"}'
+        where thread_id = $1 and kind = 'offer' and data->>'status' = 'open' returning id`,
+      [id]
+    );
+    const m = await post(id, user.id, "offer", note?.trim() ?? "", {
+      rent,
+      moveIn,
+      status: "open",
+      replaces: open.rows[0]?.id ?? null,
+    }, client);
+    await client.query("update threads set status = 'negotiating' where id = $1", [id]);
+    await client.query("commit");
+    return c.json(messageToApi(m, user.id), 201);
+  } catch {
+    await client.query("rollback").catch(() => {});
+    return oops(c);
+  } finally {
+    client.release();
+  }
+});
+
+// Answer an offer. Answers with the system line it posts.
+messages.post("/api/threads/:id/offers/:offerId", checked(OfferAction), async (c) => {
+  const id = Number(c.req.param("id"));
+  const offerId = Number(c.req.param("offerId"));
+  if (!Number.isInteger(id) || !Number.isInteger(offerId)) return c.json({ error: "Unknown offer." }, 404);
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  const { action } = c.req.valid("json");
+
+  const client = await db.connect();
+  try {
+    if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+
+    await client.query("begin");
+    const thread = await lockedThread(client, id);
+    const found = await client.query(
+      "select sender_id, data from messages where id = $1 and thread_id = $2 and kind = 'offer'",
+      [offerId, id]
+    );
+    const offer = found.rows[0];
+    let refusal = null;
+    if (!offer) refusal = [404, "Unknown offer."];
+    else if (offer.data.status !== "open") refusal = [409, "This offer is no longer open."];
+    else if (action === "withdraw" && offer.sender_id !== user.id) refusal = [403, "Only the person who made an offer can withdraw it."];
+    else if (action !== "withdraw" && offer.sender_id === user.id) refusal = [403, "The other person answers your offer, not you."];
+    else if (thread.status === "agreed") refusal = [409, "This deal is already agreed."];
+    if (refusal) {
+      await client.query("rollback");
+      return c.json({ error: refusal[1] }, refusal[0]);
+    }
+
+    const outcome = { accept: "accepted", decline: "declined", withdraw: "withdrawn" }[action];
+    await client.query("update messages set data = data || jsonb_build_object('status', $1::text) where id = $2", [
+      outcome,
+      offerId,
+    ]);
+    if (outcome === "accepted") await client.query("update threads set status = 'agreed' where id = $1", [id]);
+
+    const terms = `${peso(offer.data.rent)} a month, moving in ${dayText(offer.data.moveIn)}`;
+    const body = {
+      accepted: `${user.name} accepted the offer: ${terms}.`,
+      declined: `${user.name} declined the offer of ${peso(offer.data.rent)} a month.`,
+      withdrawn: `${user.name} withdrew the offer of ${peso(offer.data.rent)} a month.`,
+    }[outcome];
+    const m = await post(id, user.id, "system", body, { offerId, outcome }, client);
     await client.query("commit");
     return c.json(messageToApi(m, user.id), 201);
   } catch {

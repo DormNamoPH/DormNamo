@@ -95,15 +95,20 @@ export function useChat(threadId, user) {
 
   // Sends a message and shows it at once from the server's answer. The timer will fetch it
   // again (it asks for everything after the newest id it saw itself); the merge above skips it.
-  async function send(body) {
-    const m = await ask(`/api/threads/${threadId}/messages`, {
+  async function postHere(path, payload) {
+    const m = await ask(`/api/threads/${threadId}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body }),
+      body: JSON.stringify(payload),
     });
     setLoaded((l) => (l.key === key && !l.rows.some((r) => r.id === m.id) ? { ...l, rows: [...l.rows, m] } : l));
     return m;
   }
+  const send = (body) => postHere("/messages", { body });
+  // An offer: { rent, moveIn, note }. Answering one posts a system line, which is all the page
+  // needs to show the offer's new status (see offerStatus in Messages.jsx).
+  const offer = (fields) => postHere("/offers", fields);
+  const answer = (offerId, action) => postHere(`/offers/${offerId}`, { action });
 
-  return { rows, ready, missing, send };
+  return { rows, ready, missing, send, offer, answer };
 }

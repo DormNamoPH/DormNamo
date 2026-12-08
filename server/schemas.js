@@ -55,6 +55,20 @@ export const NewMessage = z.strictObject({
   body: text(2000).min(1),
 });
 
+// An offer in a chat: rent a month in whole pesos, the move-in day, and an optional note.
+// The day's range (not in the past, within a year) is checked in messages.js, against the date
+// in Iligan, since "today" depends on the time zone.
+export const NewOffer = z.strictObject({
+  rent: z.number().int().min(500).max(100000),
+  moveIn: z.iso.date(),
+  note: text(500).optional(),
+});
+
+// The answer to an offer: the other person accepts or declines, its maker withdraws it.
+export const OfferAction = z.strictObject({
+  action: z.enum(["accept", "decline", "withdraw"]),
+});
+
 // A report. Each target has its own reasons: a listing can be out of date, a chat cannot.
 // The note is optional; an empty one is stored as none.
 const reportNote = text(500).optional();

@@ -509,3 +509,204 @@
     max-width: 85%;
   }
 }
+
+/* ---------- offers (phase 2) ---------- */
+
+/* the ₱ button beside the message box: round like Send, but quiet, since Send is the gold one */
+.mx-offer-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-19);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.mx-offer-btn:hover,
+.mx-offer-btn[aria-expanded="true"] {
+  border-color: var(--brand);
+  background: var(--tint);
+}
+
+/* an offer in the chat: the price is the point, so it is the biggest thing on the card */
+.mx-offer-rent {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.mx-offer-rent small {
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+}
+/* the heart is the interest card's; an offer's key is the brand blue */
+.mx-offer .mx-card-k .ic {
+  color: var(--brand);
+}
+.mx-offer-day {
+  font-size: var(--fs-14);
+}
+.mx-offer-st {
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  color: var(--mute);
+}
+.mx-offer.is-accepted {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.mx-offer.is-accepted .mx-offer-st {
+  color: var(--brand);
+}
+/* an offer nobody can answer any more: still readable, clearly not live */
+.mx-offer.is-declined,
+.mx-offer.is-withdrawn,
+.mx-offer.is-replaced {
+  background: var(--fill);
+}
+.mx-offer.is-declined .mx-offer-rent,
+.mx-offer.is-withdrawn .mx-offer-rent,
+.mx-offer.is-replaced .mx-offer-rent {
+  color: var(--mute);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.mx-offer-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mx-offer-yes,
+.mx-offer-no {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.mx-offer-yes {
+  border: 0;
+  background: var(--brand);
+  color: var(--on);
+}
+.mx-offer-yes:hover:not(:disabled) {
+  background: var(--ink);
+}
+.mx-offer-no {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.mx-offer-no:hover:not(:disabled) {
+  background: var(--fill);
+}
+.mx-offer-yes:disabled,
+.mx-offer-no:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.mx-offer-confirm p {
+  margin: 8px 0 0;
+  font-size: var(--fs-14);
+}
+
+/* the agreed terms, under the deal's steps */
+.mx-deal {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.mx-deal b {
+  color: var(--ink);
+}
+
+/* the "Make an offer" form, above the message box */
+.mx-offer-form {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 4px;
+  border-top: 1px solid var(--line);
+  background: var(--fill);
+}
+.mx-offer-form-h {
+  display: grid;
+  margin: 0;
+  font-weight: var(--fw-bold);
+}
+.mx-offer-form-h small {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.mx-offer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mx-offer-form label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+}
+.mx-offer-form label small {
+  font-size: inherit;
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.mx-offer-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+}
+.mx-offer-form input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.mx-offer-err {
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.mx-offer-err:empty {
+  display: none;
+}
+.mx-offer-form .mx-offer-acts {
+  margin: 0 0 10px;
+}
+
+@media (max-width: 734px) {
+  .mx-offer-form input {
+    font-size: 16px; /* at least 16px stops iOS zooming into the field */
+  }
+}
+@media (max-width: 400px) {
+  .mx-offer-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
