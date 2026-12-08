@@ -1,11 +1,10 @@
 /* Filters.css - the filter panel: search, Distance, Max price, chips. Folds behind a button on phones. */
 
 /* ---------- filter panel ---------- */
+/* no box around it: a plain column beside the rooms, so the rooms stay the thing to look at */
 .filters {
-  padding: 18px 16px 22px;
+  padding: 2px 4px 8px 0;
   background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r-box);
 }
 .f-head {
   display: flex;
@@ -13,7 +12,7 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 32px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 .f-head h3 {
   display: flex;
@@ -55,7 +54,7 @@
 }
 .f-body {
   display: grid;
-  gap: 20px;
+  gap: 18px;
 }
 .f-field {
   min-width: 0;
@@ -124,32 +123,43 @@ legend.f-lab {
   background: var(--tint);
 }
 
-/* Near: the custom dropdown drawn as a filled box like the search box */
-.f-dd {
+/* Near: one line, "Near" left and the school right as plain text, like the Sort by menu */
+.f-near {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  margin: -4px 0 -6px;
   cursor: pointer;
 }
-.f-dd .sel {
-  display: block;
+.f-near .f-lab {
+  margin: 0;
 }
-.f-dd .dd-btn {
-  min-height: 44px;
-  padding: 0 36px 0 12px;
-  border-radius: 10px;
-  background: var(--fill);
+.f-near .sel {
+  min-width: 0;
+}
+.f-near .dd-btn {
+  width: auto;
+  max-width: 100%;
+  padding-right: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+  border-radius: 4px;
 }
-.f-dd .dd-btn:hover,
-.f-dd.is-open .dd-btn {
-  background: var(--tint);
+.f-near:hover .dd-btn {
+  color: var(--brand);
 }
-.f-dd .sel .ic {
-  right: 12px;
-}
-
-.f-dd .dd-list {
-  top: calc(100% + 6px);
-  min-width: 100%;
+.f-near .dd-list {
+  top: calc(100% + 4px);
+  left: auto;
+  right: 0;
+  min-width: 250px;
 }
 
 /* Distance and Max price: a thin track, filled in brand blue up to the thumb (--fill is set by Filters.jsx) */
@@ -172,7 +182,7 @@ legend.f-lab {
   --fill: 100%;
   display: block;
   width: 100%;
-  height: 36px;
+  height: 30px;
   margin: 2px 0 0;
   background: transparent;
   appearance: none;
@@ -225,7 +235,7 @@ legend.f-lab {
   clear: both;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .chip {
   display: inline-flex;
@@ -279,22 +289,18 @@ legend.f-lab {
 /* With a mouse, tighter spacing lets the whole panel fit a 1440x743 laptop window without that
    scrollbar. Touch screens keep the roomier 44px targets. */
 @media (min-width: 735px) and (pointer: fine) {
-  .filters {
-    padding: 16px 16px 18px;
-  }
   .f-head {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .f-body {
-    gap: 18px;
+    gap: 16px;
   }
-  .f-search input,
-  .f-dd .dd-btn {
+  .f-search input {
     height: 40px;
     min-height: 40px;
   }
   .chip {
-    min-height: 32px;
+    min-height: 30px;
     padding: 0 11px;
     font-size: var(--fs-13);
   }
@@ -347,9 +353,11 @@ legend.f-lab {
     border: 1px solid var(--line);
     border-radius: var(--r-box);
   }
-  .f-search input,
-  .f-dd .dd-btn {
+  .f-search input {
     font-size: 16px; /* at least 16px stops iOS zooming into the field */
+  }
+  .f-near {
+    min-height: 44px;
   }
   .f-range {
     height: 44px;

@@ -9,7 +9,8 @@ import "./Filters.css";
 const NEAR_OPTIONS = [{ value: "", label: "Any school" }, ...SCHOOLS.map((s) => ({ value: s, label: s }))];
 
 // The filter panel. Everything filters as you go: each control calls onFilter({ key: value }).
-// Kept short on purpose: one line of label per field, notes only when they change what you see.
+// Kept minimal on purpose: labels only where the control does not explain itself, one line for
+// Near, and a note only while a filter hides places the student might not expect it to.
 export default function Filters({ filters, onFilter, searchText, onSearchText, roomTypes, top, distTop, onShowAll }) {
   const [panelOpen, setPanelOpen] = useState(false); // phones only: the panel folds away
   const count = activeCount(filters);
@@ -60,7 +61,7 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
 
       <div className="f-body" id="fBody">
         <div className="f-field">
-          <label className="f-lab" htmlFor="fQ">
+          <label className="visually-hidden" htmlFor="fQ">
             Search
           </label>
           <span className="f-search">
@@ -78,7 +79,8 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
           </span>
         </div>
 
-        <Dropdown id="fNear" labelId="fNearL" className="f-field dd f-dd" options={NEAR_OPTIONS} value={filters.near} onChange={(near) => onFilter({ near })}>
+        {/* one line: "Near" on the left, the school as plain text on the right, like Sort by */}
+        <Dropdown id="fNear" labelId="fNearL" className="f-field dd f-near" options={NEAR_OPTIONS} value={filters.near} onChange={(near) => onFilter({ near })}>
           <span className="f-lab" id="fNearL">
             Near
           </span>
@@ -104,10 +106,10 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
             aria-valuetext={filters.within == null ? "Any distance" : `${distText} of ${from}, in a straight line`}
             onChange={(e) => onFilter({ within: distanceCap(e.target.value, distTop) })}
           />
-          {/* always said: a straight line is not the walk, and the page never calls it one */}
-          <p className="f-note">
-            Straight line from {from}.{filters.within != null && " Hides places with no distance yet."}
-          </p>
+          {/* while it is on: a straight line is not the walk, and unmeasured places drop out */}
+          {filters.within != null && (
+            <p className="f-note">Straight line from {from}. Hides places with no distance yet.</p>
+          )}
         </div>
 
         <div className="f-field">
