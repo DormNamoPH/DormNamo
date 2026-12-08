@@ -543,3 +543,68 @@
   border-radius: var(--r-card);
   background: var(--fill);
 }
+
+/* Delete: a quiet red word at the end of the row, then a question before anything happens */
+.mine-del {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+  cursor: pointer;
+}
+.mine-del:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mine-confirm {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid #f1c4c0;
+  border-radius: 14px;
+  background: #fef3f2;
+}
+.mine-confirm p {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.mine-confirm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.mine-del-yes,
+.mine-del-no {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.mine-del-yes {
+  border: 0;
+  background: #b42318;
+  color: #fff;
+}
+.mine-del-yes:hover:not(:disabled) {
+  background: #912018;
+}
+.mine-del-no {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.mine-del-yes:disabled,
+.mine-del-no:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

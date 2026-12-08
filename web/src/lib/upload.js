@@ -31,12 +31,14 @@ export async function shrink(file) {
   }
 }
 
-// Puts one photo on a listing. Throws an Error with a sentence a person can read.
-export async function uploadPhoto(listingId, file) {
+// The three steps above, for any place a photo goes: `base` is "/api/listings/7" or
+// "/api/threads/12", whose photo-signature and photos routes do the asking and the saving.
+// Answers with what the server saved. Throws an Error with a sentence a person can read.
+export async function upload(base, file) {
   if (!KINDS.includes(file.type)) throw new Error("Photos must be JPEG, PNG or WebP.");
   if (file.size > MAX_BYTES) throw new Error("That photo is too big. 10 MB is the most.");
 
-  const permission = await fetch(`/api/listings/${listingId}/photo-signature`, { method: "POST" });
+  const permission = await fetch(`${base}/photo-signature`, { method: "POST" });
   const signed = await permission.json().catch(() => ({}));
   if (!permission.ok) throw new Error(signed.error || "Could not start the upload.");
 
@@ -47,6 +49,7 @@ export async function uploadPhoto(listingId, file) {
   form.append("timestamp", signed.timestamp);
   form.append("signature", signed.signature);
   form.append("folder", signed.folder); // exactly what the server signed, or Cloudinary refuses
+  if (signed.type) form.append("type", signed.type); // "authenticated": a private chat photo
 
   const sent = await fetch(`https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`, {
     method: "POST",
@@ -56,7 +59,7 @@ export async function uploadPhoto(listingId, file) {
   if (!sent.ok) throw new Error(asset.error?.message || "Cloudinary would not take that photo.");
 
   // tell our server, repeating Cloudinary's own answer so the server can check its signature
-  const saved = await fetch(`/api/listings/${listingId}/photos`, {
+  const saved = await fetch(`${base}/photos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -71,6 +74,9 @@ export async function uploadPhoto(listingId, file) {
   if (!saved.ok) throw new Error(photo.error || "The photo uploaded but could not be saved.");
   return photo;
 }
+
+// Puts one photo on a listing.
+export const uploadPhoto = (listingId, file) => upload(`/api/listings/${listingId}`, file);
 
 export async function removePhoto(listingId, photoId) {
   const res = await fetch(`/api/listings/${listingId}/photos/${photoId}`, { method: "DELETE" });

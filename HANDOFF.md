@@ -1,149 +1,151 @@
-# Handoff: Messages, reports, groups and privacy
+# Handoff: maps, nearby places and account suspension
 
 Written for the next Claude Code session on `revamp`, and for Ralph reading it later. Picks up where
-the session of 8 December 2026 stopped. Read `CLAUDE.md` first; this file covers only what that file
-does not say.
+the session of 8 and 9 December 2026 stopped. Read `CLAUDE.md` first; this file covers only what that
+file does not say.
 
 ## State
 
-Branch `revamp`, last feature commit `49528bd`; this file and the doc updates are committed after it.
-The working tree is clean. Migrations `001` to `010` have run; Ralph runs each new one with `psql` and
-says "done".
+Branch `revamp`. Last commit `593efb3` (maps: pins, nearby places, walking routes). **Not committed
+yet:** the six school locations, account suspension (migration `013`), their privacy page and doc
+changes, and this file. Ralph asks before anything is committed; one commit for all of it reads
+"Add account suspension and set the school locations".
 
-Database: 2 real accounts, 14 published listings and 1 draft, no chats, no reports. Cloudinary holds
-no files. Lint and build pass.
+Migrations `001` to `014` have run. Ralph runs each new one with `psql` and says "done".
+
+Database: 2 real accounts (1 admin), 14 published listings and 1 draft, 1 listing pinned, 494
+places, 12 saved routes, no chats, no reports, nobody suspended. Lint and build pass.
 
 ## What was built this session
 
-All of it is described route by route in `docs/api.md` and table by table in `docs/schema.md`.
+Route by route in `docs/api.md`, table by table in `docs/schema.md`.
 
-**Messages** (`server/messages.js`, `web/src/components/Messages/`). "I'm interested · Message" on a
-room opens a direct chat between the student and the landowner. The page has no push: `useInbox.js`
-polls the list every 15 s and the open chat every 5 s, asking only for messages after the newest id.
+**Pins** (`011`). Listings have `lat`/`lng`; the API speaks `location: { lat, lng } | null`, only
+inside a box around Iligan (`schemas.js`). The listing form has a pin picker (`components/PinMap`,
+Leaflet 1.9.4, OpenStreetMap tiles, lazy-loaded). Click drops the pin and zooms to street level,
+drag moves it, "Pin the centre" is the keyboard way. An admin's "My listings" also shows the places
+with no owner, so the 13 imported ones can be pinned; an admin's edit goes live at once.
 
-**Offers.** Either side sends an offer of rent and a move-in date; it replaces any open offer. The
-other side accepts, declines, or the sender withdraws. Every change posts a system message, and the
-page works out each offer's status from those messages (`lib/offers.js`), because polling only
-returns new rows. Accepting needs a confirm.
+**Distances from every school.** `lib/distance.js`: pin to school when both are pinned, else the
+typed-in `distance_km` for the listing's own school, else unknown (hidden by the Distance slider).
+`SCHOOL_PINS` in `data/houses.js` holds the six campus centres from OpenStreetMap outlines, each with
+its OSM id in a comment. St. Michael's uses the city-proper campus (`way/1051458152`); a second
+outline near MSU-IIT is `way/848236277`.
 
-**Tenant groups.** One group chat per listing (a partial unique index). A student joins when their
-offer is accepted and sees the group from `joined_at`, not earlier messages. "Cancel deal" on the
-agreed banner marks the offer cancelled, reopens the deal and removes the student from the group. The
-group is told who joined, never the rent.
+**Nearby places and walks** (`012`, `server/places.js`, `ListingDetails/Nearby.jsx`). A pinned room
+page shows "Location and nearby places": coloured dots, chips per kind (also the legend), the nearest
+of each kind sorted by distance, and a route card. Places are our own copy of OpenStreetMap, refreshed
+by `npm run fetch-places` (Overpass asks public sites not to query it live). Walks come from FOSSGIS's
+router, asked by our server at most once a second and saved per listing and place; a moved pin gets a
+fresh route. Only published, pinned listings, and only places within 1 km. The route card is the one
+place a walking distance appears, always beside the straight line (rule in `CLAUDE.md`).
 
-**Reports** (`server/reports.js`, `components/Report/`, the Reports tab in `Review`). Anyone signed in
-can report a listing or a chat, 10 a day, one open report per target. An admin reads a chat only
-through a report on it, then closes the report or takes the listing down (back to draft with a note).
-One decision settles every open report on that target.
+**Account suspension** (`013`, `reports.js`, `Review/ReportList.jsx`, `Review/SuspendedList.jsx`).
+From a report, an admin suspends the listing's owner or a person in the chat (never an admin, never
+someone outside the report), with a reason the person sees when they try to sign in. Suspending
+deletes their sessions; `auth.js` refuses new ones (`session.create.before`). Their listings keep
+their status but leave every public query (`LIVE` in `listings.js`, also used by `places.js` and
+"I'm interested"). A direct chat with them is read-only: messages, offers and offer answers are
+refused, cancelling an agreed deal still works. The desk's Suspended tab lists them and lifts a
+suspension, which brings everything back unchanged.
 
-**Filters.** Near lists MSU-IIT and five Iligan colleges ("Any school" first). Distance is a slider
-from 0.3 km to the farthest listing, in 0.1 km steps; its top stop means Any. Places with no distance
-are hidden while it is on, never guessed. The panel is minimal: no card on desktop, notes only while a
-filter is on.
+**Smaller changes.** "Get directions" is a text link like Share and Save. The Landowner section is
+gone from the room page (the price card covers it). The mouse wheel zooms both maps (Ralph's choice
+over Ctrl + scroll). The privacy page says pins are public, what OpenStreetMap and FOSSGIS see, and
+that a suspension reason is kept and shown to the person.
 
-**Privacy and clean-up.** `#/privacy` (`components/Privacy/`) says what is stored and who sees it.
-Deleting a photo deletes the Cloudinary file too (`destroyPhoto` in `photos.js`).
-`npm run sweep-photos` in `server/` lists files no listing uses (deleted listings and accounts leave
-them), and `-- --delete` removes them.
+## Decisions Ralph made
+
+- Leaflet 1.9.4 with OpenStreetMap tiles; no React wrapper. Google Maps can come later if there is
+  revenue: it would mean rewriting `PinMap`, calling Google Places live instead of keeping `places`,
+  and dropping the saved `routes` (Google's terms forbid keeping its data). Paid OSM-based services
+  (MapTiler, Stadia, Geoapify) are the cheaper middle step.
+- Routed walking distance is allowed on the route card only.
+- "Open now" was left out: only about 1 in 10 places have hours on OpenStreetMap, and parsing them
+  needs another library.
+- Admin suspension first; user-to-user blocking later.
 
 ## Waiting on Ralph
 
-- **Privacy contact.** `CONTACT` in `Privacy.jsx` is empty. The page says an address will be added; it
-  must be filled before the site is public.
-- **School names.** The five colleges in `SCHOOLS` (`web/src/data/houses.js`) were written from
-  memory: Iligan Capitol College, Iligan Medical Center College, Lyceum of Iligan Foundation,
-  St. Michael's College, St. Peter's College. Check them.
-- **Map and per-school distances.** Distances exist only from each listing's own school. Measuring
-  from any school needs coordinates and probably a map; suggest libraries with trade-offs first, add
-  nothing until Ralph approves.
+- **The 13 listing pins.** None of the imported places are on OpenStreetMap. Sign in as admin,
+  Landowners, each one says "No pin on the map yet". Do not copy coordinates from Google Maps.
+- **Privacy contact.** `CONTACT` in `Privacy.jsx` is empty; it must be filled before the site is
+  public.
+- **St. Michael's campus.** Confirm the city-proper campus is the right one (see above).
 
 ## Feature checklist
 
-Ralph's original list of pages, checked against the code and updated after `49528bd`.
+Ralph's original list of pages, checked against the code.
 
 **Search results (home)**
-- [x] Search bar (Where, Budget, Room type)
-- [x] Price filter
-- [x] Room type filter
-- [x] Distance filter: a slider in 100 m steps, straight-line from the school
-- [x] Near: any school, with six Iligan colleges and "Any school" first
-- [x] Compact, minimal filter panel
-- [x] Listing cards
+- [x] Search bar, price, room type and distance filters; Near with six colleges
+- [x] Minimal filter panel, listing cards
 
 **Listing detail**
-- [x] Photo gallery, description, price
-- [x] Contact landlord with "I'm interested · Message"
-- [x] Report button
-- [x] Map on the room page (Leaflet 1.9.4, OpenStreetMap tiles) and a pin picker in the listing form
-- [x] Nearby places on a pinned room page (OpenStreetMap copy) with walking routes (FOSSGIS)
-- [ ] Run `npm run fetch-places` in `server/` monthly; nothing runs it on a schedule
-- [ ] Pin the 13 imported places (admin: My listings shows them, marked "No pin on the map yet")
+- [x] Photo gallery, description, price, "I'm interested · Message", report button
+- [x] Room page map and pin picker
+- [x] Nearby places with walking routes
+- [ ] Pin the 13 imported places (Ralph)
 - [ ] Map of all listings on the home page (later)
+- [x] Tenant reviews (verified tenants only: an agreed deal in a DormNamo chat; overall plus water,
+  quiet, landlord, walk; landowner reply; reportable, takedown hides it) and the "Saved by students"
+  count (students' hearts stored on the account). Migration `014`, `server/reviews.js`
+- [ ] The 13 Google Maps places cannot get tenant reviews until a landowner takes one over
 
-**Sign up and log in**
-- [x] Sign-up with a role choice, and log-in
-
-**Landowners**
-- [x] Landowners page, add and edit forms, photos
-- [x] Drafts, submit for review, and the "sent back" reason
-
-**Admin**
-- [x] Review queue with approve and send back
-- [x] Reports tab: take down a listing, close a report, read a reported chat
-- [ ] Blocking accounts. For now a chat report can only be closed.
+**Sign up, Landowners, Admin**
+- [x] Sign-up with a role choice, log-in
+- [x] Add and edit forms, photos, drafts, submit for review, sent-back notes
+- [x] Delete a listing (asks first; takes its photos, chats and reports with it)
+- [x] Review queue, Reports tab, account suspension with a Suspended tab
+- [ ] User-to-user blocking in Messages
 
 **Messages**
-- [x] Phase 1: text chats, unread counts, reporting
-- [x] Phase 2: offers, counter-offers, accept, decline, withdraw
-- [x] Phase 3: tenant groups
-- [x] Cancel an agreed deal
-- [ ] Phase 4: photos and emoji in chats
+- [x] Phases 1 to 3: chats, offers, tenant groups, cancelling a deal; read-only with a suspended person
+- [x] Phase 4: photos (private, signed Cloudinary addresses) and a small emoji picker (hidden on phones)
 
-**Gaps**
-- [x] Cloudinary cleanup (`destroyPhoto`, `npm run sweep-photos`)
-- [x] Privacy notice at `#/privacy` (contact address still empty, see above)
-- [ ] Distances from every school: the code is done (`lib/distance.js`); `SCHOOL_PINS` in
-  `web/src/data/houses.js` needs the six campus locations from Ralph
-- [ ] Confirm the school list (see above)
-- [ ] Before deploy: `NODE_ENV=production`, HTTPS, a strong admin password
+**Gaps and routine**
+- [x] Cloudinary cleanup, privacy notice, distances from every school, school names checked
+- [ ] Privacy contact address (Ralph)
+- [ ] `npm run fetch-places` monthly and `npm run sweep-photos` now and then, both in `server/`;
+  nothing runs them on a schedule
+- [ ] The 10-reports-a-day limit is untested
+- [ ] Before deploy: `NODE_ENV=production` (without it Better Auth has no brute-force limit), HTTPS,
+  a strong admin password
 
-**Suggested order from here:** school pins and the 13 listing pins, chat photos and emoji,
-blocking accounts, deploy prep.
-
-## Open work, nothing started
-
-- Photos and emoji in chats (phase 4 of Messages). `messages.kind` already allows `photo`.
-- Blocking another account in Messages.
-- The 10-a-day report limit is untested.
-- Run `npm run sweep-photos` now and then; nothing runs it on a schedule.
-- A click in the first moment after load, before the session answers, counts as a guest's. Existing
-  behaviour, not a regression.
-- Before deploy: `NODE_ENV=production` (without it Better Auth has no brute-force limit), HTTPS, a
-  strong admin password.
+**Suggested order:** Ralph's pins and privacy contact, then user-to-user blocking, deploy prep.
 
 ## Tests
 
-No test runner. Checks are Playwright scripts in an earlier session's scratchpad, with Playwright
-installed there:
-`C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\e10a5e15-bbab-4559-9f32-e36f441952af\scratchpad\`
+No test runner. Checks are Playwright scripts in temporary scratchpads, which a cleanup will wipe;
+moving them into the repo is Ralph's call.
 
-That folder is temporary and a cleanup will wipe it. Moving the checks into the repo is Ralph's call.
+- Playwright is installed in
+  `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\e10a5e15-bbab-4559-9f32-e36f441952af\scratchpad\`
+  (scripts require it by that full path).
+- This session's scripts: `maps.js`, `nearby.js`, `form-widths.js`, `suspend.js` in
+  `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\651db484-f288-4303-a765-958cc8600e6e\scratchpad\`.
+- Last results, all passing: pins and pin picker 55, nearby places and routes 73, suspension 37.
 
 Conventions that matter:
 
-- Test accounts use `@example.com` and are deleted in a `finally` block, chats and reports with them.
-- Sign in through the API and give the browser the cookie with `ctx.addCookies`.
-- Wait for the button named `Menu, signed in as ...` before clicking anything that needs a session.
-- Dropdown ids in the filters: `#fNearBtn`, `#fNearList`; in the hero: `#qNearBtn`.
+- Test accounts use `mt.<role>.<time>@example.com` and are deleted in a `finally` block; their
+  listings, chats, reports and routes go with them (cascades).
+- Making a test admin or cleaning up needs the database: write a throwaway `server/_maptest.mjs`
+  (imports `./db.js`, run with `node --env-file=.env`) and delete it after the run.
+- A listing created through the API after sign-in is not in the page's "My listings" until a reload.
 - Check at 1440, 1024, 390 and 360 px, and that 360 and 390 have no sideways scroll.
-
-Last results: reports 31 (API) and 26 (UI), offers 44, filters 20, groups and cancel end to end 51.
-All passed.
 
 ## Traps found this session
 
-- `.pv` is the photo viewer's class prefix. A new page that reused it sat flush left; the privacy page
-  uses `.privacy`.
-- A grid column for text next to a time needs `minmax(0, 1fr)`, or a long name pushes the time out.
+- `.ld-sec a:not(.btn, .ld-act-link)` styles plain links in a room page section. A new action link
+  needs that class or it turns into a blue block.
+- Leaflet stacks panes up to z-index 1000: `.map-box` has `isolation: isolate` so the map never
+  draws over the header. Its default marker images break under Vite; pins are CSS `divIcon`s.
+- A Leaflet `divIcon`'s `html` is raw HTML: put only our own constants in it (colours), and names in
+  the marker's `title`.
+- A Hono route param with a slash needs a pattern: `/route/:placeId{.+}` for `node/123`.
+- Overpass and FOSSGIS want a `User-Agent` naming the site; never put Ralph's details in it.
+  Overpass sometimes answers 502; retry after a few seconds.
+- After a suspension, `useReports` fetches the reports again: the same person may be on another open
+  report, which must stop offering "Suspend…".
 - CRLF line endings: some files are CRLF. A scripted exact-match edit must normalise them first.
-- oxlint prints nothing when there are no findings, and it lints stray build folders inside `web/`.

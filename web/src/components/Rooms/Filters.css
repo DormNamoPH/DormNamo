@@ -283,6 +283,11 @@ legend.f-lab {
     max-height: calc(100vh - var(--header-h) - 32px);
     overflow-y: auto;
     overscroll-behavior: contain; /* reaching the panel's end does not start scrolling the page */
+    /* A scrolling box clips its sides too, which cut off the focus ring (5 px outside a control,
+       base.css) of the search box, chips and sliders. Room for the ring on every side, given
+       back by the margin, so nothing moves. */
+    padding: 6px 6px 8px;
+    margin: -4px -6px 0;
     scrollbar-width: thin;
   }
 }

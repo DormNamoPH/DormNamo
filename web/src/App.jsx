@@ -34,8 +34,9 @@ export default function App() {
   // each place measured from its own school, from its pin where it has one (lib/distance.js)
   const listings = withDistances(raw, "");
   const route = useRoute();
-  const saved = useSaved();
   const auth = useAuth();
+  // a student's hearts are counted on the server, so a save fetches the listings' counts again
+  const saved = useSaved(auth.user, reload);
   const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
   const [authRole, setAuthRole] = useState("student"); // the role Create account starts on
   // Open the login dialog. Landowner buttons pass "owner" so sign-up starts on "List my place".
@@ -136,8 +137,8 @@ export default function App() {
           <RoomPage
             listing={room}
             ready={ready}
-            saved={room ? saved.isSaved(room.n) : false}
-            onToggleSave={() => saved.toggle(room.n)}
+            saved={room ? saved.isSaved(room.id) : false}
+            onToggleSave={() => saved.toggle(room.id)}
             user={auth.user}
             isMine={room ? mine.rows.some((r) => r.id === room.id) : false}
             onAuth={openAuth}

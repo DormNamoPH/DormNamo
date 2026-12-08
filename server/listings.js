@@ -39,6 +39,18 @@ const SELECT = `select id, name, area, type, distance_km, rent, rating, rating_c
                        review_note, lat, lng
                   from listings`;
 
+// A listing the public may see: published, and its owner (if any) not suspended. A suspended
+// owner's listings keep their status, so lifting the suspension brings them back as they were.
+// Used here, in places.js and in messages.js.
+// Names the table in full, so a query using it must not give `listings` an alias.
+export const LIVE = `listings.status = 'published' and not exists
+  (select 1 from "user" s where s.id = listings.owner_id and s.suspended_at is not null)`;
+
+// A review the public may see (alias `r`): not taken down by an admin, and its author not
+// suspended. Used here for the rating on every listing, and in reviews.js.
+export const VISIBLE_REVIEW = `r.removed_reason is null and not exists
+  (select 1 from "user" s where s.id = r.author_id and s.suspended_at is not null)`;
+
 // pg hands back numeric columns as strings ("0.40"); the API promises numbers
 const num = (v) => (v == null ? null : Number(v));
 
@@ -66,12 +78,40 @@ function toApi(r) {
   };
 }
 
-// Every listing goes out with its photos. One extra query for the whole list, not one each.
+// Every listing goes out with its photos, how many students saved it, and its tenants' rating.
+// One extra query each for the whole list, not one per listing.
 async function withPhotos(rows) {
   const listings = rows.map(toApi);
-  const photos = await photosByListing(listings.map((l) => l.id));
-  for (const listing of listings) listing.photos = photos[listing.id] ?? [];
+  const ids = listings.map((l) => l.id);
+  const photos = await photosByListing(ids);
+  const stats = await statsFor(ids);
+  for (const listing of listings) {
+    listing.photos = photos[listing.id] ?? [];
+    listing.savedCount = stats.saved[listing.id] ?? 0;
+    listing.tenantRating = stats.rating[listing.id] ?? null;
+  }
   return listings;
+}
+
+// Saves by students (014), and the average of the reviews the public can see. Tenants' stars
+// are DormNamo's own and are never mixed into the Google rating.
+async function statsFor(ids) {
+  const saved = {};
+  const rating = {};
+  if (!ids.length) return { saved, rating };
+  const s = await db.query(
+    `select sv.listing_id, count(*)::int n from saves sv join "user" u on u.id = sv.user_id
+      where sv.listing_id = any($1::int[]) and u.role = 'student' group by sv.listing_id`,
+    [ids]
+  );
+  for (const r of s.rows) saved[r.listing_id] = r.n;
+  const t = await db.query(
+    `select r.listing_id, count(*)::int n, round(avg(r.overall), 1)::float avg from reviews r
+      where r.listing_id = any($1::int[]) and ${VISIBLE_REVIEW} group by r.listing_id`,
+    [ids]
+  );
+  for (const r of t.rows) rating[r.listing_id] = { avg: r.avg, count: r.n };
+  return { saved, rating };
 }
 
 const one = async (row) => (await withPhotos([row]))[0];
@@ -98,7 +138,7 @@ async function whoever(c) {
 // Everyone sees published listings only. A pending one is invisible until it is checked.
 listings.get("/api/listings", async (c) => {
   try {
-    const { rows } = await db.query(`${SELECT} where status = 'published' order by id`);
+    const { rows } = await db.query(`${SELECT} where ${LIVE} order by id`);
     return c.json(await withPhotos(rows));
   } catch {
     return oops(c);
@@ -347,6 +387,44 @@ listings.delete("/api/listings/:id/photos/:photoId", async (c) => {
     // A file left behind that way is caught by scripts/sweep-photos.js.
     const fileGone = await destroyPhoto(gone.rows[0].public_id);
     if (!fileGone) console.warn(`photo file not deleted at Cloudinary: ${gone.rows[0].public_id}`);
+    return c.json({ ok: true });
+  } catch {
+    return oops(c);
+  }
+});
+
+// Delete a place for good. Only the person who added it, or an admin.
+// The database takes everything tied to it in the same moment (ON DELETE CASCADE): its photos'
+// rows, its chats with students (offers and tenant group included), its reports and saved
+// walks. The page asks "are you sure" first and says so.
+listings.delete("/api/listings/:id", async (c) => {
+  try {
+    const id = Number(c.req.param("id"));
+    if (!Number.isInteger(id)) return c.json({ error: "Unknown listing." }, 404);
+    const user = await whoever(c);
+    if (!user) return c.json({ error: "Sign in first." }, 401);
+
+    const found = await db.query("select owner_id from listings where id = $1", [id]);
+    if (!found.rows.length) return c.json({ error: "Unknown listing." }, 404);
+    if (user.role !== "admin" && found.rows[0].owner_id !== user.id) {
+      return c.json({ error: "This is not your listing." }, 403);
+    }
+
+    // the files' names, read before the rows that hold them are gone
+    const files = await db.query(
+      `select public_id, 'upload' as type from listing_photos where listing_id = $1
+       union all
+       select m.data->>'publicId', 'authenticated' from messages m join threads t on t.id = m.thread_id
+        where t.listing_id = $1 and m.kind = 'photo'`,
+      [id]
+    );
+    await db.query("delete from listings where id = $1", [id]);
+
+    // The rows went first, so the place is gone even if Cloudinary is slow or down. A file
+    // left behind that way is caught by scripts/sweep-photos.js.
+    for (const f of files.rows) {
+      if (!(await destroyPhoto(f.public_id, f.type))) console.warn(`photo file not deleted at Cloudinary: ${f.public_id}`);
+    }
     return c.json({ ok: true });
   } catch {
     return oops(c);

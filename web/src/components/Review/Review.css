@@ -207,6 +207,33 @@
   opacity: 0.6;
   cursor: progress;
 }
+/* suspending someone is the heaviest decision on the desk: the same red as a form error */
+.rev-danger {
+  background: #b42318;
+}
+.rev-danger:hover {
+  background: #8f1c13;
+}
+.rev-danger:disabled {
+  cursor: not-allowed;
+}
+/* picking who to suspend from a chat */
+.rev-who {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+.rev-who label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: var(--fs-15);
+  color: var(--ink);
+  cursor: pointer;
+}
 
 @media (max-width: 560px) {
   .rev-body {
@@ -265,4 +292,36 @@
   font-size: var(--fs-14);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.rev-photo {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+}
+.rev-photo img {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* a reported review, quoted in full so the admin judges the words themselves */
+.rev-quote {
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--line);
+  background: var(--fill);
+  border-radius: 0 10px 10px 0;
+}
+.rev-quote p {
+  margin: 0;
+  font-size: var(--fs-14);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rev-quote .rev-meta {
+  margin-top: 6px;
 }

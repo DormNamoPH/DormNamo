@@ -48,5 +48,20 @@ export const auth = betterAuth({
         },
       },
     },
+    // Signing in makes a session. A suspended account gets none, and is told why: the reason is
+    // written by the admin for this person to read (see 013_suspensions.sql).
+    session: {
+      create: {
+        before: async (session) => {
+          const { rows } = await db.query('select suspended_reason from "user" where id = $1 and suspended_at is not null', [
+            session.userId,
+          ]);
+          if (rows.length) {
+            throw new APIError("FORBIDDEN", { message: `This account is suspended: ${rows[0].suspended_reason}` });
+          }
+          return { data: session };
+        },
+      },
+    },
   },
 });

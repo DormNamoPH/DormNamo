@@ -8,6 +8,7 @@ import { listings } from "./listings.js";
 import { messages } from "./messages.js";
 import { reports } from "./reports.js";
 import { places } from "./places.js";
+import { reviews } from "./reviews.js";
 
 const app = new Hono();
 
@@ -49,6 +50,8 @@ app.route("/", messages);
 app.route("/", reports);
 // Nearby places and walking routes on a room page's map: see places.js
 app.route("/", places);
+// Tenant reviews and saved rooms: see reviews.js
+app.route("/", reviews);
 
 // The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));

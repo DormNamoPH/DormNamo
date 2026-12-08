@@ -115,6 +115,21 @@ const SHAPES = {
   send: <path d="M21 3 3 10.5l7.5 3L21 3l-7.5 18-3-7.5" />,
   // a flag on a pole, for Report
   flag: <path d="M5 21V4h11l-2 4 2 4H5" />,
+  // a framed picture with a mountain, for sending a photo
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="m20.5 16-5-5-8.5 8.5" />
+    </>
+  ),
+  // a smiling face, for the emoji picker
+  smile: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.5 14a4.2 4.2 0 0 0 7 0M9.2 9.5h.01M14.8 9.5h.01" />
+    </>
+  ),
 };
 
 // <Icon name="heart" />. Extra props (className, strokeWidth, fill) go onto the <svg>.

@@ -60,8 +60,8 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
                   key={h.id}
                   listing={h}
                   photo={samplePhotoFor(h)}
-                  saved={saved.isSaved(h.n)}
-                  onToggleSave={() => saved.toggle(h.n)}
+                  saved={saved.isSaved(h.id)}
+                  onToggleSave={() => saved.toggle(h.id)}
                 />
               ))}
             </ul>

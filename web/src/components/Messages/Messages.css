@@ -421,6 +421,15 @@
 }
 
 /* the message box. Send is this screen's one gold action. */
+/* in place of the message box when the other person is suspended */
+.mx-closed {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--mute);
+  font-size: var(--fs-14);
+  text-align: center;
+}
 .mx-comp {
   display: flex;
   align-items: flex-end;
@@ -764,5 +773,103 @@
 @media (max-width: 400px) {
   .mx-offer-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- photos and emoji (phase 4) ---------- */
+
+/* the photo and emoji buttons: quieter than ₱ (no ring), since they are extras */
+.mx-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+}
+.mx-tool:hover:not(:disabled),
+.mx-tool[aria-expanded="true"] {
+  background: var(--fill);
+  color: var(--brand);
+}
+.mx-tool:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.mx-tool .ic {
+  width: 22px;
+  height: 22px;
+}
+.mx-comp {
+  gap: 4px;
+}
+
+/* the emoji grid opens above the box */
+.mx-emo {
+  position: relative;
+  flex: none;
+}
+.mx-emo-p {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(6, 40px);
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+}
+.mx-emo-p[hidden] {
+  display: none; /* display: grid above would otherwise beat the hidden attribute */
+}
+.mx-emo-p button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mx-emo-p button:hover,
+.mx-emo-p button:focus-visible {
+  background: var(--fill);
+}
+
+/* a photo in the chat: a fixed width, its own shape up to a cap */
+.mx-photo {
+  display: block;
+  max-width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.mx-photo img {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: cover;
+  background: var(--fill);
+}
+.mx-bub-gone {
+  color: var(--mute);
+  font-style: italic;
+}
+
+/* a phone's own keyboard has every emoji, and the room is needed for the text */
+@media (max-width: 734px) {
+  .mx-emo {
+    display: none;
   }
 }

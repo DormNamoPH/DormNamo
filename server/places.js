@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { db } from "./db.js";
+import { LIVE } from "./listings.js";
 
 // Nearby places and walking routes for a room page's map. The promise each route keeps is in
 // docs/api.md, "Nearby places". Places are our own copy from OpenStreetMap (scripts/fetch-places.js);
@@ -26,7 +27,7 @@ const oops = (c) => c.json({ error: "Database is not answering." }, 503);
 async function pinOf(c) {
   const id = Number(c.req.param("id"));
   if (!Number.isInteger(id)) return { no: c.json({ error: "Unknown listing." }, 404) };
-  const { rows } = await db.query("select id, lat, lng from listings where id = $1 and status = 'published'", [id]);
+  const { rows } = await db.query(`select id, lat, lng from listings where id = $1 and ${LIVE}`, [id]);
   if (!rows.length) return { no: c.json({ error: "Unknown listing." }, 404) };
   if (rows[0].lat == null) return { no: c.json({ error: "This place is not pinned on the map yet." }, 409) };
   return { id, pin: { lat: rows[0].lat, lng: rows[0].lng } };

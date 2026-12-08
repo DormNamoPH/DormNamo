@@ -31,10 +31,11 @@ export function sign(params, apiSecret) {
 // everyone, not only for new visitors. True when the file is gone, including when Cloudinary
 // says it was never there; false when Cloudinary could not be reached or said no. A false is
 // not fatal: scripts/sweep-photos.js removes any file the database no longer knows.
-export async function destroyPhoto(publicId) {
+// `type` is "authenticated" for a chat photo (see below): Cloudinary keeps the two kinds apart.
+export async function destroyPhoto(publicId, type = "upload") {
   const keys = cloudinary();
   if (!keys) return false;
-  const params = { invalidate: "true", public_id: publicId, timestamp: Math.floor(Date.now() / 1000) };
+  const params = { invalidate: "true", public_id: publicId, timestamp: Math.floor(Date.now() / 1000), type };
   const body = new URLSearchParams({ ...params, api_key: keys.apiKey, signature: sign(params, keys.apiSecret) });
   try {
     const res = await fetch(`https://api.cloudinary.com/v1_1/${keys.cloudName}/image/destroy`, { method: "POST", body });
@@ -53,6 +54,35 @@ export const folderFor = (listingId) => `dormnamo/listings/${listingId}`;
 // the smallest quality that still looks right, so a phone does not download a huge file.
 export const photoUrl = (cloudName, publicId, width = 800) =>
   `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,w_${width}/${publicId}`;
+
+/* ---------- chat photos ---------- */
+
+// A photo sent in a chat is private, unlike a listing's. It is uploaded as "authenticated":
+// Cloudinary then refuses to show it unless the address carries a signature made with our
+// secret, and the server makes one only for the people in the chat (and an admin reading a
+// reported chat). A signed address does not expire, so anyone a member passes it to can open
+// it; the privacy page says so.
+export const chatFolderFor = (threadId) => `dormnamo/chats/${threadId}`;
+
+// Cloudinary's rule for a signed address: the part after the signature (transformation, then
+// public id), our secret stuck on the end, SHA-1, URL-safe base64, first 8 characters.
+export function chatPhotoUrl(keys, publicId, width = 800) {
+  const path = `f_auto,q_auto,w_${width}/${publicId}`;
+  const sig = createHash("sha1").update(path + keys.apiSecret).digest("base64url").slice(0, 8);
+  return `https://res.cloudinary.com/${keys.cloudName}/image/authenticated/s--${sig}--/${path}`;
+}
+
+// A photo message's `data` as the page gets it: signed addresses instead of the file's name.
+// Null addresses when Cloudinary is not set up, so the page shows "Photo unavailable".
+export function chatPhotoToApi(data) {
+  const keys = cloudinary();
+  return {
+    url: keys ? chatPhotoUrl(keys, data.publicId) : null,
+    full: keys ? chatPhotoUrl(keys, data.publicId, 1600) : null, // opened in a new tab
+    width: data.width,
+    height: data.height,
+  };
+}
 
 function toApi(row, cloudName) {
   return {

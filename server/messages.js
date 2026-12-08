@@ -2,11 +2,13 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { db } from "./db.js";
 import { auth } from "./auth.js";
-import { Interest, NewMessage, NewOffer, OfferAction } from "./schemas.js";
-import { photosByListing } from "./photos.js";
+import { Interest, NewChatPhoto, NewMessage, NewOffer, OfferAction } from "./schemas.js";
+import { chatFolderFor, chatPhotoToApi, cloudinary, photosByListing, sign } from "./photos.js";
+import { LIVE } from "./listings.js";
 
 // Messages: a student and a landowner chatting about one listing (phase 1), making offers on it
-// (phase 2), and the place's tenant group, which a student joins by agreeing a deal (phase 3).
+// (phase 2), the place's tenant group, which a student joins by agreeing a deal (phase 3), and
+// photos (phase 4).
 // The promise each route keeps is in docs/api.md, under "Messages".
 // Every route checks that the person asking is in the chat: a thread id alone opens nothing.
 export const messages = new Hono();
@@ -37,6 +39,20 @@ async function memberOf(threadId, userId) {
   return rows[0] ?? null;
 }
 
+// A direct chat with a suspended account is read-only: nothing new goes to them, and no deal is
+// made with them. Cancelling an agreed deal is still allowed, so a student can get out of one.
+async function closedFor(threadId, userId) {
+  const { rows } = await db.query(
+    `select 1 from threads t
+       join thread_members m on m.thread_id = t.id and m.user_id <> $2
+       join "user" u on u.id = m.user_id
+      where t.id = $1 and t.kind = 'dm' and u.suspended_at is not null`,
+    [threadId, userId]
+  );
+  return rows.length > 0;
+}
+const closed = (c) => c.json({ error: "This account is suspended, so the conversation is closed." }, 409);
+
 // Too many messages in the last hour? Checked before every send.
 async function overLimit(userId) {
   const { rows } = await db.query(
@@ -54,7 +70,8 @@ function messageToApi(m, userId) {
     id: m.id,
     kind: m.kind,
     body: m.body,
-    data: m.data,
+    // a photo's file name never leaves the server: the page gets addresses signed for it
+    data: m.kind === "photo" ? chatPhotoToApi(m.data) : m.data,
     mine: m.sender_id === userId,
     senderName: m.sender_name ?? null,
     at: m.created_at,
@@ -90,9 +107,10 @@ messages.post("/api/listings/:id/interest", checked(Interest), async (c) => {
 
   const client = await db.connect();
   try {
-    const found = await client.query("select owner_id, status, name from listings where id = $1", [id]);
+    // only a listing the public can see: not a draft, and not a suspended owner's
+    const found = await client.query(`select owner_id, name from listings where id = $1 and ${LIVE}`, [id]);
     const listing = found.rows[0];
-    if (!listing || listing.status !== "published") return c.json({ error: "Unknown listing." }, 404);
+    if (!listing) return c.json({ error: "Unknown listing." }, 404);
     // the places taken from Google Maps have nobody to answer
     if (!listing.owner_id) return c.json({ error: "This place has no landowner on DormNamo yet." }, 409);
     if (listing.owner_id === user.id) return c.json({ error: "This is your own listing." }, 409);
@@ -151,7 +169,7 @@ messages.get("/api/threads", async (c) => {
     const { rows } = await db.query(
       `select t.id, t.kind, t.status, t.updated_at, me.role as my_role,
               l.id as listing_id, l.name as listing_name, l.rent, l.area, l.type,
-              other.name as other_name, other.role as other_role,
+              other.name as other_name, other.role as other_role, other.suspended as other_suspended,
               -- a group: everyone in it, landowner first
               case when t.kind = 'group' then
                 (select json_agg(json_build_object('name', u.name, 'role', gm.role) order by gm.role = 'owner' desc, u.name)
@@ -172,7 +190,8 @@ messages.get("/api/threads", async (c) => {
          join threads t on t.id = me.thread_id
          join listings l on l.id = t.listing_id
          -- the other person of a direct chat; a group has many, so none here
-         left join lateral (select u.name, om.role from thread_members om join "user" u on u.id = om.user_id
+         left join lateral (select u.name, om.role, u.suspended_at is not null as suspended
+                              from thread_members om join "user" u on u.id = om.user_id
                              where om.thread_id = t.id and om.user_id <> $1 and t.kind = 'dm' limit 1) other on true
          -- the newest message this person may see: a group from when they joined
          left join lateral (select kind, body, data, sender_id, created_at,
@@ -194,7 +213,8 @@ messages.get("/api/threads", async (c) => {
         updatedAt: r.updated_at,
         unread: r.unread,
         // first name only: the list is a glance, and nobody's email ever reaches the page
-        other: r.other_name ? { name: r.other_name, role: r.other_role } : null,
+        // `suspended`: the chat is read-only (see closedFor)
+        other: r.other_name ? { name: r.other_name, role: r.other_role, suspended: r.other_suspended } : null,
         members: r.members ?? null, // a group only: [{ name, role }]
         groupId: r.group_id ?? null, // a direct chat only: its place's group, once agreed
         listing: {
@@ -209,7 +229,7 @@ messages.get("/api/threads", async (c) => {
           ? {
               kind: r.last_kind,
               body: r.last_body,
-              data: r.last_data,
+              data: r.last_kind === "photo" ? {} : r.last_data, // the preview only says "Photo"
               mine: r.last_sender === user.id,
               senderName: r.last_sender_name, // a group's preview says who
               at: r.last_at,
@@ -264,9 +284,90 @@ messages.post("/api/threads/:id/messages", checked(NewMessage), async (c) => {
   const client = await db.connect();
   try {
     if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+    if (await closedFor(id, user.id)) return closed(c);
     if (await overLimit(user.id)) return tooMany(c);
     await client.query("begin");
     const m = await post(id, user.id, "text", c.req.valid("json").body.trim(), {}, client);
+    await client.query("commit");
+    return c.json(messageToApi(m, user.id), 201);
+  } catch {
+    await client.query("rollback").catch(() => {});
+    return oops(c);
+  } finally {
+    client.release();
+  }
+});
+
+/* ---------- photos (phase 4) ---------- */
+
+// A photo goes from the browser straight to Cloudinary, as a listing's does (docs/api.md,
+// "Photos"), but into the chat's own folder and as "authenticated", so it is private (see
+// photos.js). Then the browser tells us what was uploaded, and we post it as a message.
+// Both steps check the same things a text message does.
+async function mayPostPhoto(c, id, user) {
+  if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+  if (await closedFor(id, user.id)) return closed(c);
+  if (await overLimit(user.id)) return tooMany(c);
+  return null;
+}
+
+// Permission to upload one photo into this chat's folder.
+messages.post("/api/threads/:id/photo-signature", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id)) return c.json({ error: "Unknown conversation." }, 404);
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  try {
+    const no = await mayPostPhoto(c, id, user);
+    if (no) return no;
+    const keys = cloudinary();
+    if (!keys) return c.json({ error: "Photos are not set up yet." }, 503);
+
+    const timestamp = Math.round(Date.now() / 1000);
+    const folder = chatFolderFor(id);
+    const type = "authenticated";
+    return c.json({
+      cloudName: keys.cloudName,
+      apiKey: keys.apiKey, // public: it travels with the upload anyway
+      timestamp,
+      folder,
+      type,
+      signature: sign({ folder, timestamp, type }, keys.apiSecret),
+    });
+  } catch {
+    return oops(c);
+  }
+});
+
+// Post a photo Cloudinary has accepted. Answers with the message, like sending text.
+messages.post("/api/threads/:id/photos", checked(NewChatPhoto), async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id)) return c.json({ error: "Unknown conversation." }, 404);
+  const user = await whoever(c);
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  const keys = cloudinary();
+  if (!keys) return c.json({ error: "Photos are not set up yet." }, 503);
+  const { publicId, version, signature, width, height } = c.req.valid("json");
+  // the file must sit in this chat's own folder, whatever the browser says
+  if (!publicId.startsWith(chatFolderFor(id) + "/")) {
+    return c.json({ error: "That photo belongs to another conversation.", field: "publicId" }, 400);
+  }
+  // Cloudinary signed its answer with our secret, so nobody can post a file they did not upload
+  if (sign({ public_id: publicId, version }, keys.apiSecret) !== signature) {
+    return c.json({ error: "Cloudinary did not sign that photo.", field: "signature" }, 400);
+  }
+
+  const client = await db.connect();
+  try {
+    const no = await mayPostPhoto(c, id, user);
+    if (no) return no;
+    const twice = await client.query(
+      "select 1 from messages where thread_id = $1 and kind = 'photo' and data->>'publicId' = $2",
+      [id, publicId]
+    );
+    if (twice.rowCount) return c.json({ error: "That photo is already in this chat." }, 409);
+    await client.query("begin");
+    const m = await post(id, user.id, "photo", "", { publicId, width, height }, client);
     await client.query("commit");
     return c.json(messageToApi(m, user.id), 201);
   } catch {
@@ -322,6 +423,7 @@ messages.post("/api/threads/:id/offers", checked(NewOffer), async (c) => {
   const client = await db.connect();
   try {
     if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+    if (await closedFor(id, user.id)) return closed(c);
     if (await overLimit(user.id)) return tooMany(c);
 
     await client.query("begin");
@@ -364,6 +466,7 @@ messages.post("/api/threads/:id/offers/:offerId", checked(OfferAction), async (c
   const client = await db.connect();
   try {
     if (!(await memberOf(id, user.id))) return c.json({ error: "Unknown conversation." }, 404);
+    if (await closedFor(id, user.id)) return closed(c);
 
     await client.query("begin");
     const thread = await lockedThread(client, id);

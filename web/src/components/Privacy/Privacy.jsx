@@ -8,7 +8,7 @@ import "./Privacy.css";
 // Where people send privacy requests. Fill this in before the site goes public: the Data Privacy
 // Act expects a way to reach whoever runs the site.
 const CONTACT = "";
-const UPDATED = "8 December 2026";
+const UPDATED = "9 December 2026";
 
 export default function Privacy() {
   const title = useRef(null);
@@ -46,10 +46,26 @@ export default function Privacy() {
           the file there too.
         </li>
         <li>
-          <b>Messages</b> between students and landowners, offers, and the tenant group chats.
+          <b>Messages</b> between students and landowners, offers, and the tenant group chats, including photos sent
+          in them. Those photos are stored by Cloudinary too, but privately: Cloudinary shows one only through a link
+          our server makes for the people in that chat.
         </li>
         <li>
-          <b>Reports</b> you send about a listing or a chat.
+          <b>Reviews</b> you write about a place you rented through DormNamo: your stars, your words and the date. They
+          are public, shown with your first name only. The landowner can post one public reply. If an admin takes a review
+          down after a report, it is kept but hidden, and only you can see it and why.
+        </li>
+        <li>
+          <b>Saved rooms</b>, if you are signed in as a student: which places you saved, so they follow you to another
+          device. A place shows only how many students saved it, never who.
+        </li>
+        <li>
+          <b>Reports</b> you send about a listing, a chat or a review.
+        </li>
+        <li>
+          <b>Suspensions:</b> if an admin suspends an account for breaking the rules, the reason and the date are kept
+          with it, and the person is shown the reason when they try to sign in. Their listings are hidden, not deleted,
+          until the suspension is lifted.
         </li>
         <li>
           <b>A sign-in cookie</b>, so the site knows it is you. There are no advertising or tracking cookies, and no
@@ -57,7 +73,9 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        Saved rooms (the hearts) never reach us: they are kept in your own browser, and clearing it clears them. The
+        If you are not signed in as a student, saved rooms (the hearts) never reach us: they are kept in your own
+        browser, and clearing it clears them. When you sign in as a student, the hearts in that browser move to your
+        account. The
         places that came from Google Maps show what Google Maps shows publicly.
       </p>
       <p>
@@ -76,6 +94,11 @@ export default function Privacy() {
       <ul>
         <li>A chat is shown only to the people in it. Other users see your name, never your email.</li>
         <li>
+          A photo you send in a chat can be opened by anyone who has its link, and the link does not expire. The site
+          gives the link only to the people in the chat, but one of them could pass it on, so send only photos you
+          would be fine with them sharing.
+        </li>
+        <li>
           In a tenant group, the members see each other's names and messages. Someone who joins later sees the group
           from the day they joined, not before. The group is told who joined, never what anyone pays.
         </li>
@@ -93,9 +116,10 @@ export default function Privacy() {
 
       <h2>How long we keep it</h2>
       <p>
-        Until you ask us to remove it. Removing your account removes your listings and their photos, the messages
-        you sent and the reports you made. The photo files at Cloudinary go at our next clean-up, which removes any
-        file no listing uses.
+        Until you ask us to remove it. A landowner can delete a listing at any time, which also deletes its photos, its reviews
+        and every chat about it, for the students in those chats too. Removing your account removes your listings and their photos, the messages
+        and chat photos you sent, your reviews, your saved rooms and the reports you made. The photo files at Cloudinary go at our next clean-up,
+        which removes any file no listing or message uses.
       </p>
 
       <h2>Your rights</h2>

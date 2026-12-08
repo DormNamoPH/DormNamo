@@ -24,6 +24,8 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
   const [notice, setNotice] = useState(""); // "Saved..." once, after a form is sent
   const [sending, setSending] = useState(null); // id of the draft being submitted right now
   const [listError, setListError] = useState("");
+  const [asking, setAsking] = useState(null); // id of the place whose "Delete?" is showing
+  const [deleting, setDeleting] = useState(null); // id of the place being deleted right now
 
   // Each view starts at the top with its heading focused, before the browser paints (no lurch).
   useLayoutEffect(() => {
@@ -78,6 +80,22 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
       setListError(err.message);
     } finally {
       setSending(null);
+    }
+  }
+
+  async function deletePlace(r) {
+    setDeleting(r.id);
+    setListError("");
+    try {
+      await mine.remove(r.id);
+      setAsking(null);
+      setNotice(`${r.name} is deleted.`);
+      onChanged(); // a live place leaves the public list
+      title.current?.focus({ preventScroll: true }); // its card is gone, so focus goes to the top
+    } catch (err) {
+      setListError(err.message);
+    } finally {
+      setDeleting(null);
     }
   }
 
@@ -239,7 +257,50 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
                             <span className="visually-hidden">{`: ${r.name}`}</span>
                           </button>
                         )}
+                        {/* not on the places from Google Maps: the page's own copy would still show them */}
+                        {r.canMessage && asking !== r.id && (
+                          <button
+                            type="button"
+                            className="mine-del"
+                            onClick={() => {
+                              setNotice("");
+                              setListError("");
+                              setAsking(r.id);
+                            }}
+                          >
+                            Delete
+                            <span className="visually-hidden">{` ${r.name}`}</span>
+                          </button>
+                        )}
                       </div>
+                      {asking === r.id && (
+                        // the question is read out as soon as it shows (role=alert); focus starts on the safe choice
+                        <div className="mine-confirm" role="group" aria-labelledby={`del-q-${r.id}`}>
+                          <p id={`del-q-${r.id}`} role="alert">
+                            <strong>Are you sure you want to delete {r.name}?</strong> Its photos and any chats with
+                            students about it are deleted too. This cannot be undone.
+                          </p>
+                          <div className="mine-confirm-acts">
+                            <button
+                              type="button"
+                              className="mine-del-yes"
+                              disabled={deleting === r.id}
+                              onClick={() => deletePlace(r)}
+                            >
+                              {deleting === r.id ? "Deleting…" : "Yes, delete it"}
+                            </button>
+                            <button
+                              type="button"
+                              className="mine-del-no"
+                              autoFocus
+                              disabled={deleting === r.id}
+                              onClick={() => setAsking(null)}
+                            >
+                              Keep it
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </li>
                   );
                 })}

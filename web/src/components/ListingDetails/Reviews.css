@@ -1,0 +1,361 @@
+/* Reviews.css - "Comments and tenant ratings" and the saved count on a room page */
+
+.ld-saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--fw-semi);
+}
+.ld-saved .ic {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--heart);
+}
+
+/* stars to look at: the brand's darker star gold, since gold on white is too faint to read */
+.rv-stars {
+  display: inline-flex;
+  gap: 1px;
+  vertical-align: -3px;
+  color: var(--star);
+}
+.rv-stars .ic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.6;
+}
+.rv-stars.is-small .ic {
+  width: 13px;
+  height: 13px;
+}
+
+/* the averages: one big number, then a bar per topic */
+.rv-sum {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.rv-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.rv-big > span:first-child {
+  font-family: var(--font-display);
+  font-size: var(--fs-28, 28px);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--ink);
+}
+.rv-count {
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.rv-bars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-bars li {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 2.2em;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-14);
+}
+.rv-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.rv-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--star);
+}
+.rv-bar-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semi);
+}
+.ld-sec .rv-note {
+  margin-top: 8px;
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+
+/* the list */
+.rv-list {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.rv-item.is-removed {
+  opacity: 0.85;
+}
+.rv-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.rv-top small {
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.rv-badge {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--tint);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  color: var(--brand);
+}
+.ld-sec .rv-body {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere; /* a long word or link must not push the page sideways */
+}
+.rv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-tags li {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.rv-tags b {
+  color: var(--ink);
+}
+.rv-reply {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--brand);
+  border-radius: 0 10px 10px 0;
+  background: var(--fill);
+}
+.rv-reply b {
+  font-size: var(--fs-13);
+}
+.ld-sec .rv-reply p {
+  margin-top: 2px;
+  font-size: var(--fs-14);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ld-sec .rv-removed {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fef3f2;
+  font-size: var(--fs-14);
+  color: #912018;
+}
+
+/* small text actions under a review */
+.rv-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+.rv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  cursor: pointer;
+}
+.rv-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rv-link .ic {
+  width: 14px;
+  height: 14px;
+}
+.rv-quiet {
+  color: var(--mute);
+}
+.rv-danger {
+  color: #b42318;
+}
+.rv-confirm {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f1c4c0;
+  border-radius: 12px;
+  background: #fef3f2;
+}
+.ld-sec .rv-confirm p {
+  font-size: var(--fs-14);
+}
+.rv-del-yes {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #b42318;
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.rv-del-yes:hover {
+  background: #912018;
+}
+
+/* writing a review */
+.rv-write {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.rv-write h4 {
+  margin: 0 0 10px;
+  font-size: var(--fs-17, 17px);
+}
+.rv-form,
+.rv-replyform {
+  display: grid;
+  gap: 10px;
+}
+.rv-replyform {
+  margin-top: 10px;
+}
+.rv-form-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 16px;
+}
+.rv-pick {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rv-pick legend {
+  padding: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.rv-pick legend span {
+  margin-left: 6px;
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.rv-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rv-pick-row label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--mute);
+  cursor: pointer;
+}
+.rv-pick-row label.is-on {
+  color: var(--star);
+}
+.rv-pick-row label:hover {
+  background: var(--fill);
+}
+/* the real radio sits under the star, invisible but focusable, so keyboards work as usual */
+.rv-pick-row input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rv-pick-row label:has(input:focus-visible) {
+  outline: 3px solid var(--brand);
+  outline-offset: 0;
+}
+.rv-pick-row .ic {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.6;
+}
+.rv-pick-row .rv-link {
+  margin-left: 8px;
+}
+.rv-l {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.rv-form textarea,
+.rv-replyform textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+  resize: vertical;
+}
+.rv-form textarea:focus,
+.rv-replyform textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.ld-sec .rv-hint {
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.ld-sec .rv-err {
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.ld-sec .rv-err:empty {
+  display: none;
+}
+.rv-go {
+  min-height: 40px;
+}
+@media (max-width: 734px) {
+  .rv-form textarea,
+  .rv-replyform textarea {
+    font-size: 16px; /* at least 16px stops iOS zooming into the box */
+  }
+}

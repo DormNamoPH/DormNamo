@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { removePhoto, uploadPhoto } from "../lib/upload.js";
 
 // The signed-in owner's own places, including the ones still waiting to be checked.
-// Contract: docs/api.md, GET /api/listings/mine, POST /api/listings, PATCH /api/listings/:id
-// and POST /api/listings/:id/submit.
+// Contract: docs/api.md, GET /api/listings/mine, POST /api/listings, PATCH /api/listings/:id,
+// POST /api/listings/:id/submit and DELETE /api/listings/:id.
 export function useMyListings(user) {
   const userId = user?.id ?? null;
   // whose rows these are is kept with them, so a new sign-in never shows the last person's
@@ -72,6 +72,14 @@ export function useMyListings(user) {
     return data;
   }
 
+  // Delete a place for good, with its photos and chats (the page asks first)
+  async function remove(id) {
+    const res = await fetch(`/api/listings/${id}`, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not delete it. Try again.");
+    setLoaded((l) => ({ userId, rows: l.rows.filter((r) => r.id !== id) }));
+  }
+
   async function addPhoto(listingId, file) {
     const photo = await uploadPhoto(listingId, file);
     replace(listingId, (r) => ({ photos: [...(r.photos ?? []), photo] }));
@@ -83,5 +91,5 @@ export function useMyListings(user) {
     replace(listingId, (r) => ({ photos: (r.photos ?? []).filter((p) => p.id !== photoId) }));
   }
 
-  return { rows, ready, add, save, submit, addPhoto, dropPhoto };
+  return { rows, ready, add, save, submit, remove, addPhoto, dropPhoto };
 }

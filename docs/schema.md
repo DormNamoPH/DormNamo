@@ -81,9 +81,11 @@ Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Bette
 
 Deleting a user deletes their sessions and accounts too (`ON DELETE CASCADE`).
 
+**Suspensions** (`013_suspensions.sql`) add three snake_case columns to `user`, written only by our own code (`reports.js`), never by Better Auth: `suspended_at` (`NULL` = not suspended), `suspended_reason` (3 to 300 characters, set exactly when `suspended_at` is) and `suspended_by` (the admin). `auth.js` refuses a new session for a suspended account, and suspending deletes the existing ones. A suspended owner's listings keep their `status`; the public queries skip them (`LIVE` in `listings.js`), so lifting the suspension brings them back unchanged.
+
 ## `listing_photos`
 
-Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on Cloudinary; a row holds Cloudinary's `public_id`, the size and the order. Deleting a listing deletes its rows, but not yet the files on Cloudinary.
+Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on Cloudinary; a row holds Cloudinary's `public_id`, the size and the order. Deleting a listing deletes its rows; `npm run sweep-photos` removes the files left on Cloudinary.
 
 ## Messages (`008_messages.sql`)
 
@@ -96,7 +98,20 @@ Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on 
 
 `010_tenant_groups.sql` also allows at most one `group` thread per listing (a partial unique index), so two deals agreed at the same moment end up in the same group.
 
+A `photo` message keeps no file of its own: its `data` is `{ "publicId", "width", "height" }`, naming a private ("authenticated") file at Cloudinary in `dormnamo/chats/<thread id>/`. Deleting a chat or its sender deletes the row; `npm run sweep-photos` then removes the file.
+
 Message text is stored as written, not encrypted: anyone with access to the database can read it. The site itself shows a chat only to its members, and to an admin only once a member has reported it.
+
+## Reviews and saves (`014_reviews_and_saves.sql`)
+
+| Table | One row per | Key columns |
+| --- | --- | --- |
+| `reviews` | Tenant's review of a place | `listing_id`, `author_id`, `overall` (1 to 5), `water`, `noise`, `landlord`, `walk` (1 to 5 or `NULL`), `body` (1 to 2000), `reply` and `replied_at` (the landowner's answer), `removed_reason` (set by an admin's takedown), `created_at`, `updated_at`. Unique per `(listing_id, author_id)` |
+| `saves` | Student's saved place | `user_id`, `listing_id`, `created_at`. Primary key is the pair |
+
+Who may write a review (a student whose deal there was agreed) is the server's rule, not the database's. Deleting a place or an account deletes its reviews and saves. A taken-down review is kept, hidden, so the report about it still points at something.
+
+014 also adds `reports.review_id`, and replaces `reports_check` with `reports_one_target`: exactly one of `listing_id`, `thread_id`, `review_id` is set.
 
 ## `reports` (`009_reports.sql`)
 

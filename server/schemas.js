@@ -58,7 +58,7 @@ export const Interest = z.strictObject({
   note: text(2000).optional(),
 });
 
-// One chat message. Text only in phase 1; it must say something.
+// One text message in a chat; it must say something. Photos come through NewChatPhoto.
 export const NewMessage = z.strictObject({
   body: text(2000).min(1),
 });
@@ -89,16 +89,51 @@ export const ChatReport = z.strictObject({
   note: reportNote,
 });
 
-// An admin's decision on a report. "takedown" is for a listing only: it goes back to its owner
-// as a draft, and the note says why, as with "send back".
+// A review can be false or abusive; it cannot be out of date the way a listing is.
+export const ReviewReport = z.strictObject({
+  reason: z.enum(["wrong_info", "harassment", "other"]),
+  note: reportNote,
+});
+
+// A tenant's review: stars overall, optional stars per topic, and words. Writing it again
+// replaces the old one (one per student per place).
+const stars = z.number().int().min(1).max(5);
+export const NewReview = z.strictObject({
+  overall: stars,
+  water: stars.nullish(),
+  noise: stars.nullish(),
+  landlord: stars.nullish(),
+  walk: stars.nullish(),
+  body: text(2000).min(10, "Say a little more: at least 10 characters."),
+});
+
+// The landowner's one public answer under a review
+export const ReviewReply = z.strictObject({
+  reply: text(1000).min(1, "Write a reply first."),
+});
+
+// An admin's decision on a report. "takedown" is for a listing (it goes back to its owner as a
+// draft, as with "send back") or a review (hidden from all but its author); the note says why.
+// "suspend" suspends one person, `userId`: the listing's owner, the review's author, or someone
+// in the reported chat. The note is the reason they read when
+// they try to sign in.
 export const ReportDecision = z
   .strictObject({
-    action: z.enum(["close", "takedown"]),
+    action: z.enum(["close", "takedown", "suspend"]),
     note: text(300).min(3).optional(),
+    userId: text(100).min(1).optional(),
   })
   .refine((v) => v.action !== "takedown" || v.note, {
-    message: "Say why it is coming down. Its owner reads this.",
+    message: "Say why it is coming down. Its owner or author reads this.",
     path: ["note"],
+  })
+  .refine((v) => v.action !== "suspend" || v.note, {
+    message: "Say why. The person reads this when they try to sign in.",
+    path: ["note"],
+  })
+  .refine((v) => v.action !== "suspend" || v.userId, {
+    message: "Choose who to suspend.",
+    path: ["userId"],
   });
 
 // A photo Cloudinary has just accepted. The browser repeats back what Cloudinary told it;
@@ -112,3 +147,6 @@ export const NewPhoto = z.strictObject({
   height: z.number().int().positive().max(20000),
   credit: text(120).nullish(),
 });
+
+// A photo sent in a chat: the same check as a listing's, without a credit line.
+export const NewChatPhoto = NewPhoto.omit({ credit: true });

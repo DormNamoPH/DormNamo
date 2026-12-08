@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { upload } from "../lib/upload.js";
 
 // Messages, from the server. Contract: docs/api.md, "Messages".
 // The server cannot push a new message to the page, so the page asks again on a timer while
@@ -95,14 +96,17 @@ export function useChat(threadId, user) {
 
   // Sends a message and shows it at once from the server's answer. The timer will fetch it
   // again (it asks for everything after the newest id it saw itself); the merge above skips it.
+  function show(m) {
+    setLoaded((l) => (l.key === key && !l.rows.some((r) => r.id === m.id) ? { ...l, rows: [...l.rows, m] } : l));
+    return m;
+  }
   async function postHere(path, payload) {
     const m = await ask(`/api/threads/${threadId}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    setLoaded((l) => (l.key === key && !l.rows.some((r) => r.id === m.id) ? { ...l, rows: [...l.rows, m] } : l));
-    return m;
+    return show(m);
   }
   const send = (body) => postHere("/messages", { body });
   // An offer: { rent, moveIn, note }. Answering one posts a system line, which is all the page
@@ -111,6 +115,8 @@ export function useChat(threadId, user) {
   const answer = (offerId, action) => postHere(`/offers/${offerId}`, { action });
   // Cancel an agreed deal: posts a system line, like answering an offer does
   const cancel = () => postHere("/cancel", {});
+  // A photo: shrunk here, sent straight to Cloudinary, then posted as a message (lib/upload.js)
+  const sendPhoto = async (file) => show(await upload(`/api/threads/${threadId}`, file));
 
-  return { rows, ready, missing, send, offer, answer, cancel };
+  return { rows, ready, missing, send, offer, answer, cancel, sendPhoto };
 }

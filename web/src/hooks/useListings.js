@@ -27,6 +27,8 @@ function fromApi(row) {
     pin: row.location ?? null, // { lat, lng } on the map, or null until someone places it
     ph: row.photos ?? [], // the owner's own photos; empty means the stock area photo is used
     cm: row.canMessage ?? false, // a landowner on DormNamo answers messages about it
+    sv: row.savedCount ?? 0, // students who saved it (popularity, never quality)
+    tr: row.tenantRating ?? null, // { avg, count } from verified tenants, kept apart from Google's
   };
 }
 

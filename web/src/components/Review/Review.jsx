@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import { formatPeso } from "../../lib/format.js";
 import ReportList from "./ReportList.jsx";
+import SuspendedList from "./SuspendedList.jsx";
 import "./Review.css";
 
-// The admin's desk, two tabs. "Waiting": places owners have added, waiting to be checked.
+// The admin's desk, three tabs. "Waiting": places owners have added, waiting to be checked.
 // Approving one makes it public, so read it before pressing the button. Sending one back
 // returns it to its owner as a draft, with a reason they will read. "Reports": what students
-// and owners have flagged (ReportList.jsx). `onPublished` refreshes the public grid after
-// anything goes live or comes down.
+// and owners have flagged (ReportList.jsx). "Suspended": accounts an admin has suspended, to lift
+// a mistake (SuspendedList.jsx). `onPublished` refreshes the public grid after anything goes live
+// or comes down.
 export default function Review({ open, onClose, review, reports, onPublished }) {
   const dialogRef = useRef(null);
   const [tab, setTab] = useState("queue");
@@ -67,6 +69,7 @@ export default function Review({ open, onClose, review, reports, onPublished }) 
           {[
             ["queue", "Waiting", review.rows.length],
             ["reports", "Reports", reports.rows.length],
+            ["suspended", "Suspended", reports.suspended.length],
           ].map(([k, label, n]) => (
             <button
               key={k}
@@ -83,11 +86,15 @@ export default function Review({ open, onClose, review, reports, onPublished }) 
           ))}
         </div>
 
-        <h2 id="revTitle">{tab === "queue" ? "Waiting to be checked" : "Reports"}</h2>
+        <h2 id="revTitle">{{ queue: "Waiting to be checked", reports: "Reports", suspended: "Suspended accounts" }[tab]}</h2>
         <p className="rev-note">
-          {tab === "queue"
-            ? "Read each one before approving it. Approving puts it on the site for students straight away."
-            : "Flagged by students and owners, oldest first. A decision covers every report on the same listing or chat."}
+          {
+            {
+              queue: "Read each one before approving it. Approving puts it on the site for students straight away.",
+              reports: "Flagged by students and owners, oldest first. A decision covers every report on the same listing, chat or review.",
+              suspended: "They cannot sign in, and their listings are off the site. Lifting it brings everything back as it was.",
+            }[tab]
+          }
         </p>
 
         <p className="rev-error" role="alert">
@@ -95,6 +102,7 @@ export default function Review({ open, onClose, review, reports, onPublished }) 
         </p>
 
         {tab === "reports" && <ReportList reports={reports} onTakenDown={onPublished} onError={setError} />}
+        {tab === "suspended" && <SuspendedList reports={reports} onLifted={onPublished} onError={setError} />}
 
         {tab === "queue" && !review.ready && <p className="rev-empty">Loading…</p>}
 

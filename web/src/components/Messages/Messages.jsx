@@ -5,12 +5,14 @@ import { samplePhotoFor } from "../../lib/photos.js";
 import { roomHref } from "../../hooks/useRoute.js";
 import Report from "../Report/Report.jsx";
 import { OfferCard, OfferForm } from "./Offer.jsx";
+import Emoji from "./Emoji.jsx";
+import { KINDS } from "../../lib/upload.js";
 import { moveInText, offerStatus } from "../../lib/offers.js";
 import "./Messages.css";
 
 // The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
 // Conversations on the left, the open chat on the right. On a phone only one shows at a time:
-// the list, or the chat with a way back. Text, offers and tenant groups (phases 1 to 3).
+// the list, or the chat with a way back. Text, offers, tenant groups, photos and emoji (phases 1 to 4).
 // `threads` is useThreads(), `chat` is useChat() for the open conversation.
 
 const TABS = [
@@ -54,6 +56,7 @@ function preview(t) {
   if (m.kind === "interest") return `${who}Interested in ${t.listing.name}`;
   if (m.kind === "offer") return `${who}Offer: ${formatPeso(m.data.rent)} a month`;
   if (m.kind === "system") return m.body; // already names who did it
+  if (m.kind === "photo") return `${who}Photo`;
   return who + m.body;
 }
 
@@ -186,8 +189,10 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
 function Chat({ threadId, thread: t, chat, onSent }) {
   const logRef = useRef(null);
   const boxRef = useRef(null);
+  const fileRef = useRef(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sendingPhoto, setSendingPhoto] = useState(false);
   const [error, setError] = useState("");
   const [reporting, setReporting] = useState(false);
   const [offering, setOffering] = useState(false); // the offer form is open
@@ -226,6 +231,34 @@ function Chat({ threadId, thread: t, chat, onSent }) {
     }
   }
 
+  // A photo picked from the device goes out at once, as in every messenger. The input is
+  // emptied afterwards so picking the same file again still counts as a change.
+  async function sendPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || sendingPhoto) return;
+    setSendingPhoto(true);
+    setError("");
+    try {
+      await chat.sendPhoto(file);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSendingPhoto(false);
+    }
+  }
+
+  // An emoji goes where the cursor is, not always at the end, and the cursor lands after it
+  function addEmoji(char) {
+    const box = boxRef.current;
+    const start = box?.selectionStart ?? text.length;
+    const end = box?.selectionEnd ?? text.length;
+    const next = text.slice(0, start) + char + text.slice(end);
+    if (next.length > 2000) return;
+    setText(next);
+    requestAnimationFrame(() => box?.setSelectionRange(start + char.length, start + char.length));
+  }
+
   // Enter sends; Shift+Enter makes a new line, as in every messenger
   function onKey(e) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
@@ -243,7 +276,9 @@ function Chat({ threadId, thread: t, chat, onSent }) {
       ? "negotiating"
       : t?.status;
   const isGroup = t?.kind === "group";
-  const canOffer = t?.kind === "dm" && (deal === "inquiry" || deal === "negotiating");
+  // the other person of a direct chat was suspended by an admin: the chat is read-only
+  const closed = t?.kind === "dm" && Boolean(t.other?.suspended);
+  const canOffer = !closed && t?.kind === "dm" && (deal === "inquiry" || deal === "negotiating");
   const waiting = offers.some((m) => statusOf(m) === "open");
   const at = STEP_AT[deal];
 
@@ -382,6 +417,22 @@ function Chat({ threadId, thread: t, chat, onSent }) {
                       <b>{m.data?.name ?? t?.listing.name}</b>
                       {m.body && <p>{m.body}</p>}
                     </div>
+                  ) : m.kind === "photo" ? (
+                    m.data?.url ? (
+                      // width and height hold its space before it loads, so the chat does not jump
+                      <a className="mx-photo" href={m.data.full} target="_blank" rel="noreferrer">
+                        <img
+                          src={m.data.url}
+                          width={m.data.width}
+                          height={m.data.height}
+                          alt={m.mine ? "Photo you sent" : `Photo from ${m.senderName ?? "them"}`}
+                          loading="lazy"
+                        />
+                        <span className="visually-hidden"> (opens larger in a new tab)</span>
+                      </a>
+                    ) : (
+                      <p className="mx-bub mx-bub-gone">Photo unavailable</p>
+                    )
                   ) : (
                     <p className="mx-bub">{m.body}</p>
                   )}
@@ -405,6 +456,12 @@ function Chat({ threadId, thread: t, chat, onSent }) {
           onCancel={() => setOffering(false)}
         />
       )}
+      {closed ? (
+        <p className="mx-closed">
+          This account has been suspended by DormNamo, so the conversation is closed. You can still read it
+          {deal === "agreed" ? " and cancel the deal above." : "."}
+        </p>
+      ) : (
       <form className="mx-comp" onSubmit={send}>
         {/* the deal's own action, beside the box: a price and a day, never typed as plain text */}
         {canOffer && (
@@ -419,6 +476,28 @@ function Chat({ threadId, thread: t, chat, onSent }) {
             ₱
           </button>
         )}
+        {/* the real file input is hidden; this button opens it, so it looks like the others */}
+        <input
+          ref={fileRef}
+          type="file"
+          accept={KINDS.join(",")}
+          className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={sendPhoto}
+        />
+        <button
+          type="button"
+          className="mx-tool"
+          aria-label={sendingPhoto ? "Sending photo" : "Send a photo"}
+          title="Send a photo"
+          disabled={sendingPhoto}
+          aria-busy={sendingPhoto}
+          onClick={() => fileRef.current?.click()}
+        >
+          <Icon name="image" />
+        </button>
+        <Emoji onPick={addEmoji} />
         <label className="visually-hidden" htmlFor="mxText">
           Message
         </label>
@@ -430,12 +509,13 @@ function Chat({ threadId, thread: t, chat, onSent }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKey}
-          placeholder="Write a message"
+          placeholder={sendingPhoto ? "Sending photo…" : "Write a message"}
         />
         <button type="submit" className="mx-send" disabled={busy || !text.trim()} aria-label="Send">
           <Icon name="send" />
         </button>
       </form>
+      )}
       <p className="mx-err" role="alert">
         {error}
       </p>

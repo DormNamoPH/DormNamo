@@ -9,6 +9,7 @@ import { startInterest } from "../../hooks/useInbox.js";
 import { go } from "../../hooks/useRoute.js";
 import Report from "../Report/Report.jsx";
 import Nearby from "./Nearby.jsx";
+import Reviews from "./Reviews.jsx";
 import "./ListingDetails.css";
 
 // A labelled block. The gold dash is the brand mark that starts every section. `soon` marks a
@@ -143,8 +144,14 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
                   <p className="ld-none">{`Google ${h.r.toFixed(1)} from ${reviewsText(h.rc, "Google review")}. Stars rate the place overall, not the room.`}</p>
                 </>
               ) : (
-                <p className="ld-none">No ratings yet.</p>
+                <p className="ld-none">No Google rating.</p>
               )}
+              {/* DormNamo's own, from verified tenants: its own line, never averaged with Google's */}
+              <p className="ld-none">
+                {h.tr
+                  ? `Tenants on DormNamo: ${h.tr.avg.toFixed(1)} from ${h.tr.count} ${h.tr.count === 1 ? "review" : "reviews"}.`
+                  : "No tenant reviews on DormNamo yet."}
+              </p>
             </Section>
 
             <Section label="Contact">
@@ -157,12 +164,15 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
               )}
             </Section>
 
-            {/* Hearts live in this browser only, so there is no count to show yet. */}
-            <Section label="Saved by students" soon>
-              <p className="ld-none">
-                Hearts are kept on your own phone for now, so nobody has a count yet. Saving shows
-                popularity, never quality.
+            {/* Students' hearts are counted on the server; nobody is ever shown who saved it */}
+            <Section label="Saved by students">
+              <p className="ld-saved">
+                <Icon name="heart" />
+                {h.sv
+                  ? `${h.sv} ${h.sv === 1 ? "student has" : "students have"} saved this place`
+                  : "No student has saved this place yet"}
               </p>
+              <p className="ld-none">Saving shows popularity, never quality.</p>
             </Section>
           </div>
 
@@ -189,12 +199,9 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
           </Section>
           )}
 
-          <Section label="Comments and tenant ratings" soon>
-            <p className="ld-empty">
-              <Icon name="message" />
-              Students who lived here will be able to say what it was really like: water, noise, the
-              landlord, the walk to class. Not open yet.
-            </p>
+          <Section label="Comments and tenant ratings">
+            {/* keyed by room, so an open form never carries over to the next room */}
+            <Reviews key={h.id} h={h} user={user} onAuth={onAuth} />
           </Section>
         </div>
 

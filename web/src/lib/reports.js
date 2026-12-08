@@ -6,6 +6,11 @@ export const LISTING_REASONS = [
   ["unavailable", "It is no longer available"],
   ["other", "Something else"],
 ];
+export const REVIEW_REASONS = [
+  ["wrong_info", "It is false or misleading"],
+  ["harassment", "It is abusive or names someone"],
+  ["other", "Something else"],
+];
 export const CHAT_REASONS = [
   ["harassment", "Harassment or abuse"],
   ["scam", "A scam or a request for money up front"],

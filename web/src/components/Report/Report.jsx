@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
-import { CHAT_REASONS, LISTING_REASONS } from "../../lib/reports.js";
+import { CHAT_REASONS, LISTING_REASONS, REVIEW_REASONS } from "../../lib/reports.js";
 import { sendReport } from "../../hooks/useReports.js";
 import "./Report.css";
 
-// "Report": tell an admin about a listing or a chat. `target` is { kind: "listing" | "thread",
+// "Report": tell an admin about a listing, a chat or a review. `target` is { kind: "listing" | "thread" | "review",
 // id, name } while open, null when closed. Give it a `key` that changes with the target, so each
 // report starts with an empty form.
 export default function Report({ target, onClose }) {
@@ -22,7 +22,8 @@ export default function Report({ target, onClose }) {
   }, [target]);
 
   const isChat = target?.kind === "thread";
-  const reasons = isChat ? CHAT_REASONS : LISTING_REASONS;
+  const isReview = target?.kind === "review";
+  const reasons = isChat ? CHAT_REASONS : isReview ? REVIEW_REASONS : LISTING_REASONS;
 
   async function submit(e) {
     e.preventDefault();
@@ -55,7 +56,9 @@ export default function Report({ target, onClose }) {
             An admin will look at it.
             {isChat
               ? " You can keep chatting, or stop replying. Never send money before you have seen the room."
-              : " Until then, confirm everything with the owner before you pay."}
+              : isReview
+                ? " The review stays up until then."
+                : " Until then, confirm everything with the owner before you pay."}
           </p>
           <button type="button" className="btn btn-blue rep-go" onClick={close}>
             Done
@@ -63,11 +66,13 @@ export default function Report({ target, onClose }) {
         </div>
       ) : (
         <form className="rep-body" onSubmit={submit} noValidate>
-          <h2 id="repTitle">{isChat ? "Report this conversation" : "Report this listing"}</h2>
+          <h2 id="repTitle">{isChat ? "Report this conversation" : isReview ? "Report this review" : "Report this listing"}</h2>
           <p className="rep-note">
             {isChat
               ? "An admin will read this conversation to check. Nobody else sees your report."
-              : `About ${target?.name ?? "this place"}. The owner is not told who reported it.`}
+              : isReview
+                ? `${target?.name ?? "A tenant"}'s review. Its author is not told who reported it.`
+                : `About ${target?.name ?? "this place"}. The owner is not told who reported it.`}
           </p>
 
           <fieldset className="rep-reasons">
@@ -89,7 +94,13 @@ export default function Report({ target, onClose }) {
             maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={isChat ? "e.g. Asked me to pay a deposit before I could visit." : "e.g. The rent is ₱4,500, not ₱2,000."}
+            placeholder={
+              isChat
+                ? "e.g. Asked me to pay a deposit before I could visit."
+                : isReview
+                  ? "e.g. This person never lived here."
+                  : "e.g. The rent is ₱4,500, not ₱2,000."
+            }
           />
 
           <p className="rep-err" role="alert">

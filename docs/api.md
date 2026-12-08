@@ -81,6 +81,8 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
 | `status` | string | `draft`, `pending` or `published`. This route only ever returns `published` |
 | `reviewNote` | string or `null` | Why an admin sent it back. Only ever set on a `draft`; cleared when it is submitted or published |
 | `canMessage` | boolean | A landowner on DormNamo answers messages about it. `false` for the places taken from Google Maps. The owner's id is never sent |
+| `savedCount` | integer | How many students saved it (`saves`). A count only; who saved it is never sent |
+| `tenantRating` | object or `null` | `{ "avg": 4.3, "count": 3 }` from verified tenants' reviews anyone can see. `null` with no reviews. Never mixed with `rating` |
 
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
@@ -297,6 +299,14 @@ Every route that returns a listing also returns its photos, newest listing order
 A listing with no photos has `"photos": []`, never `null`, and the page shows its stock
 picture instead.
 
+## DELETE /api/listings/:id
+
+Deletes a listing for good. The page asks "Are you sure" first.
+
+- **Who:** the listing's owner, or an admin. The page offers it only on listings with a landowner, not the places taken from Google Maps.
+- **200:** `{ "ok": true }`. Everything tied to the listing goes with it in the database: its photos, its chats with students (offers and the tenant group included), its reports and saved walks. The photo files at Cloudinary are then deleted; one that fails is left for `npm run sweep-photos`.
+- **401:** not signed in. **403:** not yours. **404:** no such listing.
+
 ## PATCH /api/listings/:id
 
 Changes a place.
@@ -311,7 +321,7 @@ An owner's edit puts the listing back to `pending`, so a checked listing cannot 
 
 ## Messages
 
-Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text, phase 2 offers, phase 3 tenant groups; photos come later and use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
+Chats between a student and a landowner about one listing, as on the original site. Phase 1 is text, phase 2 offers, phase 3 tenant groups, phase 4 photos; all use the same tables (`server/sql/008_messages.sql`). Every route answers only to someone in the chat; a chat that is not yours answers `404`, the same as one that does not exist, so ids cannot be probed.
 
 Sending is limited to 60 messages an hour per account: past that, `429` with `{ "error": "That is a lot of messages in one hour..." }`.
 
@@ -363,7 +373,7 @@ The messages of one chat, oldest first (up to 500). `?after=<id>` returns only n
 - `interest`: the card that opens a chat. `data`: `{ "listingId", "name" }`.
 - `offer`: `body` is the note (may be empty). `data`: `{ "rent": 3000, "moveIn": "2027-01-04", "status": "open", "replaces": null }`. `status` is `open`, `accepted`, `declined`, `withdrawn`, `replaced` or `cancelled` (accepted, then the deal was cancelled). `replaces` is the id of the offer it countered, or `null`.
 - `system`: a line about the deal, written by the server ("Maria accepted the offer: ..."). `data`: `{ "offerId", "outcome" }`.
-- `photo`, later.
+- `photo`: `body` is empty. `data`: `{ "url", "full", "width", "height" }`. `url` (800 px wide) and `full` (1600 px) are signed Cloudinary addresses; `null` when Cloudinary is not set up. The file's name is never sent.
 
 An offer's `status` is current when the message is fetched, but `?after=` only returns new messages, so an offer already on the page never changes there. Read its status from what came after it instead: a `system` message whose `offerId` names it, or an `offer` that `replaces` it. `web/src/lib/offers.js` does this.
 
@@ -376,6 +386,21 @@ Sends a text message.
 - **Input (JSON):** `{ "body": "..." }`, 1 to 2000 characters after trimming.
 - **201:** the message, in the shape above.
 - **400:** empty or too long. **401:** not signed in. **404:** no such chat, or not yours. **429:** over the hourly limit.
+
+### Photos in a chat
+
+Sent like a listing's photo (see "Photos"): the browser asks for a signature, uploads straight to Cloudinary, then tells the server what it uploaded. Two differences: the file goes into the chat's own folder, `dormnamo/chats/<threadId>`, and as `type: "authenticated"`, so Cloudinary shows it only through an address signed with our secret. The server signs addresses only for the chat's members, and for an admin reading a reported chat. A signed address does not expire, so a member can pass it on; the privacy page says so. A photo counts towards the hourly limit, and a chat closed by a suspension takes none.
+
+#### POST /api/threads/:id/photo-signature
+
+- **200:** `{ "cloudName", "apiKey", "timestamp", "folder", "type": "authenticated", "signature" }`. Send all of them with the file, unchanged.
+- **401**, **404**, **429** as for messages. **409:** the other person is suspended. **503:** Cloudinary is not set up.
+
+#### POST /api/threads/:id/photos
+
+- **Input (JSON):** what Cloudinary answered: `{ "publicId", "version", "signature", "width", "height" }`.
+- **201:** the `photo` message, in the shape above.
+- **400:** the file is outside this chat's folder, or Cloudinary did not sign that answer. **409:** that photo is already in the chat, or the other person is suspended. **401**, **404**, **429**, **503** as above.
 
 ### POST /api/threads/:id/offers
 
@@ -406,7 +431,7 @@ Cancels an agreed deal, from its direct chat. Either person may. The accepted of
 
 ## Reports
 
-A signed-in person flags a live listing, or a chat they are in; an admin decides. One open report per person per listing or chat (a second answers `409`), and at most 10 reports a day per account (past that, `429`). Reporting a chat is what lets an admin read it: no other route ever shows an admin a chat.
+A signed-in person flags a live listing, a chat they are in, or a tenant review; an admin decides. One open report per person per listing, chat or review (a second answers `409`), and at most 10 reports a day per account (past that, `429`). Reporting a chat is what lets an admin read it: no other route ever shows an admin a chat.
 
 ### POST /api/listings/:id/report
 
@@ -438,22 +463,48 @@ Admins only. The open reports, oldest first (up to 200).
   "chat": {
     "id": 7, "listing": { "id": 12, "name": "Sunrise Boarding House" },
     "members": [{ "name": "Ana", "role": "student" }, { "name": "Maria", "role": "owner" }],
-    "messages": [{ "id": 31, "kind": "text", "body": "...", "sender": "Maria", "role": "owner", "at": "..." }]
+    "messages": [{ "id": 31, "kind": "text", "body": "...", "photo": null, "sender": "Maria", "role": "owner", "at": "..." }]
   }
 }]
 ```
 
-Exactly one of `listing` and `chat` is set. `messages` is the chat's last 100, oldest first. Names only, never emails.
+Exactly one of `listing` and `chat` is set. `messages` is the chat's last 100, oldest first. A `photo` message carries `photo`: `{ "url", "full", "width", "height" }`, signed as in the chat; every other kind has `null`. Names only, never emails.
 
 - **401:** not signed in. **403:** not an admin.
 
 ### POST /api/reports/:id/resolve
 
-Admins only. Decides a report, and with it every other open report on the same listing or chat.
+Admins only. Decides a report, and with it every other open report on the same listing, chat or review.
 
-- **Input (JSON):** `{ "action": "close" }`, or `{ "action": "takedown", "note": "..." }` for a listing report. `takedown` puts the listing back to `draft` with `note` (3 to 300 characters) as its `reviewNote`, the same as being sent back.
-- **200:** `{ "resolved": 2 }`, how many reports it closed.
-- **400:** `takedown` without a note. **401**, **403** as above. **404:** no such report. **409:** already decided, or `takedown` on a chat report.
+- **Input (JSON):** `{ "action": "close" }`, or `{ "action": "takedown", "note": "..." }` for a listing or review report, or `{ "action": "suspend", "userId": "...", "note": "..." }`.
+  - `takedown` puts a listing back to `draft` with `note` (3 to 300 characters) as its `reviewNote`, the same as being sent back. On a review it sets the review's `removed` reason: it disappears for everyone but its author, who sees the note.
+  - `suspend` suspends `userId`, who must be the reported listing's owner, the review's author, or a member of the reported chat, and not an admin. `note` (3 to 300 characters) is the reason they read when they try to sign in. Their sessions are deleted, so they are signed out at once. See "Suspended accounts" below for what that does.
+- **200:** `{ "resolved": 2 }`, how many reports it closed. `takedown` and `suspend` mark them `actioned`, `close` marks them `closed`.
+- **400:** `takedown` or `suspend` without a note, `suspend` without a `userId`, or `userId` not part of the report (`field: "userId"`). **401**, **403** as above. **404:** no such report. **409:** already decided, `takedown` on a chat report, or an admin as `userId`.
+
+A review report has `review`: `{ id, listing: { id, name }, overall, body, reply, at, author: { id, name, suspended, isAdmin } }`, and `listing` and `chat` are `null`.
+
+In `GET /api/reports`, a listing report's `listing.owner` is `{ id, name, suspended, isAdmin }` (or `null` for a place from Google Maps), and each `chat.members` entry is `{ id, name, role, suspended, isAdmin }`: the people `suspend` can name.
+
+### POST /api/reviews/:id/report
+
+- **Who:** anyone signed in except the review's author.
+- **Input (JSON):** `{ "reason": "wrong_info" | "harassment" | "other", "note": "..." }`, `note` optional, up to 500 characters.
+- **201:** `{ "id": 9 }`. **404:** no review anyone can see with that id. **409:** your own review, or already reported by you. **429:** over the daily limit.
+
+### Suspended accounts
+
+A suspended account cannot sign in: `POST /api/auth/sign-in/email` answers `403` with `message` "This account is suspended: <reason>". Its listings keep their status but leave every public route (`GET /api/listings`, nearby places, "I'm interested"). In a direct chat with it, sending a message, making an offer and answering one answer `409` `{ "error": "This account is suspended, so the conversation is closed." }`; cancelling an agreed deal still works. `GET /api/threads` marks such a chat with `other.suspended: true`.
+
+#### GET /api/suspensions
+
+Admins only. Every suspended account, newest first: `[{ "id", "name", "role", "at", "reason", "by", "hiddenListings" }]`. `by` is the admin's name; `hiddenListings` counts the published listings that come back when it is lifted.
+
+#### POST /api/suspensions/:userId/lift
+
+Admins only. Lifts it: the person can sign in again and their published listings are back.
+
+- **200:** `{ "lifted": true }` **404:** `{ "error": "That account is not suspended." }`
 
 ## Logins
 
@@ -508,6 +559,56 @@ Who is signed in. The page calls this when it loads.
 - **200, signed out:** `{ "user": null }`. Being signed out is not an error.
 - **503:** `{ "error": "Database is not answering." }`
 
+## Reviews
+
+Tenant reviews of a place (`server/reviews.js`, `014_reviews_and_saves.sql`). Only a student whose direct chat about the place reached `agreed` may write one, so every review is from someone the landowner agreed a deal with. One per student per place; writing again changes it. Reviews show at once; anyone signed in can report one (see Reports), and an admin can take it down. DormNamo's stars are never mixed with the Google `rating`. A review is hidden while its author is suspended.
+
+### GET /api/listings/:id/reviews
+
+Anyone. The reviews of a live listing, newest first.
+
+```json
+{
+  "summary": { "count": 3, "overall": 4.3, "topics": { "water": { "avg": 3.5, "count": 2 }, "noise": { "avg": null, "count": 0 }, "landlord": { ... }, "walk": { ... } } },
+  "reviews": [{
+    "id": 4, "author": "Ana", "overall": 4, "water": 3, "noise": null, "landlord": 5, "walk": 4,
+    "body": "...", "at": "...", "editedAt": null, "reply": { "body": "...", "at": "..." }, "mine": false, "removed": null
+  }],
+  "canReview": false, "canReply": false
+}
+```
+
+- `author` is the first name only. `editedAt` is set when it was changed more than a minute after posting. `noise` is rated as quiet: 5 is quiet.
+- `summary` covers only the reviews everyone can see; a topic's `avg` is `null` when nobody rated it.
+- Your own review is included even after a takedown, with `removed` holding the admin's reason; nobody else ever receives it.
+- `canReview`: you are a verified tenant here and your review was not taken down. `canReply`: you are the landowner.
+- **404:** no live listing with that id.
+
+### POST /api/listings/:id/reviews
+
+Write your review, or change it.
+
+- **Input (JSON):** `{ "overall": 1-5, "water", "noise", "landlord", "walk": 1-5 or null, "body": "10 to 2000 characters" }`.
+- **201:** the new review, in the shape above. **200:** your review, changed.
+- **400:** a field out of range. **401:** not signed in. **403:** not a verified tenant of this place. **404:** no live listing. **409:** your review was taken down; delete it first.
+
+### DELETE /api/reviews/:id
+
+Your own review only. **200** `{ "ok": true }`, **401**, **404**.
+
+### PUT /api/reviews/:id/reply and DELETE /api/reviews/:id/reply
+
+The landowner's one public reply. `PUT` takes `{ "reply": "1 to 1000 characters" }` and answers `{ "body", "at" }`; posting again replaces it. `DELETE` removes it. **401**, **403** (not the landowner), **404** (no such review anyone can see).
+
+## Saved rooms
+
+A student's hearts, stored so they follow them to another device and count towards `savedCount`. Only students: anyone else gets `403` and the page keeps their hearts in the browser. A guest's hearts stay in the browser too, and move to the account the first time they sign in as a student.
+
+- **GET /api/saved:** `[12, 4]`, the ids of your saved listings, oldest first.
+- **PUT /api/saved/:id:** saves a live listing. `{ "saved": true }`; saving twice is fine. **404:** no live listing.
+- **DELETE /api/saved/:id:** `{ "saved": false }`.
+- **401:** not signed in. **403:** not a student.
+
 ## Planned
 
 Written here in full when each is built.
@@ -515,7 +616,5 @@ Written here in full when each is built.
 | Endpoint | Who | Does |
 | --- | --- | --- |
 | `GET /api/listings/:id` | Anyone | One listing, or `404` |
-| `DELETE /api/listings/:id` | That listing's owner | Remove a listing |
-| `GET`, `PUT`, `DELETE /api/saved` | Signed-in student | Saved rooms (hearts) |
 
 Adding a key to a response never breaks the page; renaming or removing one does, so that needs a change here first.
