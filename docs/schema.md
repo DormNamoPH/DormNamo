@@ -7,7 +7,7 @@ The shape of the DormNamo database: its tables, their columns and the rules the 
 
 ## `listings`
 
-One row per place a student can rent. Created by `server/sql/001_listings.sql`.
+One row per place a student can rent. Created by `server/sql/001_listings.sql`; `002_listing_details.sql` added the last six columns.
 
 | Column | Type | Rule | Meaning |
 | --- | --- | --- | --- |
@@ -19,6 +19,14 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`.
 | `rent` | `integer` | Greater than 0 | Pesos per month. `NULL` = not published |
 | `rating` | `numeric(2,1)` | | Google Maps rating, e.g. 4.3 |
 | `created_at` | `timestamptz` | `NOT NULL`, defaults to now | When the row was added |
+| `rating_count` | `integer` | 0 or more | Number of Google reviews |
+| `contact` | `text` | | Phone number as written by the source |
+| `amenities` | `text[]` | `NOT NULL`, defaults to empty | A list, e.g. `{"CR inside","Aircon"}` |
+| `school` | `text` | `NOT NULL`, defaults to `MSU-IIT` | The campus it is near |
+| `description` | `text` | | The listing's own words |
+| `maps_url` | `text` | | Link to the place on Google Maps |
+
+**Why `amenities` is a list, not a string:** the filter asks "does this place have Aircon?". With a list, the answer is a clean `'Aircon' = ANY(amenities)`. With one long string, "Aircon" would also match "No aircon".
 
 **Why the rules sit in the database:** the server checks input too, but the database is the last guard. A bug in the server still cannot save a negative rent or an unknown type.
 
@@ -28,7 +36,6 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`.
 
 | Migration | Change |
 | --- | --- |
-| `002_listing_details.sql` | Add `rating_count`, `contact`, `amenities text[]`, `school`, `description`, `maps_url` to `listings` |
 | `003_import_listings.sql` | Import the 13 real places; remove the test rows |
 | Later | `owner_id` and `status` on `listings`; Better Auth's user and session tables; `saved`; `photos`; `messages` |
 

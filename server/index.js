@@ -28,7 +28,9 @@ app.get("/api/health", async (c) => {
 app.get("/api/listings", async (c) => {
   try {
     const { rows } = await db.query(
-      "select id, name, area, type, distance_km, rent, rating from listings order by distance_km"
+      `select id, name, area, type, distance_km, rent, rating,
+              rating_count, contact, amenities, school, description, maps_url
+         from listings order by distance_km`
     );
     // database names (snake_case) -> API names (camelCase)
     return c.json(
@@ -40,6 +42,12 @@ app.get("/api/listings", async (c) => {
         distanceKm: num(r.distance_km),
         rent: r.rent,
         rating: num(r.rating),
+        ratingCount: r.rating_count,
+        contact: r.contact,
+        amenities: r.amenities,
+        school: r.school,
+        description: r.description,
+        mapsUrl: r.maps_url,
       }))
     );
   } catch {

@@ -42,13 +42,13 @@
   <text x="50" y="162">rent</text>
   <text x="50" y="178">rating</text>
   <text x="50" y="194">created_at</text>
-  <line x1="48" x2="252" y1="198" y2="198" class="sep"/>
-  <text x="50" y="210" class="plan">rating_count</text>
-  <text x="50" y="226" class="plan">contact</text>
-  <text x="50" y="242" class="plan">amenities</text>
-  <text x="50" y="258" class="plan">school</text>
-  <text x="50" y="274" class="plan">description</text>
-  <text x="50" y="290" class="plan">maps_url</text>
+  <line x1="48" x2="252" y1="294" y2="294" class="sep"/>
+  <text x="50" y="210" >rating_count</text>
+  <text x="50" y="226" >contact</text>
+  <text x="50" y="242" >amenities</text>
+  <text x="50" y="258" >school</text>
+  <text x="50" y="274" >description</text>
+  <text x="50" y="290" >maps_url</text>
   <text x="50" y="306" class="plan">owner_id</text>
   <text x="50" y="322" class="plan">status</text>
 

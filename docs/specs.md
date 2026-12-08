@@ -58,9 +58,9 @@ For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript 
 
 ![DormNamo database schema](schema.svg)
 
-Today the database has one table, `listings`: one row per place a student can rent. Everything else in the diagram is planned. Migration `002` adds the fields the cards already show, and logins add `owner_id` and `status`, so only the owner can edit a listing and it can be checked before going live. Three tables join later, each pointing back to `listings` or `users`: `photos` (a listing has many), `saved` (the hearts: one row per student and listing) and `users` (made by Better Auth). Column-by-column detail is in [schema.md](schema.md).
+Today the database has one table, `listings`: one row per place a student can rent, with every field the cards show (migrations `001` and `002`). Everything grey in the diagram is planned. Logins add `owner_id` and `status`, so only the owner can edit a listing and it can be checked before going live. Three tables join later, each pointing back to `listings` or `users`: `photos` (a listing has many), `saved` (the hearts: one row per student and listing) and `users` (made by Better Auth). Column-by-column detail is in [schema.md](schema.md).
 
-### `listings` (exists, migration `001`)
+### `listings` (exists, migrations `001` and `002`)
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -72,19 +72,12 @@ Today the database has one table, `listings`: one row per place a student can re
 | `rent` | `integer`, > 0 | Pesos per month; `NULL` when not published |
 | `rating` | `numeric(2,1)` | From Google Maps |
 | `created_at` | `timestamptz` | Set by the database |
-
-### Planned columns (migration `002`)
-
-These are what the Rooms cards and the details dialog already read from `houses.js` (a copy of `data.js`):
-
-| Column | Type | From `data.js` |
-| --- | --- | --- |
-| `rating_count` | `integer` | `rc` |
-| `contact` | `text` | `c` |
-| `amenities` | `text[]` | `am` |
-| `school` | `text` | `s` |
-| `description` | `text` | `ds` |
-| `maps_url` | `text` | the Google Maps link |
+| `rating_count` | `integer` | Google review count (`rc` in `houses.js`) |
+| `contact` | `text` | Phone number (`c`) |
+| `amenities` | `text[]` | List, never null (`am`) |
+| `school` | `text` | Defaults to MSU-IIT (`s`) |
+| `description` | `text` | The listing's own words (`ds`) |
+| `maps_url` | `text` | Google Maps link (`map`) |
 
 After logins, listings also get `owner_id` (who may edit it) and `status` (`draft`, `pending`, `published`), so a landowner's listing is checked before students see it.
 
@@ -184,7 +177,7 @@ The page also works with the server stopped: it falls back to `houses.js`. Befor
 | --- | --- | --- | --- |
 | 1 | Server and database talk | `/api/health` says `ok` | Built; confirm after the `.env` password fix |
 | 2 | Listings table and endpoint | `/api/listings` returns the test dorm | Built; confirm after the `.env` password fix |
-| 3 | Full listing columns | Migration `002` runs | Next |
+| 3 | Full listing columns | Migration `002` runs | Written; run it |
 | 4 | Real data imported | The 13 places are in the database; the test dorm is gone | |
 | 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | |
 | 6 | Logins | A landowner can sign up and sign in | |

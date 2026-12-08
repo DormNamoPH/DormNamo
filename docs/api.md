@@ -47,7 +47,13 @@ All listings, closest to campus first.
     "type": "Dormitory",
     "distanceKm": 0.3,
     "rent": null,
-    "rating": 5.0
+    "rating": 5.0,
+    "ratingCount": 1,
+    "contact": "+63 955 801 7633",
+    "amenities": ["CR inside"],
+    "school": "MSU-IIT",
+    "description": "Dormitory near MSU-IIT. Contact the owner for rent.",
+    "mapsUrl": "https://maps.google.com/?cid=..."
   }
 ]
 ```
@@ -61,6 +67,12 @@ All listings, closest to campus first.
 | `distanceKm` | number or `null` | Straight-line from MSU-IIT, in km |
 | `rent` | integer or `null` | Pesos per month. `null` = not published. Never guessed |
 | `rating` | number or `null` | Google Maps rating, 1.0 to 5.0 |
+| `ratingCount` | integer or `null` | Number of Google reviews |
+| `contact` | string or `null` | Phone number as written by the source |
+| `amenities` | array of strings | Empty `[]` when none are published, never `null` |
+| `school` | string | The campus it is near, `"MSU-IIT"` by default |
+| `description` | string or `null` | The listing's own words |
+| `mapsUrl` | string or `null` | Link to the place on Google Maps |
 
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
@@ -77,4 +89,4 @@ Written here in full when each is built.
 | `/api/auth/*` | Anyone | Sign up, sign in, sign out (Better Auth) |
 | `GET`, `PUT`, `DELETE /api/saved` | Signed-in student | Saved rooms (hearts) |
 
-When migration `002` adds the card fields (rating count, contact, amenities, school, description, map link), they are added to `GET /api/listings` as new keys. Adding keys never breaks the page; renaming or removing one does, so that needs a change here first.
+Adding a key to a response never breaks the page; renaming or removing one does, so that needs a change here first.
