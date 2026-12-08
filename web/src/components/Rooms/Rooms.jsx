@@ -9,7 +9,7 @@ import "./Rooms.css";
 
 // The Rooms section: filter panel on the left, results on the right (stacked on phones).
 // It owns no filter state; App passes the filters down and gets changes back through onFilter.
-export default function Rooms({ listings, filters, onFilter, searchText, onSearchText, onReset, saved, roomTypes, top, titleRef }) {
+export default function Rooms({ listings, filters, onFilter, searchText, onSearchText, onReset, saved, roomTypes, top, distTop, titleRef }) {
   const shown = filterAndSort(listings, filters);
 
   function showAll() {
@@ -36,6 +36,7 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
             onSearchText={onSearchText}
             roomTypes={roomTypes}
             top={top}
+            distTop={distTop}
             onShowAll={showAll}
           />
 

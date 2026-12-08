@@ -152,7 +152,7 @@ legend.f-lab {
   min-width: 100%;
 }
 
-/* Max price: a thin track, filled in brand blue up to the thumb (--fill is set by Filters.jsx) */
+/* Distance and Max price: a thin track, filled in brand blue up to the thumb (--fill is set by Filters.jsx) */
 .f-range-h {
   display: flex;
   align-items: baseline;
@@ -168,7 +168,7 @@ legend.f-lab {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
-#fP {
+.f-range {
   --fill: 100%;
   display: block;
   width: 100%;
@@ -180,14 +180,14 @@ legend.f-lab {
   cursor: pointer;
   border-radius: 8px;
 }
-#fP::-webkit-slider-runnable-track {
+.f-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
   background:
     linear-gradient(var(--brand), var(--brand)) 0 0 / var(--fill) 100% no-repeat,
     var(--line);
 }
-#fP::-webkit-slider-thumb {
+.f-range::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   margin-top: -9px;
@@ -199,17 +199,17 @@ legend.f-lab {
     0 0 0 1px rgba(10, 47, 115, 0.1);
   -webkit-appearance: none;
 }
-#fP::-moz-range-track {
+.f-range::-moz-range-track {
   height: 4px;
   border-radius: 2px;
   background: var(--line);
 }
-#fP::-moz-range-progress {
+.f-range::-moz-range-progress {
   height: 4px;
   border-radius: 2px;
   background: var(--brand);
 }
-#fP::-moz-range-thumb {
+.f-range::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border: 0;
@@ -218,46 +218,6 @@ legend.f-lab {
   box-shadow:
     0 1px 4px rgba(10, 47, 115, 0.28),
     0 0 0 1px rgba(10, 47, 115, 0.1);
-}
-
-/* Distance: one row of segments on a light track; the chosen one is a white tab */
-.f-seg {
-  clear: both;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--fill);
-}
-.f-seg label {
-  display: grid;
-  cursor: pointer;
-}
-.f-seg span {
-  display: grid;
-  place-items: center;
-  min-height: 34px;
-  border-radius: 8px;
-  font-size: var(--fs-14);
-  font-weight: var(--fw-semi);
-  color: var(--mute);
-  white-space: nowrap;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.f-seg label:hover span {
-  color: var(--ink);
-}
-.f-seg input:checked + span {
-  background: var(--bg);
-  color: var(--brand);
-  box-shadow: 0 1px 3px rgba(10, 47, 115, 0.14);
-}
-.f-seg input:focus-visible + span {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
 }
 
 /* chips: toggle buttons. Pressed = tinted with a blue edge and a check, never a solid fill */
@@ -333,9 +293,6 @@ legend.f-lab {
     height: 40px;
     min-height: 40px;
   }
-  .f-seg span {
-    min-height: 30px;
-  }
   .chip {
     min-height: 32px;
     padding: 0 11px;
@@ -394,11 +351,8 @@ legend.f-lab {
   .f-dd .dd-btn {
     font-size: 16px; /* at least 16px stops iOS zooming into the field */
   }
-  #fP {
+  .f-range {
     height: 44px;
-  }
-  .f-seg span {
-    min-height: 44px; /* a thumb-sized tap; the track's padding sits outside it */
   }
   .chip {
     min-height: 44px;

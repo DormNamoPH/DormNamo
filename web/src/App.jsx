@@ -18,7 +18,7 @@ import { useReview } from "./hooks/useReview.js";
 import { useChat, useThreads } from "./hooks/useInbox.js";
 import { useReports } from "./hooks/useReports.js";
 import { go, useRoute } from "./hooks/useRoute.js";
-import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
+import { NO_FILTERS, distanceTop, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
 
 // Every listing today is near MSU-IIT, so the hero's Where starts there.
@@ -54,6 +54,7 @@ export default function App() {
   const roomsTitle = useRef(null);
 
   const top = priceTop(listings);
+  const distTop = distanceTop(listings); // the Distance slider's "Any" stop
   const types = roomTypes(listings);
   // the areas already on the site, offered as suggestions in the listing form
   const areas = [...new Set(listings.map((h) => h.a).filter(Boolean))].sort();
@@ -148,6 +149,7 @@ export default function App() {
               saved={saved}
               roomTypes={types}
               top={top}
+              distTop={distTop}
               titleRef={roomsTitle}
             />
           </>

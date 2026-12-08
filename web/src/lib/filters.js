@@ -6,13 +6,25 @@ export const BUDGETS = [1000, 1500, 2500, 4000]; // the hero's Budget menu
 
 export const NO_FILTERS = { q: "", near: "", within: null, max: null, types: [], am: [], sort: "rec" };
 
-// The Distance choices, in km from the listing's school. Straight-line, never walking.
-export const WITHIN = [
-  { value: null, label: "Any" },
-  { value: 0.5, label: "500 m" },
-  { value: 1, label: "1 km" },
-  { value: 2, label: "2 km" },
-];
+// The Distance slider, in km from the listing's school. Straight-line, never walking.
+export const DIST_FLOOR = 0.3; // nothing is much closer than 300 m, and a lower stop would show nothing
+
+// The slider's top stop means "Any", half a km past the farthest place, so the farthest real
+// distance is still a usable limit. At least 1 km, so the slider never collapses.
+export function distanceTop(listings) {
+  const far = Math.max(0, ...listings.map((h) => h.d).filter((d) => d != null));
+  return Math.max(1, Math.ceil(far * 2) / 2 + 0.5);
+}
+
+// Turns a slider value into filters.within: null means "Any". Rounded to 100 m, since the
+// browser hands back 0.30000000000000004.
+export function distanceCap(value, top) {
+  const v = Math.round(Math.min(top, Math.max(DIST_FLOOR, Number(value) || top)) * 10) / 10;
+  return v >= top ? null : v;
+}
+
+// "800 m" under a km, "1.2 km" from there
+export const distanceLabel = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`);
 
 export const SORTS = [
   { value: "rec", label: "Recommended" },

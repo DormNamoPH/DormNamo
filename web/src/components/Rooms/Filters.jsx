@@ -2,7 +2,7 @@ import { useState } from "react";
 import Dropdown from "../Dropdown/Dropdown.jsx";
 import Icon from "../Icon/Icon.jsx";
 import { AMS, SCHOOLS } from "../../data/houses.js";
-import { PRICE_FLOOR, WITHIN, activeCount, priceCap } from "../../lib/filters.js";
+import { DIST_FLOOR, PRICE_FLOOR, activeCount, distanceCap, distanceLabel, priceCap } from "../../lib/filters.js";
 import { formatPeso } from "../../lib/format.js";
 import "./Filters.css";
 
@@ -10,13 +10,18 @@ const NEAR_OPTIONS = [{ value: "", label: "Any school" }, ...SCHOOLS.map((s) => 
 
 // The filter panel. Everything filters as you go: each control calls onFilter({ key: value }).
 // Kept short on purpose: one line of label per field, notes only when they change what you see.
-export default function Filters({ filters, onFilter, searchText, onSearchText, roomTypes, top, onShowAll }) {
+export default function Filters({ filters, onFilter, searchText, onSearchText, roomTypes, top, distTop, onShowAll }) {
   const [panelOpen, setPanelOpen] = useState(false); // phones only: the panel folds away
   const count = activeCount(filters);
 
   const price = filters.max ?? top;
   const priceText = filters.max == null ? "Any" : formatPeso(filters.max);
   const fill = (((price - PRICE_FLOOR) / (top - PRICE_FLOOR)) * 100).toFixed(1) + "%";
+
+  const dist = filters.within ?? distTop;
+  const distText = filters.within == null ? "Any" : `Within ${distanceLabel(filters.within)}`;
+  const distFill = (((dist - DIST_FLOOR) / (distTop - DIST_FLOOR)) * 100).toFixed(1) + "%";
+  const school = filters.near || SCHOOLS[0];
 
   // chips are toggles: a tap adds the value to the list, a second tap takes it out
   function chips(key, values) {
@@ -81,27 +86,31 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
           </Dropdown>
         )}
 
-        {/* native radios, drawn as one segmented row: arrow keys move between them */}
-        <fieldset className="f-field">
-          <legend className="f-lab">
-            Distance <span>straight line from {filters.near || SCHOOLS[0]}</span>
-          </legend>
-          <div className="f-seg">
-            {WITHIN.map((w) => (
-              <label key={w.label}>
-                <input
-                  type="radio"
-                  name="fWithin"
-                  className="visually-hidden"
-                  checked={filters.within === w.value}
-                  onChange={() => onFilter({ within: w.value })}
-                />
-                <span>{w.label}</span>
-              </label>
-            ))}
+        <div className="f-field">
+          <div className="f-range-h">
+            <label className="f-lab" htmlFor="fD">
+              Distance
+            </label>
+            <output htmlFor="fD">{distText}</output>
           </div>
-          {filters.within != null && <p className="f-note">Hides places that haven't given a distance yet.</p>}
-        </fieldset>
+          {/* the top stop means "Any" (no limit); 100 m steps */}
+          <input
+            type="range"
+            id="fD"
+            className="f-range"
+            min={DIST_FLOOR}
+            max={distTop}
+            step="0.1"
+            value={dist}
+            style={{ "--fill": distFill }}
+            aria-valuetext={filters.within == null ? "Any distance" : `${distText} of ${school}, in a straight line`}
+            onChange={(e) => onFilter({ within: distanceCap(e.target.value, distTop) })}
+          />
+          {/* always said: a straight line is not the walk, and the page never calls it one */}
+          <p className="f-note">
+            Straight line from {school}.{filters.within != null && " Hides places with no distance yet."}
+          </p>
+        </div>
 
         <div className="f-field">
           <div className="f-range-h">
@@ -116,6 +125,7 @@ export default function Filters({ filters, onFilter, searchText, onSearchText, r
           <input
             type="range"
             id="fP"
+            className="f-range"
             min={PRICE_FLOOR}
             max={top}
             step="100"
