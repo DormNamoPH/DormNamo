@@ -5,12 +5,15 @@ import Strip from "./components/Strip/Strip.jsx";
 import Rooms from "./components/Rooms/Rooms.jsx";
 import DetailsDialog from "./components/DetailsDialog/DetailsDialog.jsx";
 import AuthDialog from "./components/AuthDialog/AuthDialog.jsx";
+import MyListings from "./components/MyListings/MyListings.jsx";
 import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
+import { useMyListings } from "./hooks/useMyListings.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
+import { SCHOOLS } from "./data/houses.js";
 
 // Every listing today is near MSU-IIT, so the hero's Where starts there.
 const START_SEARCH = { near: "MSU-IIT", budget: "", type: "" };
@@ -23,6 +26,8 @@ export default function App() {
   const saved = useSaved();
   const auth = useAuth();
   const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
+  const mine = useMyListings(auth.user);
+  const [mineOpen, setMineOpen] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
   const [searchText, setSearchText] = useState(""); // what is in the Rooms search box right now
@@ -32,6 +37,16 @@ export default function App() {
 
   const top = priceTop(listings);
   const types = roomTypes(listings);
+  // the areas already on the site, offered as suggestions in the listing form
+  const areas = [...new Set(listings.map((h) => h.a).filter(Boolean))].sort();
+  const isOwner = auth.user?.role === "owner" || auth.user?.role === "admin";
+
+  // The landowner band does whatever suits the reader: sign up, or open their listings.
+  const ownerLabel = isOwner ? "My listings" : auth.user ? "Create a landowner account" : "List your place free";
+  function ownerAction() {
+    if (isOwner) setMineOpen(true);
+    else setAuthMode("signup"); // a student account cannot list, so it signs up as a landowner
+  }
 
   // change some filters, keep the rest
   const updateFilters = (change) => setFilters((f) => ({ ...f, ...change }));
@@ -66,7 +81,7 @@ export default function App() {
 
   return (
     <>
-      <Header auth={auth} onAuth={setAuthMode} />
+      <Header auth={auth} onAuth={setAuthMode} onMine={() => setMineOpen(true)} />
       <main id="top">
         <Hero search={search} onSearchChange={setSearch} onSubmit={runSearch} roomTypes={types}>
           <Strip listings={listings} onOpen={openDetails} />
@@ -94,7 +109,18 @@ export default function App() {
             document.getElementById("menuBtn")?.focus(); // back to where the dialog was opened from
           }}
         />
-        <OwnerBand />
+        <MyListings
+          open={mineOpen}
+          onClose={() => {
+            setMineOpen(false);
+            document.getElementById("menuBtn")?.focus();
+          }}
+          mine={mine}
+          types={types}
+          schools={SCHOOLS}
+          areas={areas}
+        />
+        <OwnerBand onList={ownerAction} label={ownerLabel} />
       </main>
       <Footer />
     </>

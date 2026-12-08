@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+
+// The signed-in owner's own places, including the ones still waiting to be checked.
+// Contract: docs/api.md, GET /api/listings/mine and POST /api/listings.
+export function useMyListings(user) {
+  const userId = user?.id ?? null;
+  // whose rows these are is kept with them, so a new sign-in never shows the last person's
+  // listings for a moment while the new ones load
+  const [loaded, setLoaded] = useState({ userId: null, rows: [] });
+
+  const mine = loaded.userId === userId;
+  const rows = mine ? loaded.rows : [];
+  const ready = mine || !userId; // a guest has nothing to wait for
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    fetch("/api/listings/mine")
+      .then((res) => (res.ok ? res.json() : []))
+      .catch(() => []) // server down: show nothing rather than a broken page
+      .then((data) => {
+        if (!active) return; // signed out again before the answer came back
+        setLoaded({ userId, rows: Array.isArray(data) ? data : [] });
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  async function add(listing) {
+    const res = await fetch("/api/listings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(listing),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not save the listing. Try again.");
+    setLoaded((l) => ({ userId, rows: [data, ...(l.userId === userId ? l.rows : [])] })); // newest first
+    return data;
+  }
+
+  return { rows, ready, add };
+}

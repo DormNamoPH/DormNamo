@@ -16,9 +16,12 @@ function SoonTab({ icon, label }) {
 
 const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
 
-// `auth` comes from useAuth (who is signed in); `onAuth("signin" | "signup")` opens the login dialog.
-export default function Header({ auth, onAuth }) {
+// `auth` comes from useAuth (who is signed in); `onAuth("signin" | "signup")` opens the login dialog,
+// and `onMine()` opens the owner's own listings.
+export default function Header({ auth, onAuth, onMine }) {
   const { user, ready } = auth;
+  // only landowners can add a place, so only they see "My listings"
+  const canList = user?.role === "owner" || user?.role === "admin";
   const [menuOpen, setMenuOpen] = useState(false);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
@@ -150,6 +153,14 @@ export default function Header({ auth, onAuth }) {
                   About
                 </a>
               </li>
+              {canList && (
+                <li>
+                  <button type="button" onClick={() => pick(onMine)}>
+                    <Icon name="key" />
+                    My listings
+                  </button>
+                </li>
+              )}
               {user && (
                 <>
                   <li className="menu-gap" aria-hidden="true" />

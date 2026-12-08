@@ -42,7 +42,9 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
+  /* textarea belongs here too: left out, browsers draw it in their monospace default */
   font: inherit;
   color: inherit;
   letter-spacing: inherit;

@@ -16,6 +16,22 @@
   letter-spacing: 0.011em;
   color: var(--on-ink-mute);
 }
+.owners-go {
+  min-height: 50px;
+  margin-top: 26px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-17);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.owners-go:hover {
+  background: var(--gold-hover);
+}
 .owners :focus-visible {
   outline-color: var(--gold);
 }

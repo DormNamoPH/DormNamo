@@ -188,8 +188,8 @@ Written here in full when each is built.
 | Endpoint | Who | Does |
 | --- | --- | --- |
 | `GET /api/listings/:id` | Anyone | One listing, or `404` |
-| `POST /api/listings` | Signed-in owner | Create a listing (checked with zod) |
-| `PATCH /api/listings/:id` | That listing's owner | Change a listing |
+| `DELETE /api/listings/:id` | That listing's owner | Remove a listing |
+| `POST /api/listings/:id/publish` | Admin | Approve a `pending` listing |
 | `GET`, `PUT`, `DELETE /api/saved` | Signed-in student | Saved rooms (hearts) |
 
 Adding a key to a response never breaks the page; renaming or removing one does, so that needs a change here first.
