@@ -29,8 +29,12 @@ function fromApi(row) {
 
 // The listings to show. Starts with HOUSES, so the page is never empty, and swaps in the API's
 // rows only if they arrive in time. Any failure keeps HOUSES.
+// `reload` fetches again: an admin approving a place needs it to appear without a refresh.
 export function useListings() {
   const [listings, setListings] = useState(HOUSES);
+  // a counter, not a boolean: every bump is a new value, so the effect runs each time
+  const [attempt, setAttempt] = useState(0);
+  const reload = () => setAttempt((n) => n + 1);
 
   useEffect(() => {
     if (!USE_API) return;
@@ -53,7 +57,7 @@ export function useListings() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, []);
+  }, [attempt]);
 
-  return listings;
+  return { listings, reload };
 }

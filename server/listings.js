@@ -89,6 +89,21 @@ listings.get("/api/listings/mine", async (c) => {
   }
 });
 
+// The queue an admin works through. Oldest first, so nobody waits forever.
+// This sits above the write routes because it must be declared before any /api/listings/:id
+// route, or "pending" would be read as an id.
+listings.get("/api/listings/pending", async (c) => {
+  try {
+    const user = await whoever(c);
+    if (!user) return c.json({ error: "Sign in first." }, 401);
+    if (user.role !== "admin") return c.json({ error: "Admins only." }, 403);
+    const { rows } = await db.query(`${SELECT} where status = 'pending' order by id`);
+    return c.json(rows.map(toApi));
+  } catch {
+    return oops(c);
+  }
+});
+
 /* ---------- write ---------- */
 
 // Add a place. Only a landowner may, and it starts as "pending" until it is checked.
@@ -113,6 +128,29 @@ listings.post("/api/listings", checked(NewListing), async (c) => {
       [...values, user.id]
     );
     return c.json(toApi(rows[0]), 201);
+  } catch {
+    return oops(c);
+  }
+});
+
+// Approve a place, so students can see it. Admins only.
+listings.post("/api/listings/:id/publish", async (c) => {
+  try {
+    const id = Number(c.req.param("id"));
+    if (!Number.isInteger(id)) return c.json({ error: "Unknown listing." }, 404);
+
+    const user = await whoever(c);
+    if (!user) return c.json({ error: "Sign in first." }, 401);
+    if (user.role !== "admin") return c.json({ error: "Admins only." }, 403);
+
+    // already published: the update changes nothing and the row comes back the same,
+    // so pressing the button twice is harmless
+    const { rows } = await db.query(
+      "update listings set status = 'published' where id = $1 returning *",
+      [id]
+    );
+    if (!rows.length) return c.json({ error: "Unknown listing." }, 404);
+    return c.json(toApi(rows[0]));
   } catch {
     return oops(c);
   }

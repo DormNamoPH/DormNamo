@@ -8,8 +8,9 @@ export function formatPeso(n) {
 }
 
 // Distances are straight-line from the campus centre, never walking routes.
+// A listing an owner added has no distance yet: say where it is, and never guess a number.
 export function distanceText(h) {
-  return `${h.d.toFixed(1)} km from ${h.s}`;
+  return h.d == null ? `Near ${h.s}` : `${h.d.toFixed(1)} km from ${h.s}`;
 }
 
 // Some listings say "Not listed" in the contact field, so look for a digit.

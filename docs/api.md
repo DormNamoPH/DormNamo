@@ -89,6 +89,25 @@ The signed-in person's own listings, at any status, so an owner can see what is 
 - **200:** the same shape as above, including `pending` and `draft` rows.
 - **401:** `{ "error": "Sign in first." }`
 
+## GET /api/listings/pending
+
+Every listing waiting to be checked, oldest first, so the queue is worked front to back.
+
+- **Who:** an `admin`. Nobody else, not even the owner of those listings (they use `/mine`).
+- **200:** the same shape as `GET /api/listings`, all with `"status": "pending"`.
+- **401:** `{ "error": "Sign in first." }` **403:** `{ "error": "Admins only." }`
+
+## POST /api/listings/:id/publish
+
+Approves a listing, so students can see it.
+
+- **Who:** an `admin`.
+- **Input:** none.
+- **200:** the listing, now `"status": "published"`.
+- **401:** not signed in. **403:** not an admin. **404:** no listing with that id.
+
+Publishing an already-published listing changes nothing and still answers `200`, so a double click is harmless.
+
 ## POST /api/listings
 
 Adds a place. It starts as `pending`, so nobody else sees it until it is checked.
@@ -189,7 +208,7 @@ Written here in full when each is built.
 | --- | --- | --- |
 | `GET /api/listings/:id` | Anyone | One listing, or `404` |
 | `DELETE /api/listings/:id` | That listing's owner | Remove a listing |
-| `POST /api/listings/:id/publish` | Admin | Approve a `pending` listing |
+| `POST /api/listings/:id/reject` | Admin | Turn a listing down, with a reason its owner can read |
 | `GET`, `PUT`, `DELETE /api/saved` | Signed-in student | Saved rooms (hearts) |
 
 Adding a key to a response never breaks the page; renaming or removing one does, so that needs a change here first.

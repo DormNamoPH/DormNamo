@@ -1,0 +1,120 @@
+/* Review.css - the admin's queue of places waiting to be checked.
+   Reuses .dlg-x (the round close button) from DetailsDialog.css. */
+
+.rev {
+  width: min(680px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.rev[open] {
+  animation: dlg-in 0.2s ease-out;
+}
+.rev::backdrop {
+  background: var(--scrim);
+}
+.rev .dlg-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.rev-body {
+  padding: 30px 28px 28px;
+}
+.rev h2 {
+  margin: 0 0 6px;
+  font-size: var(--fs-28);
+}
+.rev-note,
+.rev-empty {
+  max-width: 48ch;
+  margin: 8px 0 0;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+.rev-error {
+  margin: 10px 0 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.rev-error:empty {
+  display: none;
+}
+
+.rev-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rev-list li {
+  padding: 16px;
+  border-radius: var(--r-box);
+  background: var(--fill);
+}
+.rev-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rev-head h3 {
+  margin: 0;
+  font-size: var(--fs-19);
+}
+.rev-id {
+  font-size: var(--fs-12);
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.rev-meta {
+  margin: 4px 0 0;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.rev-desc {
+  margin: 8px 0 0;
+  font-size: var(--fs-15);
+  /* an owner's own words: long ones are cut off rather than pushing the button off screen */
+  overflow-wrap: anywhere;
+}
+.rev-rent {
+  margin: 6px 0 0;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.rev-go {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+.rev-go:hover {
+  background: var(--gold-hover);
+}
+.rev-go:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (max-width: 560px) {
+  .rev-body {
+    padding: 26px 18px 20px;
+  }
+  .rev-go {
+    width: 100%;
+  }
+}

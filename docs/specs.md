@@ -100,6 +100,8 @@ The full contract (inputs, outputs, errors, JSON shapes) is in [api.md](api.md);
 | `GET /api/health` | Built | `ok` once the database answers; an error otherwise |
 | `GET /api/listings` | Built | Published listings as JSON, in id order |
 | `GET /api/listings/mine` | Built | The signed-in owner's own listings, any status |
+| `GET /api/listings/pending` | Built | The admin's queue: everything waiting to be checked |
+| `POST /api/listings/:id/publish` | Built | Admin approves a listing, so students see it |
 | `POST /api/listings` | Built | Creates a listing as `pending`; owner login required |
 | `PATCH /api/listings/:id` | Built | Owner of that listing, or an admin |
 | `/api/auth/*` | Built | Better Auth sign-up, sign-in, sign-out |
@@ -127,6 +129,7 @@ App                  page layout and the shared state
 ├─ AuthDialog        sign in / create an account, and the student-or-landowner choice
 ├─ MyListings        the owner's own places, any status
 │  └─ ListingForm    "Add your property": the fields POST /api/listings accepts
+├─ Review            the admin's queue, with an Approve button on each
 ├─ OwnerBand         the navy landowner band
 └─ Footer            footnotes and links
 ```
@@ -142,6 +145,8 @@ The header menu, the navy band and the dialogs are one route, so a landowner nev
 3. `MyListings` shows their places with a status chip: Live, Waiting to be checked, or Draft. "Add a place" swaps the dialog to `ListingForm`.
 4. Saving POSTs the listing, which comes back `pending`, goes to the top of the list, and shows "Saved. It goes on the site once it has been checked."
 
+An admin also sees "Waiting to be checked" in the menu. That dialog lists every `pending` place with enough of it to judge, and "Approve and publish" makes it live. The public grid fetches again straight after, so the place appears without a reload. Turning a listing down is not built yet: for now, leave it in the queue or change it in psql.
+
 A student account has no "My listings" row; the band offers them a landowner account instead. The form never fills a price in: left blank, the rent is `null` and the listing says "Rate on request". The city line is fixed text, since every listing is in Iligan, and Area is free text with suggestions taken from the areas already in the data, because no barangay list has been checked yet. Plans and payment are not in the form: there is no billing to attach them to.
 
 ### Where state lives
@@ -156,14 +161,15 @@ A student account has no "My listings" row; the band offers them a landowner acc
 | Listings | `useListings` | One place to switch from `houses.js` to the API |
 | Who is signed in | `useAuth` | The header, both dialogs and the band all need it |
 | The owner's own listings | `useMyListings` | Kept with the user id they belong to, so signing in as someone else never shows the last person's places |
-| `authMode`, `mineOpen`: which dialog is open | `App` | The header, the band and the dialogs all open them |
+| The admin's queue | `useReview` | Only fetched for an admin; approving removes the row from it |
+| `authMode`, `mineOpen`, `reviewOpen`: which dialog is open | `App` | The header, the band and the dialogs all open them |
 | Open or closed: menu, dropdowns, phone filter panel, strip pause | The component itself | Nothing else needs it |
 
 The rules (matching, sorting, the budget rule, the empty-state hint) are pure functions in `web/src/lib/filters.js`, with no React in them, so they are easy to test.
 
 ### Data flow
 
-`useListings()` returns the listings. It shows `HOUSES` from `web/src/data/houses.js` straight away, then fetches `/api/listings` with a two-second timeout, converts each row to the short keys the components read, and keeps `HOUSES` on any failure.
+`useListings()` returns `{ listings, reload }`. It shows `HOUSES` from `web/src/data/houses.js` straight away, then fetches `/api/listings` with a two-second timeout, converts each row to the short keys the components read, and keeps `HOUSES` on any failure. `reload()` fetches again, which is what an admin's Approve calls so the new place appears at once.
 
 `App` passes the listings and `filters` down as props. `Rooms` runs `filterAndSort(listings, filters)` on every render and draws the cards. Changes travel back up through callbacks such as `onFilter({ near: "MSU-IIT" })`.
 
@@ -199,7 +205,7 @@ The page also works with the server stopped: it falls back to `houses.js`. Befor
 | 4 | Real data imported | The 13 places are in the database; the test dorm is gone | Done |
 | 5 | Home page reads the API | A dorm added only in psql shows on the page; with the server stopped the page still works | Done |
 | 6 | Logins | A landowner can sign up and sign in | Done: Better Auth (`004`), sign-in dialog and avatar menu; tested in the browser |
-| 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | Done: `005`, zod rules, and the "Add your property" form in `MyListings`. Approving a `pending` listing is still done by hand in psql |
+| 7 | Landowners add listings | A signed-in owner creates a listing; someone else cannot edit it | Done: `005`, zod rules, the "Add your property" form, and the admin's review queue |
 | 8 | Photos | Upload with a size limit; the credit stays visible | |
 | 9 | Saved rooms, then messages | Hearts follow the account across devices | |
 
@@ -207,7 +213,8 @@ Each milestone ends with a check at desktop and 360 px and a commit to `revamp`.
 
 ## Open questions
 
-- **Review before publishing.** Built as "an admin approves it": a new listing is `pending` until someone sets it to `published`. There is no screen for that yet, only psql. Worth softening later so small edits (rent, phone) stay live and only big ones need another check.
+- **Review before publishing.** Built as "an admin approves it": a new listing is `pending` until an admin presses Approve. Still missing: a way to turn one down with a reason its owner can read, and a softer rule so small edits (rent, phone) stay live while only big ones go back for checking.
+- **Distance.** The form does not ask for it, so an owner's listing has no `distanceKm` and the card says "Near MSU-IIT" instead of a number. Measuring it from a Maps link, or asking for it, is unsettled.
 - **Contact.** Phone links only, or messages inside DormNamo from milestone 9?
 - **Hosting.** Where the server and database live once the site is public (for example Railway, Render or Fly for the server and Neon for PostgreSQL).
 - **The "Wi-Fi" filter.** One listing says "Wi-Fi hotspot", and the filter needs an exact match. Loosen it to "contains Wi-Fi", or tidy the data during the import.

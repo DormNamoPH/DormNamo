@@ -57,7 +57,9 @@ const COMPARE = {
   pa: (a, b) => (a.p ?? 1e9) - (b.p ?? 1e9),
   pd: (a, b) => (b.p ?? -1) - (a.p ?? -1),
   rt: (a, b) => ratingScore(b) - ratingScore(a),
-  ds: (a, b) => a.d - b.d,
+  // no distance measured yet: last, like a missing rent. Subtracting null would give NaN
+  // and leave the order up to chance.
+  ds: (a, b) => (a.d ?? 1e9) - (b.d ?? 1e9),
   rec: recommended,
 };
 

@@ -63,7 +63,8 @@ export default function DetailsDialog({ listing: h, opener, onClose }) {
                   <span className="dlg-none">Ask the owner for rent</span>
                 )}
               </Fact>
-              <Fact label="Distance">{`${distanceText(h)} in a straight line`}</Fact>
+              {/* "in a straight line" only makes sense when there is a number */}
+              <Fact label="Distance">{h.d == null ? distanceText(h) : `${distanceText(h)} in a straight line`}</Fact>
               <Fact label="Rating">
                 {ratingScore(h) ? `${h.r.toFixed(1)} from ${reviewsText(h.rc, "Google review")}` : "No ratings yet"}
               </Fact>

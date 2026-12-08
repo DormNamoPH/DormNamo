@@ -6,12 +6,14 @@ import Rooms from "./components/Rooms/Rooms.jsx";
 import DetailsDialog from "./components/DetailsDialog/DetailsDialog.jsx";
 import AuthDialog from "./components/AuthDialog/AuthDialog.jsx";
 import MyListings from "./components/MyListings/MyListings.jsx";
+import Review from "./components/Review/Review.jsx";
 import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useMyListings } from "./hooks/useMyListings.js";
+import { useReview } from "./hooks/useReview.js";
 import { NO_FILTERS, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
 
@@ -22,12 +24,14 @@ const TYPING_DELAY = 150; // ms to wait after the last key before filtering
 // The whole page. App keeps the state that more than one part of the page needs:
 // the filters (the hero writes them, Rooms reads and edits them) and the open dialog.
 export default function App() {
-  const listings = useListings();
+  const { listings, reload } = useListings();
   const saved = useSaved();
   const auth = useAuth();
   const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
   const mine = useMyListings(auth.user);
   const [mineOpen, setMineOpen] = useState(false);
+  const review = useReview(auth.user);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
   const [searchText, setSearchText] = useState(""); // what is in the Rooms search box right now
@@ -81,7 +85,12 @@ export default function App() {
 
   return (
     <>
-      <Header auth={auth} onAuth={setAuthMode} onMine={() => setMineOpen(true)} />
+      <Header
+        auth={auth}
+        onAuth={setAuthMode}
+        onMine={() => setMineOpen(true)}
+        onReview={() => setReviewOpen(true)}
+      />
       <main id="top">
         <Hero search={search} onSearchChange={setSearch} onSubmit={runSearch} roomTypes={types}>
           <Strip listings={listings} onOpen={openDetails} />
@@ -119,6 +128,15 @@ export default function App() {
           types={types}
           schools={SCHOOLS}
           areas={areas}
+        />
+        <Review
+          open={reviewOpen}
+          onClose={() => {
+            setReviewOpen(false);
+            document.getElementById("menuBtn")?.focus();
+          }}
+          review={review}
+          onPublished={reload}
         />
         <OwnerBand onList={ownerAction} label={ownerLabel} />
       </main>
