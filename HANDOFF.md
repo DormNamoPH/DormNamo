@@ -1,22 +1,78 @@
-# Handoff: maps, nearby places and account suspension
+# Handoff: Discover, the vertical room feed
 
 Written for the next Claude Code session on `revamp`, and for Ralph reading it later. Picks up where
-the session of 8 and 9 December 2026 stopped. Read `CLAUDE.md` first; this file covers only what that
+the session of 9 December 2026 stopped. Read `CLAUDE.md` first; this file covers only what that
 file does not say.
 
 ## State
 
-Branch `revamp`. Last commit `593efb3` (maps: pins, nearby places, walking routes). **Not committed
-yet:** the six school locations, account suspension (migration `013`), their privacy page and doc
-changes, and this file. Ralph asks before anything is committed; one commit for all of it reads
-"Add account suspension and set the school locations".
+Branch `revamp`. Last commit `583d0ba` (schema doc and diagram for migrations 001 to 015). Maps,
+suspension, blocking, reviews and the home page map are all committed.
+
+**Not committed yet:** Discover. New files `web/src/components/Discover/` (`Discover.jsx`,
+`Discover.css`, `Prefs.jsx`), `web/src/hooks/useDiscover.js`, `web/src/lib/match.js`; changes to
+`App.jsx`, `Header.jsx` (the Discover tab is a real link now), `Icon.jsx` (`sliders`, `undo`),
+`useRoute.js` (`#/discover`), `Privacy.jsx` (preferences and hidden rooms stay in the browser),
+`CLAUDE.md` and this file. Ralph asks before anything is committed; a fitting message is "Add
+Discover: a vertical feed of rooms ranked by match". No migration: Discover stores nothing on the
+server (a Save is the existing heart).
 
 Migrations `001` to `015` have run. Ralph runs each new one with `psql` and says "done".
 
-Database: 2 real accounts (1 admin), 14 published listings and 1 draft, 1 listing pinned, 494
-places, 12 saved routes, no chats, no reports, nobody suspended. Lint and build pass.
+Database (as of 9 Dec, recounted at the end of the session): 2 real accounts (1 owner, 1 admin),
+13 published listings and no drafts, 1 listing pinned, none owned, 494 places, 12 saved routes. Cloudinary
+keys checked with `npm run sweep-photos`: both folders empty. Lint and build pass.
 
-## What was built this session
+## What was built this session: Discover
+
+`#/discover`, the Discover tab in the header. How it works is in `CLAUDE.md` (the Discover line);
+what follows is the why and the details that are not obvious from the code.
+
+**From a card stack to a feed.** It started as a Tinder-style stack (drag right to like, left to
+pass). Ralph asked for a TikTok-style vertical feed with an Apple look, following the UI and UX laws
+in his Marksource slipbox (Apple HIG principles, Apple website tokens, laws of UI and UX). Two
+choices Ralph made: split panes (photo on top, facts below, action rail on the right) rather than a
+full-bleed photo, because most listings only have the three badged stock photos; and scrolling past
+a room records nothing (a fast thumb must not lose a room). The old card stack is kept, outside git,
+in `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\bda3a135-a4e0-4e04-adb3-40a2ef64d3ef\scratchpad\Discover-card-stack`.
+
+**The pane.** Match % chip and "n of N" on the photo (the first room adds "swipe up" on touch,
+"drag up" with a mouse), the "Example room · not this dorm" badge when there are no owner photos,
+then name, type and area, price or "Rate on request", straight-line distance, up to three reasons
+and how many details the owner has not confirmed. The rail: Save (the one gold action; red heart
+once saved), Details, Not for me. A double tap on the photo saves and pops a heart; it never
+un-saves. The last pane is an end screen (see Saved, show hidden places again, back to the top), or
+"Nothing fits" with a way into Preferences.
+
+**Moving.** Touch scrolls natively (scroll snap, `scroll-snap-stop: always`). A mouse drags the
+feed: snapping is switched off during the drag (`is-dragging`) and comes back on `scrollend` or
+after 600 ms; a quarter of a room or a flick (0.5 px/ms) moves one room, less springs back; the
+click a drag ends with is swallowed so it never presses a button. Arrow keys, Page Up/Down and j/k
+move one room. The up and down buttons that were beside the feed are gone (Ralph's choice).
+
+**The blur.** The rooms above and below peek in by `--peek` (64 px; 36 px under 760 px of height,
+22 px under 680 px), blurred 4 px, 80% opacity, scaled to 92% towards the middle room, and faded by
+a mask at the feed's edges. A click on a peeking room brings it to the middle. Taken from a
+screenshot of the old site's horizontal version; its "~4 min walk" wording was not copied.
+
+**Hidden rooms.** "Not for me" adds the id to `passed` in `useDiscover` (localStorage) and shows a
+"Hid X · Undo" pill until the student moves to another room. Saved rooms stay in the feed with the
+heart filled.
+
+## Open work on Discover
+
+- [x] **Phone menu.** At 734 px and below the tab bar is hidden and the menu replaces it. It lacked
+  Discover and Messages; it now lists the four tab-bar places in the same order, with `aria-current`
+  on the current one. Checked by `menu.cjs` (54 checks, 390 / 360 / 1440 px) in
+  `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\68fee261-63d2-44ee-903f-681cd77154d9\scratchpad\`.
+- [ ] **A guest on Messages, on a phone, is not asked to sign in.** Below 734 px with no chat open only
+  the list shows, and a guest's empty list says "No conversations yet · Browse rooms"; the sign-in
+  prompt lives in the chat column, which is hidden. Wider screens show it. Not fixed yet.
+- [ ] Not tested on Safari or Firefox. Scroll snap, `mask-image` and `backdrop-filter` are supported;
+  `scrollend` is new, which is why the 600 ms fallback exists.
+- [ ] Not committed (see State).
+
+## Built earlier (committed)
 
 Route by route in `docs/api.md`, table by table in `docs/schema.md`.
 
@@ -95,6 +151,13 @@ Ralph's original list of pages, checked against the code.
   count (students' hearts stored on the account). Migration `014`, `server/reviews.js`
 - [ ] The 13 Google Maps places cannot get tenant reviews until a landowner takes one over
 
+**Discover**
+- [x] Reachable from the phone menu (Messages added there too)
+- [x] Vertical feed, one room per screen (scroll snap): swipe up, mouse drag or arrow keys;
+  scrolling past decides nothing. Save (= the heart, or double-tap the photo), "Not for me" hides with
+  Undo; a Saved tab; blurred neighbours peeking in; preferences (school, straight-line distance,
+  budget, type, who it is for, nice-to-haves) with must-haves and a match %. Ported from the old site's design, without its "walking distance" wording
+
 **Sign up, Landowners, Admin**
 - [x] Sign-up with a role choice, log-in
 - [x] Add and edit forms, photos, drafts, submit for review, sent-back notes
@@ -127,7 +190,7 @@ Ralph's original list of pages, checked against the code.
   client IP; one `npm run monthly` for `fetch-places`, `sweep-photos` and photo expiry. Host not chosen
   (Railway suggested).
 
-**Suggested order:** Ralph's pins. Deploy is parked until Ralph decides to go live.
+**Suggested order:** commit Discover (the phone menu is done), then Ralph's pins. Deploy is parked until Ralph decides to go live.
 
 ## Tests
 
@@ -140,6 +203,11 @@ moving them into the repo is Ralph's call.
 - This session's scripts: `maps.js`, `nearby.js`, `form-widths.js`, `suspend.js` in
   `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\651db484-f288-4303-a765-958cc8600e6e\scratchpad\`.
 - Last results, all passing: pins and pin picker 55, nearby places and routes 73, suspension 37.
+- Discover scripts (9 Dec): `shot.cjs` (four widths, no sideways scroll, arrow key, hide and Undo),
+  `drag.cjs` (mouse drag, spring-back, flick, a drag from Save does not save), `mid.cjs` (blurred
+  neighbours, click a peek), `end.cjs` (double tap, end screen) in
+  `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\bda3a135-a4e0-4e04-adb3-40a2ef64d3ef\scratchpad\`.
+  They save and hide as a guest (localStorage) and undo both; no accounts.
 
 Conventions that matter:
 
@@ -151,6 +219,14 @@ Conventions that matter:
 - Check at 1440, 1024, 390 and 360 px, and that 360 and 390 have no sideways scroll.
 
 ## Traps found this session
+
+- Discover: a pane is shorter than the feed (the neighbours peek in), so every scroll sum uses
+  `paneH`, never `clientHeight`. Taking a pane out re-snaps the list, sometimes to the top: the
+  position is pinned in a `useLayoutEffect` after a hide or Undo (also in `CLAUDE.md`).
+- Discover: the edge mask on the feed hides anything drawn at its edges, an outline included, so
+  keyboard focus outlines the middle card instead of the feed.
+
+## Traps found earlier
 
 - `.ld-sec a:not(.btn, .ld-act-link)` styles plain links in a room page section. A new action link
   needs that class or it turns into a blue block.

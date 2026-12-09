@@ -2,17 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import "./Header.css";
 
-// Discover has no page yet, so it is a button that does nothing (aria-disabled), not a dead link.
-function SoonTab({ icon, label }) {
-  return (
-    <button className="tab" type="button" aria-disabled="true" title={`${label}: coming soon`}>
-      <Icon name={icon} className="ti" />
-      <span className="tl">{label}</span>
-      <span className="visually-hidden"> (coming soon)</span>
-    </button>
-  );
-}
-
 const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
 
 // `auth` comes from useAuth (who is signed in); `onAuth("signin" | "signup")` opens the login dialog,
@@ -20,7 +9,8 @@ const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
 export default function Header({ auth, route, onAuth, onReview }) {
   const onLandowners = route.name === "landowners";
   const onMessages = route.name === "messages";
-  const onRooms = !onLandowners && !onMessages;
+  const onDiscover = route.name === "discover";
+  const onRooms = !onLandowners && !onMessages && !onDiscover;
   const { user, ready } = auth;
   // only landowners can add a place, so only they see "My listings"
   const canList = user?.role === "owner" || user?.role === "admin";
@@ -79,7 +69,10 @@ export default function Header({ auth, route, onAuth, onReview }) {
             <Icon name="home" className="ti" />
             <span className="tl">Rooms</span>
           </a>
-          <SoonTab icon="compass" label="Discover" />
+          <a className="tab" href="#/discover" aria-current={onDiscover ? "page" : undefined}>
+            <Icon name="compass" className="ti" />
+            <span className="tl">Discover</span>
+          </a>
           <a className="tab" href="#/landowners" aria-current={onLandowners ? "page" : undefined}>
             <Icon name="people" className="ti" />
             <span className="tl">Landowners</span>
@@ -141,16 +134,29 @@ export default function Header({ auth, route, onAuth, onReview }) {
                   List your place
                 </a>
               </li>
+              {/* the same four places as the tab bar, which a phone hides */}
               <li>
-                <a href="#rooms">
+                <a href="#rooms" aria-current={onRooms ? "page" : undefined}>
                   <Icon name="home" />
                   Rooms
                 </a>
               </li>
               <li>
-                <a href="#/landowners">
+                <a href="#/discover" aria-current={onDiscover ? "page" : undefined}>
+                  <Icon name="compass" />
+                  Discover
+                </a>
+              </li>
+              <li>
+                <a href="#/landowners" aria-current={onLandowners ? "page" : undefined}>
                   <Icon name="people" />
                   Landowners
+                </a>
+              </li>
+              <li>
+                <a href="#/messages" aria-current={onMessages ? "page" : undefined}>
+                  <Icon name="message" />
+                  Messages
                 </a>
               </li>
               <li>

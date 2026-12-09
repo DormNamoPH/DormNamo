@@ -265,10 +265,9 @@ a.tab:hover {
     white-space: nowrap;
   }
 }
-/* Phone: one row, logo and menu. The tab bar goes, for three reasons:
-   it cost a whole second row of a small screen; two of its four tabs did nothing
-   ("coming soon"), which is a choice that cannot be chosen; and the menu beside it
-   already lists Rooms, Landowners and List your place. */
+/* Phone: one row, logo and menu. The tab bar goes because it costs a whole second
+   row of a small screen, and the menu beside it lists the same four places
+   (Rooms, Discover, Landowners, Messages) plus List your place. */
 @media (max-width: 734px) {
   .nav {
     grid-template-columns: 1fr auto;

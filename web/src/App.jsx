@@ -11,6 +11,7 @@ import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import Messages from "./components/Messages/Messages.jsx";
 import Privacy from "./components/Privacy/Privacy.jsx";
+import Discover from "./components/Discover/Discover.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
@@ -118,6 +119,8 @@ export default function App() {
       <main id="top">
         {route.name === "privacy" ? (
           <Privacy />
+        ) : route.name === "discover" ? (
+          <Discover listings={raw} saved={saved} />
         ) : onMessages ? (
           <Messages user={auth.user} threadId={route.id} onAuth={openAuth} threads={threads} chat={chat} />
         ) : route.name === "landowners" ? (
@@ -183,7 +186,7 @@ export default function App() {
           reports={reports}
           onPublished={reload}
         />
-        {route.name !== "landowners" && route.name !== "privacy" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
+        {route.name !== "landowners" && route.name !== "privacy" && route.name !== "discover" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
       </main>
       <Footer />
     </>

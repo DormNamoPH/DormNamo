@@ -1,0 +1,610 @@
+/* Discover: a vertical feed, one room per screen. Save is the screen's one gold action.
+   Cards sit on the light fill with no border or shadow, as on Apple's pages. */
+
+.dc {
+  width: min(460px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 16px 0 40px;
+}
+/* the feed tab fills the screen below the header, so one room is one screen.
+   svh, not dvh: the phone's address bar showing and hiding must not resize the panes. */
+.dc.is-feed {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--header-h));
+  min-height: 520px;
+  padding-bottom: 16px;
+}
+
+/* For you / Saved, and Preferences */
+.dc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.dc-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+}
+.dc-tabs button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+  cursor: pointer;
+}
+.dc-tabs button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on);
+}
+.dc-tabs span {
+  margin-left: 2px;
+  opacity: 0.75;
+}
+.dc-prefs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+  cursor: pointer;
+}
+.dc-prefs-btn:hover {
+  background: var(--fill);
+}
+.dc-prefs-btn .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.dc-note {
+  margin: 0 0 12px;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.dc-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dc-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+}
+.dc-feedwrap {
+  position: relative;
+  min-height: 0;
+}
+/* The rooms above and below peek in by --peek, blurred, and fade out at the feed's edges.
+   The padding lets the first and last room sit in the middle too. */
+.dc-feed {
+  --peek: 64px;
+  height: 100%;
+  padding-block: var(--peek);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain; /* the end of the feed does not drag the page along */
+  scrollbar-width: none;
+  --fade: linear-gradient(transparent, #000 calc(var(--peek) * 0.7), #000 calc(100% - var(--peek) * 0.7), transparent);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.dc-feed::-webkit-scrollbar {
+  display: none;
+}
+/* with a mouse the feed is dragged like a sheet (Discover.jsx); text selection would fight it */
+@media (hover: hover) and (pointer: fine) {
+  .dc-feed {
+    cursor: grab;
+    user-select: none;
+  }
+}
+.dc-feed.is-dragging {
+  scroll-snap-type: none; /* off while the pointer holds it; back once the glide ends */
+  cursor: grabbing;
+}
+/* the mask would hide an outline on the feed, so focus rings the room in the middle */
+.dc-feed:focus-visible {
+  outline: none;
+}
+.dc-feed:focus-visible .dc-pane.is-on > .dc-card {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+/* one room each; the padding is the gap between two cards, half on each side so the room
+   in the middle is centred */
+.dc-pane {
+  height: 100%;
+  padding-block: 5px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always; /* a hard flick still stops at the next room */
+}
+.dc-card {
+  height: 100%;
+  transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--fill);
+}
+
+/* the rooms either side: out of focus, a little smaller, a click brings one in */
+.dc-pane:not(.is-on) > .dc-card {
+  filter: blur(4px);
+  opacity: 0.8;
+  transform: scale(0.92);
+  cursor: pointer;
+}
+/* each shrinks towards the room in the middle, so the edge that peeks in stays in view */
+.dc-pane.is-before > .dc-card {
+  transform-origin: 50% 100%;
+}
+.dc-pane.is-after > .dc-card {
+  transform-origin: 50% 0;
+}
+
+/* the photo takes whatever height the facts leave */
+.dc-ph {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 120px;
+  background: var(--tint);
+  touch-action: manipulation; /* no double-tap zoom, so a double tap can save */
+  user-select: none;
+}
+.dc-ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.dc-match,
+.dc-pos,
+.dc-ph-l {
+  position: absolute;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  color: var(--on);
+}
+.dc-match {
+  top: 12px;
+  left: 12px;
+  background: var(--brand);
+  font-weight: var(--fw-bold);
+}
+.dc-pos {
+  top: 12px;
+  right: 12px;
+  background: var(--photo-label);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.dc-ph-l {
+  left: 12px;
+  bottom: 12px;
+  background: var(--photo-label);
+}
+
+/* the heart that pops on a double tap */
+.dc-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on);
+  pointer-events: none;
+  animation: dc-pop 0.7s ease-out forwards;
+}
+.dc-burst .ic {
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 4px 16px rgba(10, 30, 70, 0.4));
+}
+@keyframes dc-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* the facts on the left, the actions in a rail on the right */
+.dc-body {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 18px 16px 18px 20px;
+}
+.dc-info {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.dc-name {
+  font-size: var(--fs-24);
+  line-height: 1.15;
+}
+.dc-sub {
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.dc-price {
+  margin-top: 8px;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+.dc-price b {
+  font-size: var(--fs-21);
+  color: var(--ink);
+}
+.dc-far {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.dc-far .ic {
+  width: 15px;
+  height: 15px;
+}
+.dc-why {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-15);
+}
+.dc-why li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.dc-why .ic {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #1e8449;
+}
+.dc-unk {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: var(--fs-13);
+  color: #6b4e00;
+}
+.dc-unk .ic {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+}
+
+.dc-rail {
+  display: grid;
+  align-content: end;
+  gap: 12px;
+}
+.dc-r {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dc-r-i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.dc-r-i .ic {
+  width: 22px;
+  height: 22px;
+}
+.dc-r:hover .dc-r-i {
+  background: var(--tint);
+}
+.dc-r:active .dc-r-i {
+  transform: scale(0.92);
+}
+.dc-r.is-save .dc-r-i {
+  width: 56px;
+  height: 56px;
+  background: var(--gold);
+  color: var(--goldink);
+}
+.dc-r.is-save:hover .dc-r-i {
+  background: var(--gold-hover);
+}
+.dc-r.is-save[aria-pressed="true"] .dc-r-i {
+  background: var(--heart-bg);
+  color: var(--heart);
+}
+
+/* the last screen */
+.dc-pane.is-end .dc-card {
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--mute);
+}
+.dc-pane.is-end h2 {
+  font-size: var(--fs-28);
+  color: var(--ink);
+}
+.dc-pane.is-end p {
+  max-width: 32ch;
+}
+.dc-end-acts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+/* "Hid X · Undo", until the student moves on */
+.dc-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--peek, 64px) + 16px); /* clear of the faded edge */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  font-size: var(--fs-14);
+  color: var(--on);
+  transform: translateX(-50%);
+}
+.dc-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dc-toast button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.16);
+  font: inherit;
+  font-weight: var(--fw-semi);
+  color: var(--on);
+  cursor: pointer;
+}
+
+/* the first room's hint names the gesture the device has */
+.dc-hint.is-mouse {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dc-hint.is-touch {
+    display: none;
+  }
+  .dc-hint.is-mouse {
+    display: inline;
+  }
+}
+
+/* phones */
+@media (max-width: 734px) {
+  .dc {
+    width: calc(100% - 24px);
+  }
+  .dc.is-feed {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .dc-body {
+    gap: 10px;
+    padding: 14px 10px 14px 16px;
+  }
+  .dc-name {
+    font-size: var(--fs-21);
+  }
+  .dc-why {
+    font-size: var(--fs-14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-burst {
+    display: none;
+  }
+  .dc-r-i,
+  .dc-card {
+    transition: none;
+  }
+}
+
+/* short screens keep more of the room in view */
+@media (max-height: 760px) {
+  .dc-feed,
+  .dc-toast {
+    --peek: 36px;
+  }
+}
+@media (max-height: 680px) {
+  .dc-feed,
+  .dc-toast {
+    --peek: 22px;
+  }
+}
+
+.dc-empty {
+  padding: 40px 20px;
+  border-radius: 24px;
+  background: var(--fill);
+  text-align: center;
+  color: var(--mute);
+}
+
+/* the Saved tab */
+.dc-saved ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-saved li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.dc-saved img {
+  flex: none;
+  width: 72px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.dc-saved li > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.dc-saved li a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+}
+.dc-saved small {
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+
+/* the preferences dialog (its frame is .rep, from Report.css) */
+.dc-prefs .rep-body {
+  gap: 10px;
+}
+.dc-f {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+}
+.dc-f select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font: inherit;
+  font-weight: normal;
+  color: var(--ink);
+}
+.dc-hint {
+  margin: -4px 0 0;
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.dc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+.dc-chips legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+}
+.dc-chips label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+.dc-chips label:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--fill);
+}
+.dc-chips input {
+  margin: 0;
+  accent-color: var(--brand);
+}
+.dc-prefs-acts {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}

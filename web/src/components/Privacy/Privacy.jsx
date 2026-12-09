@@ -80,7 +80,9 @@ export default function Privacy() {
       <p>
         If you are not signed in as a student, saved rooms (the hearts) never reach us: they are kept in your own
         browser, and clearing it clears them. When you sign in as a student, the hearts in that browser move to your
-        account. The
+        account. Discover's
+        preferences (school, budget, what you want) and the places you hid stay in your browser too, never
+        reach us, and go when you clear it; a room you like there is saved like a heart. The
         places that came from Google Maps show what Google Maps shows publicly.
       </p>
       <p>

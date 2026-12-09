@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 //   #/messages             the messenger: your conversations
 //   #/messages/7           the messenger with conversation 7 open
 //   #/privacy              the privacy notice
+//   #/discover             Discover: a vertical feed of rooms, best match first
 //
 // The back button works because changing the hash is a history entry the browser already keeps.
 
@@ -51,6 +52,7 @@ function read() {
   if (chat) return { name: "messages", id: Number(chat[1]) };
   if (/^\/messages\/?$/.test(hash)) return { name: "messages", id: null };
   if (/^\/privacy\/?$/.test(hash)) return { name: "privacy" };
+  if (/^\/discover\/?$/.test(hash)) return { name: "discover" };
   return { name: "home" };
 }
 
