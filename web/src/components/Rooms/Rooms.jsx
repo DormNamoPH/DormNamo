@@ -1,4 +1,5 @@
 
+import { lazy, Suspense, useState } from "react";
 import Dropdown from "../Dropdown/Dropdown.jsx";
 import Icon from "../Icon/Icon.jsx";
 import Filters from "./Filters.jsx";
@@ -7,10 +8,15 @@ import { SORTS, filterAndSort, loosenHint } from "../../lib/filters.js";
 import { samplePhotoFor } from "../../lib/photos.js";
 import "./Rooms.css";
 
+// the map brings Leaflet with it: fetched only when someone switches to it
+const RoomsMap = lazy(() => import("../RoomsMap/RoomsMap.jsx"));
+
 // The Rooms section: filter panel on the left, results on the right (stacked on phones).
 // It owns no filter state; App passes the filters down and gets changes back through onFilter.
 export default function Rooms({ listings, filters, onFilter, searchText, onSearchText, onReset, saved, roomTypes, top, distTop, titleRef }) {
   const shown = filterAndSort(listings, filters);
+  const [view, setView] = useState("list"); // "list" or "map": the same results, two ways
+  const unpinned = shown.filter((h) => !h.pin).length;
 
   function showAll() {
     onReset();
@@ -46,6 +52,14 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
                 <b>{shown.length}</b>
                 {shown.length === 1 ? " place found" : " places found"}
               </p>
+              <div className="view-sw" role="group" aria-label="Show results as">
+                <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
+                  List
+                </button>
+                <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}>
+                  Map
+                </button>
+              </div>
               <Dropdown id="sort" labelId="sortL" className="dd sort" options={SORTS} value={filters.sort} onChange={(sort) => onFilter({ sort })}>
                 <Icon name="sort" className="sort-i" />
                 <span className="sort-l" id="sortL">
@@ -54,17 +68,36 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
               </Dropdown>
             </div>
 
-            <ul className="grid">
-              {shown.map((h) => (
-                <RoomCard
-                  key={h.id}
-                  listing={h}
-                  photo={samplePhotoFor(h)}
-                  saved={saved.isSaved(h.id)}
-                  onToggleSave={() => saved.toggle(h.id)}
-                />
-              ))}
-            </ul>
+            {view === "map" && shown.length > 0 ? (
+              <>
+                {/* places nobody has pinned yet are not left out silently */}
+                {unpinned > 0 && (
+                  <p className="rm-note">
+                    {unpinned === shown.length
+                      ? "None of these places has been pinned on the map yet. "
+                      : `${shown.length - unpinned} of ${shown.length} places are on the map; ${unpinned} not pinned yet. `}
+                    <button type="button" onClick={() => setView("list")}>
+                      See them all in the list
+                    </button>
+                  </p>
+                )}
+                <Suspense fallback={<p className="rm-note">Loading the map…</p>}>
+                  <RoomsMap listings={shown} />
+                </Suspense>
+              </>
+            ) : (
+              <ul className="grid">
+                {shown.map((h) => (
+                  <RoomCard
+                    key={h.id}
+                    listing={h}
+                    photo={samplePhotoFor(h)}
+                    saved={saved.isSaved(h.id)}
+                    onToggleSave={() => saved.toggle(h.id)}
+                  />
+                ))}
+              </ul>
+            )}
 
             {shown.length === 0 && (
               <div className="empty">

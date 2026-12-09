@@ -88,7 +88,8 @@ Ralph's original list of pages, checked against the code.
 - [x] Room page map and pin picker
 - [x] Nearby places with walking routes
 - [ ] Pin the 13 imported places (Ralph)
-- [ ] Map of all listings on the home page (later)
+- [x] Map of all listings on the home page: a List / Map switch beside Sort (`components/RoomsMap`),
+  price chips for pinned results, a note counting the unpinned ones. Fills in as places get pins
 - [x] Tenant reviews (verified tenants only: an agreed deal in a DormNamo chat; overall plus water,
   quiet, landlord, walk; landowner reply; reportable, takedown hides it) and the "Saved by students"
   count (students' hearts stored on the account). Migration `014`, `server/reviews.js`
@@ -126,7 +127,7 @@ Ralph's original list of pages, checked against the code.
   client IP; one `npm run monthly` for `fetch-places`, `sweep-photos` and photo expiry. Host not chosen
   (Railway suggested).
 
-**Suggested order:** Ralph's pins and privacy contact. Deploy is parked until Ralph decides to go live.
+**Suggested order:** Ralph's pins. Deploy is parked until Ralph decides to go live.
 
 ## Tests
 
