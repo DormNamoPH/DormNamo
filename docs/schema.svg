@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1214" height="934" viewBox="0 0 1214 934" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1418" height="1008" viewBox="0 0 1418 1008" role="img" aria-labelledby="t d">
   <title id="t">DormNamo database schema</title>
   <desc id="d">All 16 tables of the DormNamo database after migrations 001 to 015, grouped by area, with each column, its primary key and the table each foreign key points at.</desc>
   <defs>
@@ -22,213 +22,265 @@
     </style>
   </defs>
 
-  <rect width="1214" height="934" fill="#ece9d8"/>
-  <text x="30" y="44" class="title">DormNamo database: 16 tables, migrations 001 to 015</text>
-  <text x="30" y="62">Generated from the live database on 9 December 2026. Types, rules and why: docs/schema.md. The SQL in server/sql/ is the truth.</text>
+  <rect width="1418" height="1008" fill="#ece9d8"/>
+  <text x="56" y="44" class="title">DormNamo database: 16 tables, migrations 001 to 015</text>
+  <text x="56" y="62">Generated from the live database on 9 December 2026. Types, rules and why: docs/schema.md. The SQL in server/sql/ is the truth.</text>
 
-  <text x="30" y="82" class="grp">Accounts (Better Auth)</text>
-  <g filter="url(#shadow)"><rect x="30" y="96" width="210" height="210" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="34" y="122" width="202" height="180" class="body"/></g>
-  <text x="40" y="114" class="head">user</text>
-  <text x="40" y="136" class="pk">id</text>
-  <text x="40" y="152">name</text>
-  <text x="40" y="168">email</text>
-  <text x="230" y="168" class="fk" text-anchor="end">unique</text>
-  <text x="40" y="184">emailVerified</text>
-  <text x="40" y="200">image</text>
-  <text x="40" y="216">role</text>
-  <text x="40" y="232">suspended_at</text>
-  <text x="40" y="248">suspended_reason</text>
-  <text x="40" y="264">suspended_by</text>
-  <text x="230" y="264" class="fk" text-anchor="end">→ user</text>
-  <text x="40" y="280">createdAt</text>
-  <text x="40" y="296">updatedAt</text>
-  <g filter="url(#shadow)"><rect x="30" y="328" width="210" height="162" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="34" y="354" width="202" height="132" class="body"/></g>
-  <text x="40" y="346" class="head">session</text>
-  <text x="40" y="368" class="pk">id</text>
-  <text x="40" y="384">userId</text>
-  <text x="230" y="384" class="fk" text-anchor="end">→ user</text>
-  <text x="40" y="400">token</text>
-  <text x="230" y="400" class="fk" text-anchor="end">unique</text>
-  <text x="40" y="416">expiresAt</text>
-  <text x="40" y="432">ipAddress</text>
-  <text x="40" y="448">userAgent</text>
-  <text x="40" y="464">createdAt</text>
-  <text x="40" y="480">updatedAt</text>
-  <g filter="url(#shadow)"><rect x="30" y="512" width="210" height="194" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="34" y="538" width="202" height="164" class="body"/></g>
-  <text x="40" y="530" class="head">account</text>
-  <text x="40" y="552" class="pk">id</text>
-  <text x="40" y="568">userId</text>
-  <text x="230" y="568" class="fk" text-anchor="end">→ user</text>
-  <text x="40" y="584">accountId</text>
-  <text x="40" y="600">providerId</text>
-  <text x="40" y="616">password</text>
-  <text x="40" y="632">scope</text>
-  <text x="40" y="648">accessToken, refreshToken,</text>
-  <text x="40" y="664">idToken and expiries</text>
-  <text x="40" y="680">createdAt</text>
-  <text x="40" y="696">updatedAt</text>
-  <g filter="url(#shadow)"><rect x="30" y="728" width="210" height="130" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="34" y="754" width="202" height="100" class="body"/></g>
-  <text x="40" y="746" class="head">verification</text>
-  <text x="40" y="768" class="pk">id</text>
-  <text x="40" y="784">identifier</text>
-  <text x="40" y="800">value</text>
-  <text x="40" y="816">expiresAt</text>
-  <text x="40" y="832">createdAt</text>
-  <text x="40" y="848">updatedAt</text>
-  <text x="266" y="82" class="grp">Listings</text>
-  <g filter="url(#shadow)"><rect x="266" y="96" width="210" height="338" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="270" y="122" width="202" height="308" class="body"/></g>
-  <text x="276" y="114" class="head">listings</text>
-  <text x="276" y="136" class="pk">id</text>
-  <text x="276" y="152">owner_id</text>
-  <text x="466" y="152" class="fk" text-anchor="end">→ user</text>
-  <text x="276" y="168">name</text>
-  <text x="276" y="184">type</text>
-  <text x="276" y="200">status</text>
-  <text x="276" y="216">area</text>
-  <text x="276" y="232">school</text>
-  <text x="276" y="248">distance_km</text>
-  <text x="276" y="264">lat</text>
-  <text x="276" y="280">lng</text>
-  <text x="276" y="296">rent</text>
-  <text x="276" y="312">amenities</text>
-  <text x="276" y="328">description</text>
-  <text x="276" y="344">contact</text>
-  <text x="276" y="360">maps_url</text>
-  <text x="276" y="376">rating</text>
-  <text x="276" y="392">rating_count</text>
-  <text x="276" y="408">review_note</text>
-  <text x="276" y="424">created_at</text>
-  <g filter="url(#shadow)"><rect x="266" y="456" width="210" height="162" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="270" y="482" width="202" height="132" class="body"/></g>
-  <text x="276" y="474" class="head">listing_photos</text>
-  <text x="468" y="474" class="tag" text-anchor="end">files at Cloudinary</text>
-  <text x="276" y="496" class="pk">id</text>
-  <text x="276" y="512">listing_id</text>
-  <text x="466" y="512" class="fk" text-anchor="end">→ listings</text>
-  <text x="276" y="528">public_id</text>
-  <text x="466" y="528" class="fk" text-anchor="end">unique</text>
-  <text x="276" y="544">width</text>
-  <text x="276" y="560">height</text>
-  <text x="276" y="576">credit</text>
-  <text x="276" y="592">position</text>
-  <text x="276" y="608">uploaded_at</text>
-  <g filter="url(#shadow)"><rect x="266" y="640" width="210" height="82" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="270" y="666" width="202" height="52" class="body"/></g>
-  <text x="276" y="658" class="head">saves</text>
-  <text x="468" y="658" class="tag" text-anchor="end">students' hearts</text>
-  <text x="276" y="680" class="pk">user_id</text>
-  <text x="466" y="680" class="fk" text-anchor="end">→ user</text>
-  <text x="276" y="696" class="pk">listing_id</text>
-  <text x="466" y="696" class="fk" text-anchor="end">→ listings</text>
-  <text x="276" y="712">created_at</text>
-  <text x="502" y="82" class="grp">Map</text>
-  <g filter="url(#shadow)"><rect x="502" y="96" width="210" height="146" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="506" y="122" width="202" height="116" class="body"/></g>
-  <text x="512" y="114" class="head">places</text>
-  <text x="704" y="114" class="tag" text-anchor="end">copy of OpenStreetMap</text>
-  <text x="512" y="136" class="pk">osm_id</text>
-  <text x="512" y="152">name</text>
-  <text x="512" y="168">kind</text>
-  <text x="512" y="184">category</text>
-  <text x="512" y="200">lat</text>
-  <text x="512" y="216">lng</text>
-  <text x="512" y="232">fetched_at</text>
-  <g filter="url(#shadow)"><rect x="502" y="264" width="210" height="162" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="506" y="290" width="202" height="132" class="body"/></g>
-  <text x="512" y="282" class="head">routes</text>
-  <text x="704" y="282" class="tag" text-anchor="end">walks from FOSSGIS</text>
-  <text x="512" y="304" class="pk">listing_id</text>
-  <text x="702" y="304" class="fk" text-anchor="end">→ listings</text>
-  <text x="512" y="320" class="pk">place_id</text>
-  <text x="702" y="320" class="fk" text-anchor="end">→ places</text>
-  <text x="512" y="336">from_lat</text>
-  <text x="512" y="352">from_lng</text>
-  <text x="512" y="368">meters</text>
-  <text x="512" y="384">seconds</text>
-  <text x="512" y="400">line</text>
-  <text x="512" y="416">created_at</text>
-  <text x="738" y="82" class="grp">Messages</text>
-  <g filter="url(#shadow)"><rect x="738" y="96" width="210" height="130" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="742" y="122" width="202" height="100" class="body"/></g>
-  <text x="748" y="114" class="head">threads</text>
-  <text x="748" y="136" class="pk">id</text>
-  <text x="748" y="152">listing_id</text>
-  <text x="938" y="152" class="fk" text-anchor="end">→ listings</text>
-  <text x="748" y="168">kind</text>
-  <text x="748" y="184">status</text>
-  <text x="748" y="200">created_at</text>
-  <text x="748" y="216">updated_at</text>
-  <g filter="url(#shadow)"><rect x="738" y="248" width="210" height="114" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="742" y="274" width="202" height="84" class="body"/></g>
-  <text x="748" y="266" class="head">thread_members</text>
-  <text x="748" y="288" class="pk">thread_id</text>
-  <text x="938" y="288" class="fk" text-anchor="end">→ threads</text>
-  <text x="748" y="304" class="pk">user_id</text>
-  <text x="938" y="304" class="fk" text-anchor="end">→ user</text>
-  <text x="748" y="320">role</text>
-  <text x="748" y="336">last_read_at</text>
-  <text x="748" y="352">joined_at</text>
-  <g filter="url(#shadow)"><rect x="738" y="384" width="210" height="146" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="742" y="410" width="202" height="116" class="body"/></g>
-  <text x="748" y="402" class="head">messages</text>
-  <text x="748" y="424" class="pk">id</text>
-  <text x="748" y="440">thread_id</text>
-  <text x="938" y="440" class="fk" text-anchor="end">→ threads</text>
-  <text x="748" y="456">sender_id</text>
-  <text x="938" y="456" class="fk" text-anchor="end">→ user</text>
-  <text x="748" y="472">kind</text>
-  <text x="748" y="488">body</text>
-  <text x="748" y="504">data</text>
-  <text x="748" y="520">created_at</text>
-  <g filter="url(#shadow)"><rect x="738" y="552" width="210" height="82" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="742" y="578" width="202" height="52" class="body"/></g>
-  <text x="748" y="570" class="head">dm_keys</text>
-  <text x="748" y="592" class="pk">listing_id</text>
-  <text x="938" y="592" class="fk" text-anchor="end">→ listings</text>
-  <text x="748" y="608" class="pk">student_id</text>
-  <text x="938" y="608" class="fk" text-anchor="end">→ user</text>
-  <text x="748" y="624">thread_id</text>
-  <text x="938" y="624" class="fk" text-anchor="end">unique → threads</text>
-  <g filter="url(#shadow)"><rect x="738" y="656" width="210" height="82" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="742" y="682" width="202" height="52" class="body"/></g>
-  <text x="748" y="674" class="head">blocks</text>
-  <text x="748" y="696" class="pk">blocker_id</text>
-  <text x="938" y="696" class="fk" text-anchor="end">→ user</text>
-  <text x="748" y="712" class="pk">blocked_id</text>
-  <text x="938" y="712" class="fk" text-anchor="end">→ user</text>
-  <text x="748" y="728">created_at</text>
-  <text x="974" y="82" class="grp">Reports and reviews</text>
-  <g filter="url(#shadow)"><rect x="974" y="96" width="210" height="210" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="978" y="122" width="202" height="180" class="body"/></g>
-  <text x="984" y="114" class="head">reports</text>
-  <text x="984" y="136" class="pk">id</text>
-  <text x="984" y="152">reporter_id</text>
-  <text x="1174" y="152" class="fk" text-anchor="end">→ user</text>
-  <text x="984" y="168">listing_id</text>
-  <text x="1174" y="168" class="fk" text-anchor="end">→ listings</text>
-  <text x="984" y="184">thread_id</text>
-  <text x="1174" y="184" class="fk" text-anchor="end">→ threads</text>
-  <text x="984" y="200">review_id</text>
-  <text x="1174" y="200" class="fk" text-anchor="end">→ reviews</text>
-  <text x="984" y="216">reason</text>
-  <text x="984" y="232">note</text>
-  <text x="984" y="248">status</text>
-  <text x="984" y="264">created_at</text>
-  <text x="984" y="280">resolved_at</text>
-  <text x="984" y="296">resolved_by</text>
-  <text x="1174" y="296" class="fk" text-anchor="end">→ user</text>
-  <g filter="url(#shadow)"><rect x="974" y="328" width="210" height="258" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="978" y="354" width="202" height="228" class="body"/></g>
-  <text x="984" y="346" class="head">reviews</text>
-  <text x="984" y="368" class="pk">id</text>
-  <text x="984" y="384">listing_id</text>
-  <text x="1174" y="384" class="fk" text-anchor="end">→ listings</text>
-  <text x="984" y="400">author_id</text>
-  <text x="1174" y="400" class="fk" text-anchor="end">→ user</text>
-  <text x="984" y="416">overall</text>
-  <text x="984" y="432">water</text>
-  <text x="984" y="448">noise</text>
-  <text x="984" y="464">landlord</text>
-  <text x="984" y="480">walk</text>
-  <text x="984" y="496">body</text>
-  <text x="984" y="512">reply</text>
-  <text x="984" y="528">replied_at</text>
-  <text x="984" y="544">removed_reason</text>
-  <text x="984" y="560">created_at</text>
-  <text x="984" y="576">updated_at</text>
+  <path d="M266 314H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M266 434H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M266 618H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M330 202H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M540 562H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M330 730H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M540 746H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M604 354H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M814 370H846V186H814" fill="none" stroke="#d35400" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 202H832V100H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1088 338H1120V186H1088" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 354H860V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1088 490H1120V186H1088" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 506H860V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 642H832V100H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 658H860V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1088 674H1120V186H1088" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 746H860V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M878 762H860V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1152 202H1106V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1152 218H1134V100H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1152 234H1120V186H1088" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1362 250H1394V418H1362" fill="none" stroke="#7d3c98" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1152 346H1106V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1152 434H1134V100H572V186H540" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <path d="M1152 450H1106V88H298V186H266" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>
+  <text x="56" y="136" class="grp">Accounts (Better Auth)</text>
+  <g filter="url(#shadow)"><rect x="56" y="150" width="210" height="210" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="60" y="176" width="202" height="180" class="body"/></g>
+  <text x="66" y="168" class="head">user</text>
+  <text x="66" y="190" class="pk">id</text>
+  <text x="66" y="206">name</text>
+  <text x="66" y="222">email</text>
+  <text x="256" y="222" class="fk" text-anchor="end" style="fill:#3d5bb5">unique</text>
+  <text x="66" y="238">emailVerified</text>
+  <text x="66" y="254">image</text>
+  <text x="66" y="270">role</text>
+  <text x="66" y="286">suspended_at</text>
+  <text x="66" y="302">suspended_reason</text>
+  <text x="66" y="318">suspended_by</text>
+  <text x="256" y="318" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="66" y="334">createdAt</text>
+  <text x="66" y="350">updatedAt</text>
+  <g filter="url(#shadow)"><rect x="56" y="382" width="210" height="162" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="60" y="408" width="202" height="132" class="body"/></g>
+  <text x="66" y="400" class="head">session</text>
+  <text x="66" y="422" class="pk">id</text>
+  <text x="66" y="438">userId</text>
+  <text x="256" y="438" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="66" y="454">token</text>
+  <text x="256" y="454" class="fk" text-anchor="end" style="fill:#3d5bb5">unique</text>
+  <text x="66" y="470">expiresAt</text>
+  <text x="66" y="486">ipAddress</text>
+  <text x="66" y="502">userAgent</text>
+  <text x="66" y="518">createdAt</text>
+  <text x="66" y="534">updatedAt</text>
+  <g filter="url(#shadow)"><rect x="56" y="566" width="210" height="194" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="60" y="592" width="202" height="164" class="body"/></g>
+  <text x="66" y="584" class="head">account</text>
+  <text x="66" y="606" class="pk">id</text>
+  <text x="66" y="622">userId</text>
+  <text x="256" y="622" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="66" y="638">accountId</text>
+  <text x="66" y="654">providerId</text>
+  <text x="66" y="670">password</text>
+  <text x="66" y="686">scope</text>
+  <text x="66" y="702">accessToken, refreshToken,</text>
+  <text x="66" y="718">idToken and expiries</text>
+  <text x="66" y="734">createdAt</text>
+  <text x="66" y="750">updatedAt</text>
+  <g filter="url(#shadow)"><rect x="56" y="782" width="210" height="130" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="60" y="808" width="202" height="100" class="body"/></g>
+  <text x="66" y="800" class="head">verification</text>
+  <text x="66" y="822" class="pk">id</text>
+  <text x="66" y="838">identifier</text>
+  <text x="66" y="854">value</text>
+  <text x="66" y="870">expiresAt</text>
+  <text x="66" y="886">createdAt</text>
+  <text x="66" y="902">updatedAt</text>
+  <text x="330" y="136" class="grp">Listings</text>
+  <g filter="url(#shadow)"><rect x="330" y="150" width="210" height="338" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="334" y="176" width="202" height="308" class="body"/></g>
+  <text x="340" y="168" class="head">listings</text>
+  <text x="340" y="190" class="pk">id</text>
+  <text x="340" y="206">owner_id</text>
+  <text x="530" y="206" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="340" y="222">name</text>
+  <text x="340" y="238">type</text>
+  <text x="340" y="254">status</text>
+  <text x="340" y="270">area</text>
+  <text x="340" y="286">school</text>
+  <text x="340" y="302">distance_km</text>
+  <text x="340" y="318">lat</text>
+  <text x="340" y="334">lng</text>
+  <text x="340" y="350">rent</text>
+  <text x="340" y="366">amenities</text>
+  <text x="340" y="382">description</text>
+  <text x="340" y="398">contact</text>
+  <text x="340" y="414">maps_url</text>
+  <text x="340" y="430">rating</text>
+  <text x="340" y="446">rating_count</text>
+  <text x="340" y="462">review_note</text>
+  <text x="340" y="478">created_at</text>
+  <g filter="url(#shadow)"><rect x="330" y="510" width="210" height="162" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="334" y="536" width="202" height="132" class="body"/></g>
+  <text x="340" y="528" class="head">listing_photos</text>
+  <text x="532" y="528" class="tag" text-anchor="end">files at Cloudinary</text>
+  <text x="340" y="550" class="pk">id</text>
+  <text x="340" y="566">listing_id</text>
+  <text x="530" y="566" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="340" y="582">public_id</text>
+  <text x="530" y="582" class="fk" text-anchor="end" style="fill:#3d5bb5">unique</text>
+  <text x="340" y="598">width</text>
+  <text x="340" y="614">height</text>
+  <text x="340" y="630">credit</text>
+  <text x="340" y="646">position</text>
+  <text x="340" y="662">uploaded_at</text>
+  <g filter="url(#shadow)"><rect x="330" y="694" width="210" height="82" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="334" y="720" width="202" height="52" class="body"/></g>
+  <text x="340" y="712" class="head">saves</text>
+  <text x="532" y="712" class="tag" text-anchor="end">students' hearts</text>
+  <text x="340" y="734" class="pk">user_id</text>
+  <text x="530" y="734" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="340" y="750" class="pk">listing_id</text>
+  <text x="530" y="750" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="340" y="766">created_at</text>
+  <text x="604" y="136" class="grp">Map</text>
+  <g filter="url(#shadow)"><rect x="604" y="150" width="210" height="146" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="608" y="176" width="202" height="116" class="body"/></g>
+  <text x="614" y="168" class="head">places</text>
+  <text x="806" y="168" class="tag" text-anchor="end">copy of OpenStreetMap</text>
+  <text x="614" y="190" class="pk">osm_id</text>
+  <text x="614" y="206">name</text>
+  <text x="614" y="222">kind</text>
+  <text x="614" y="238">category</text>
+  <text x="614" y="254">lat</text>
+  <text x="614" y="270">lng</text>
+  <text x="614" y="286">fetched_at</text>
+  <g filter="url(#shadow)"><rect x="604" y="318" width="210" height="162" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="608" y="344" width="202" height="132" class="body"/></g>
+  <text x="614" y="336" class="head">routes</text>
+  <text x="806" y="336" class="tag" text-anchor="end">walks from FOSSGIS</text>
+  <text x="614" y="358" class="pk">listing_id</text>
+  <text x="804" y="358" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="614" y="374" class="pk">place_id</text>
+  <text x="804" y="374" class="fk" text-anchor="end" style="fill:#d35400">→ places</text>
+  <text x="614" y="390">from_lat</text>
+  <text x="614" y="406">from_lng</text>
+  <text x="614" y="422">meters</text>
+  <text x="614" y="438">seconds</text>
+  <text x="614" y="454">line</text>
+  <text x="614" y="470">created_at</text>
+  <text x="878" y="136" class="grp">Messages</text>
+  <g filter="url(#shadow)"><rect x="878" y="150" width="210" height="130" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="882" y="176" width="202" height="100" class="body"/></g>
+  <text x="888" y="168" class="head">threads</text>
+  <text x="888" y="190" class="pk">id</text>
+  <text x="888" y="206">listing_id</text>
+  <text x="1078" y="206" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="888" y="222">kind</text>
+  <text x="888" y="238">status</text>
+  <text x="888" y="254">created_at</text>
+  <text x="888" y="270">updated_at</text>
+  <g filter="url(#shadow)"><rect x="878" y="302" width="210" height="114" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="882" y="328" width="202" height="84" class="body"/></g>
+  <text x="888" y="320" class="head">thread_members</text>
+  <text x="888" y="342" class="pk">thread_id</text>
+  <text x="1078" y="342" class="fk" text-anchor="end" style="fill:#1e8449">→ threads</text>
+  <text x="888" y="358" class="pk">user_id</text>
+  <text x="1078" y="358" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="888" y="374">role</text>
+  <text x="888" y="390">last_read_at</text>
+  <text x="888" y="406">joined_at</text>
+  <g filter="url(#shadow)"><rect x="878" y="438" width="210" height="146" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="882" y="464" width="202" height="116" class="body"/></g>
+  <text x="888" y="456" class="head">messages</text>
+  <text x="888" y="478" class="pk">id</text>
+  <text x="888" y="494">thread_id</text>
+  <text x="1078" y="494" class="fk" text-anchor="end" style="fill:#1e8449">→ threads</text>
+  <text x="888" y="510">sender_id</text>
+  <text x="1078" y="510" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="888" y="526">kind</text>
+  <text x="888" y="542">body</text>
+  <text x="888" y="558">data</text>
+  <text x="888" y="574">created_at</text>
+  <g filter="url(#shadow)"><rect x="878" y="606" width="210" height="82" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="882" y="632" width="202" height="52" class="body"/></g>
+  <text x="888" y="624" class="head">dm_keys</text>
+  <text x="888" y="646" class="pk">listing_id</text>
+  <text x="1078" y="646" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="888" y="662" class="pk">student_id</text>
+  <text x="1078" y="662" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="888" y="678">thread_id</text>
+  <text x="1078" y="678" class="fk" text-anchor="end" style="fill:#1e8449">unique → threads</text>
+  <g filter="url(#shadow)"><rect x="878" y="710" width="210" height="82" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="882" y="736" width="202" height="52" class="body"/></g>
+  <text x="888" y="728" class="head">blocks</text>
+  <text x="888" y="750" class="pk">blocker_id</text>
+  <text x="1078" y="750" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="888" y="766" class="pk">blocked_id</text>
+  <text x="1078" y="766" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="888" y="782">created_at</text>
+  <text x="1152" y="136" class="grp">Reports and reviews</text>
+  <g filter="url(#shadow)"><rect x="1152" y="150" width="210" height="210" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="1156" y="176" width="202" height="180" class="body"/></g>
+  <text x="1162" y="168" class="head">reports</text>
+  <text x="1162" y="190" class="pk">id</text>
+  <text x="1162" y="206">reporter_id</text>
+  <text x="1352" y="206" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="1162" y="222">listing_id</text>
+  <text x="1352" y="222" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="1162" y="238">thread_id</text>
+  <text x="1352" y="238" class="fk" text-anchor="end" style="fill:#1e8449">→ threads</text>
+  <text x="1162" y="254">review_id</text>
+  <text x="1352" y="254" class="fk" text-anchor="end" style="fill:#7d3c98">→ reviews</text>
+  <text x="1162" y="270">reason</text>
+  <text x="1162" y="286">note</text>
+  <text x="1162" y="302">status</text>
+  <text x="1162" y="318">created_at</text>
+  <text x="1162" y="334">resolved_at</text>
+  <text x="1162" y="350">resolved_by</text>
+  <text x="1352" y="350" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <g filter="url(#shadow)"><rect x="1152" y="382" width="210" height="258" rx="6" fill="url(#blue)" stroke="#4f6fc8"/><rect x="1156" y="408" width="202" height="228" class="body"/></g>
+  <text x="1162" y="400" class="head">reviews</text>
+  <text x="1162" y="422" class="pk">id</text>
+  <text x="1162" y="438">listing_id</text>
+  <text x="1352" y="438" class="fk" text-anchor="end" style="fill:#1f5fbf">→ listings</text>
+  <text x="1162" y="454">author_id</text>
+  <text x="1352" y="454" class="fk" text-anchor="end" style="fill:#c0392b">→ user</text>
+  <text x="1162" y="470">overall</text>
+  <text x="1162" y="486">water</text>
+  <text x="1162" y="502">noise</text>
+  <text x="1162" y="518">landlord</text>
+  <text x="1162" y="534">walk</text>
+  <text x="1162" y="550">body</text>
+  <text x="1162" y="566">reply</text>
+  <text x="1162" y="582">replied_at</text>
+  <text x="1162" y="598">removed_reason</text>
+  <text x="1162" y="614">created_at</text>
+  <text x="1162" y="630">updated_at</text>
+  <circle cx="266" cy="314" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="266" cy="434" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="266" cy="618" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="330" cy="202" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="540" cy="562" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="330" cy="730" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="540" cy="746" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="604" cy="354" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="814" cy="370" r="2.6" fill="#d35400"/><circle cx="814" cy="186" r="3.4" fill="#d35400"/>
+  <circle cx="878" cy="202" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="1088" cy="338" r="2.6" fill="#1e8449"/><circle cx="1088" cy="186" r="3.4" fill="#1e8449"/>
+  <circle cx="878" cy="354" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="1088" cy="490" r="2.6" fill="#1e8449"/><circle cx="1088" cy="186" r="3.4" fill="#1e8449"/>
+  <circle cx="878" cy="506" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="878" cy="642" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="878" cy="658" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="1088" cy="674" r="2.6" fill="#1e8449"/><circle cx="1088" cy="186" r="3.4" fill="#1e8449"/>
+  <circle cx="878" cy="746" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="878" cy="762" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="1152" cy="202" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="1152" cy="218" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="1152" cy="234" r="2.6" fill="#1e8449"/><circle cx="1088" cy="186" r="3.4" fill="#1e8449"/>
+  <circle cx="1362" cy="250" r="2.6" fill="#7d3c98"/><circle cx="1362" cy="418" r="3.4" fill="#7d3c98"/>
+  <circle cx="1152" cy="346" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
+  <circle cx="1152" cy="434" r="2.6" fill="#1f5fbf"/><circle cx="540" cy="186" r="3.4" fill="#1f5fbf"/>
+  <circle cx="1152" cy="450" r="2.6" fill="#c0392b"/><circle cx="266" cy="186" r="3.4" fill="#c0392b"/>
 
-  <text x="30" y="904" class="pk">bold</text>
-  <text x="64" y="904">= primary key (two bold rows = a key made of both)</text>
-  <text x="390" y="904" class="fk">→ table</text>
-  <text x="442" y="904">= foreign key; deleting the row it points at deletes this one, except suspended_by and resolved_by, which go empty</text>
-  <text x="30" y="922">PostgreSQL 19, database "dormnamo". Better Auth's tables keep its camelCase column names; ours are snake_case.</text>
+  <text x="56" y="958" class="pk">bold</text>
+  <text x="90" y="958">= primary key (two bold rows = a key made of both)</text>
+  <text x="416" y="958">A line runs from a column to the key it points at (big dot). Deleting the row it points at deletes this one, except suspended_by and resolved_by, which go empty</text>
+  <line x1="56" x2="82" y1="992" y2="992" stroke="#c0392b" stroke-width="2.4"/><text x="88" y="996">to user</text><line x1="206" x2="232" y1="992" y2="992" stroke="#1f5fbf" stroke-width="2.4"/><text x="238" y="996">to listings</text><line x1="356" x2="382" y1="992" y2="992" stroke="#1e8449" stroke-width="2.4"/><text x="388" y="996">to threads</text><line x1="506" x2="532" y1="992" y2="992" stroke="#d35400" stroke-width="2.4"/><text x="538" y="996">to places</text><line x1="656" x2="682" y1="992" y2="992" stroke="#7d3c98" stroke-width="2.4"/><text x="688" y="996">to reviews</text>
+  <text x="56" y="976">PostgreSQL 19, database "dormnamo". Better Auth's tables keep its camelCase column names; ours are snake_case.</text>
 </svg>
