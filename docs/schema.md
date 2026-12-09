@@ -4,10 +4,21 @@ The shape of the DormNamo database: its tables, their columns and the rules the 
 
 - **Database:** PostgreSQL 19, database `dormnamo`, owned by the user `dormnamo`.
 - **Names:** tables and columns are `snake_case`. The API turns them into `camelCase` (see [api.md](api.md)).
+- **Picture:** [schema.svg](schema.svg) shows every table, its columns and where each foreign key points.
+
+16 tables after migrations `001` to `015` (checked against the live database on 9 December 2026):
+
+| Area | Tables | Migrations |
+| --- | --- | --- |
+| Accounts | `user`, `session`, `account`, `verification` | `004` (Better Auth), `013` (suspensions) |
+| Listings | `listings`, `listing_photos`, `saves` | `001`, `002`, `005` to `007`, `011`; `006` photos; `014` saves |
+| Map | `places`, `routes` | `012` |
+| Messages | `threads`, `thread_members`, `messages`, `dm_keys`, `blocks` | `008`, `010`, `015` |
+| Reports and reviews | `reports`, `reviews` | `009`, `014` |
 
 ## `listings`
 
-One row per place a student can rent. Created by `server/sql/001_listings.sql`; `002_listing_details.sql` added the detail columns and `005_listing_owner.sql` the last two.
+One row per place a student can rent. Created by `server/sql/001_listings.sql`; `002_listing_details.sql` added the detail columns, `005_listing_owner.sql` the owner and status, `007_review_note.sql` the review note and `011_listing_location.sql` the pin.
 
 | Column | Type | Rule | Meaning |
 | --- | --- | --- | --- |
@@ -15,7 +26,7 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 | `name` | `text` | `NOT NULL` | The place's name |
 | `area` | `text` | | Barangay or street, e.g. "Tibanga" |
 | `type` | `text` | `NOT NULL`, one of `Dormitory`, `Boarding house`, `Apartment` | |
-| `distance_km` | `numeric(4,2)` | | Straight-line from MSU-IIT, up to 99.99 km |
+| `distance_km` | `numeric(4,2)` | | Straight-line from its own `school`, up to 99.99 km. Used only while there is no pin |
 | `rent` | `integer` | Greater than 0 | Pesos per month. `NULL` = not published |
 | `rating` | `numeric(2,1)` | | Google Maps rating, e.g. 4.3 |
 | `created_at` | `timestamptz` | `NOT NULL`, defaults to now | When the row was added |
@@ -26,7 +37,7 @@ One row per place a student can rent. Created by `server/sql/001_listings.sql`; 
 | `description` | `text` | | The listing's own words |
 | `maps_url` | `text` | | Link to the place on Google Maps |
 | `owner_id` | `text` | Points at `user."id"` | Who may edit it. `NULL` on the 13 places taken from Google Maps |
-| `status` | `text` | `NOT NULL`, one of `draft`, `pending`, `published` | Only `published` ones appear on the site |
+| `status` | `text` | `NOT NULL`, defaults to `pending`, one of `draft`, `pending`, `published` | Only `published` ones whose owner is not suspended appear on the site (`LIVE` in `listings.js`) |
 | `review_note` | `text` | 1 to 300 characters | Why an admin sent it back or took it down. Added by `007_review_note.sql` |
 | `lat`, `lng` | `double precision` | Valid degrees; both set or both `NULL` | The pin on the map. Added by `011_listing_location.sql` |
 
@@ -61,6 +72,7 @@ Added by `012_nearby_places.sql`, for nearby places on a room page.
 | `from_lat`, `from_lng` | `double precision` | `NOT NULL` | The listing's pin when it was worked out. A moved pin gets a new route |
 | `meters`, `seconds` | `integer` | 0 or more | Length along the streets, and the router's walking time |
 | `line` | `jsonb` | `NOT NULL` | `[[lat, lng], ...]` along the way |
+| `created_at` | `timestamptz` | `NOT NULL`, defaults to now | When the router answered |
 
 **Why a copy of the places:** Overpass, the free service that searches OpenStreetMap, asks public sites not to query it on every page view. One query a month is well within its rules, and room pages never wait on it.
 
@@ -74,7 +86,7 @@ Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Bette
 
 | Table | One row per | Key columns |
 | --- | --- | --- |
-| `user` | Person with an account | `id`, `name`, `email` (unique), `role` (`student`, `owner` or `admin`) |
+| `user` | Person with an account | `id`, `name`, `email` (unique), `role` (`student`, `owner` or `admin`), Better Auth's `emailVerified`, `image`, `createdAt`, `updatedAt`, and our `suspended_at`, `suspended_reason`, `suspended_by` (see below) |
 | `session` | Signed-in browser | `token` (in the login cookie), `expiresAt`, `userId` |
 | `account` | Way of signing in | `userId`, `providerId`, `password` (a hash, never the password itself) |
 | `verification` | Short-lived code | For email checks and password resets later |
@@ -85,22 +97,46 @@ Deleting a user deletes their sessions and accounts too (`ON DELETE CASCADE`).
 
 ## `listing_photos`
 
-Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on Cloudinary; a row holds Cloudinary's `public_id`, the size and the order. Deleting a listing deletes its rows; `npm run sweep-photos` removes the files left on Cloudinary.
+Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on Cloudinary; a row holds Cloudinary's `public_id` (unique), `width`, `height`, an optional `credit` line, `position` (the order, cover first) and `uploaded_at`. Deleting a listing deletes its rows; `npm run sweep-photos` removes the files left on Cloudinary.
 
 ## Messages (`008_messages.sql`)
 
 | Table | One row per | Key columns |
 | --- | --- | --- |
-| `threads` | Chat about one listing | `kind` (`dm` or `group`), `listing_id`, `status` (`inquiry`, `negotiating`, `agreed`, `declined`; `NULL` for a group), `updated_at` |
+| `threads` | Chat about one listing | `kind` (`dm` or `group`), `listing_id`, `status` (`inquiry`, `negotiating`, `agreed`, `declined`; `NULL` for a group), `created_at`, `updated_at` (moves to the top of the list) |
 | `thread_members` | Person in a chat | `thread_id`, `user_id`, `role` (`student` or `owner`), `last_read_at`, `joined_at` (010: a group member sees messages from then on; `NULL` means from the start). Who may read a chat comes from here |
-| `messages` | Message | `thread_id`, `sender_id` (`NULL` for a system line), `kind`, `body` (up to 2000), `data` (jsonb) |
-| `dm_keys` | Student and place pair | `listing_id`, `student_id`, `thread_id`. Keeps it to one chat per student per place |
+| `messages` | Message | `thread_id`, `sender_id` (`NULL` for a system line), `kind` (`text`, `interest`, `offer`, `system`, `photo`), `body` (up to 2000), `data` (jsonb: the offer, the photo, what a system line is about), `created_at` |
+| `dm_keys` | Student and place pair | `listing_id`, `student_id` (primary key together), `thread_id` (unique). Keeps it to one chat per student per place |
 
 `010_tenant_groups.sql` also allows at most one `group` thread per listing (a partial unique index), so two deals agreed at the same moment end up in the same group.
 
 A `photo` message keeps no file of its own: its `data` is `{ "publicId", "width", "height" }`, naming a private ("authenticated") file at Cloudinary in `dormnamo/chats/<thread id>/`. Deleting a chat or its sender deletes the row; `npm run sweep-photos` then removes the file.
 
 Message text is stored as written, not encrypted: anyone with access to the database can read it. The site itself shows a chat only to its members, and to an admin only once a member has reported it.
+
+## Blocks (`015_blocks.sql`)
+
+| Table | One row per | Key columns |
+| --- | --- | --- |
+| `blocks` | One person blocking another | `blocker_id`, `blocked_id`, `created_at`. Primary key is the pair; nobody blocks themselves. Indexed on `blocked_id` too |
+
+A block closes every direct chat between the two, both ways (`closedFor` in `messages.js`). Deleting either account deletes the row.
+
+## `reports` (`009_reports.sql`, `014`)
+
+One row per report a signed-in person makes about a live listing, a chat they are in, or a tenant review.
+
+| Column | Rule | Meaning |
+| --- | --- | --- |
+| `reporter_id` | `NOT NULL`, points at `user."id"` | Who reported it. Never shown to the listing's owner |
+| `listing_id`, `thread_id`, `review_id` | Exactly one is set (`reports_one_target`, from `014`) | What was reported |
+| `reason` | One of `scam`, `wrong_info`, `unavailable`, `harassment`, `other` | The server decides which fit which target |
+| `note` | 1 to 500 characters | The reporter's own words, optional |
+| `status` | `open`, `closed` or `actioned`, defaults to `open` | `actioned`: an admin took the listing or review down, or suspended someone |
+| `created_at` | `NOT NULL`, defaults to now | When it was sent. Also counts the 10-a-day limit |
+| `resolved_at`, `resolved_by` | `resolved_by` goes empty if that admin is deleted | When and which admin decided |
+
+Three partial unique indexes (`reports_one_open_listing`, `_thread`, `_review`) allow one *open* report per person per thing, so pressing Report twice adds nothing.
 
 ## Reviews and saves (`014_reviews_and_saves.sql`)
 
@@ -111,39 +147,10 @@ Message text is stored as written, not encrypted: anyone with access to the data
 
 Who may write a review (a student whose deal there was agreed) is the server's rule, not the database's. Deleting a place or an account deletes its reviews and saves. A taken-down review is kept, hidden, so the report about it still points at something.
 
-014 also adds `reports.review_id`, and replaces `reports_check` with `reports_one_target`: exactly one of `listing_id`, `thread_id`, `review_id` is set.
-
-## `reports` (`009_reports.sql`)
-
-One row per report a signed-in person makes about a listing or a chat they are in.
-
-| Column | Rule | Meaning |
-| --- | --- | --- |
-| `reporter_id` | `NOT NULL`, points at `user."id"` | Who reported it. Never shown to the listing's owner |
-| `listing_id`, `thread_id` | Exactly one is set | What was reported |
-| `reason` | One of `scam`, `wrong_info`, `unavailable`, `harassment`, `other` | The server decides which fit which target |
-| `note` | 1 to 500 characters | The reporter's own words, optional |
-| `status` | `open`, `closed` or `actioned` | `actioned` means the listing was taken down |
-| `resolved_at`, `resolved_by` | | When and which admin decided |
-
-Two partial unique indexes allow one *open* report per person per listing or chat, so pressing Report twice adds nothing.
-
-## Planned
-
-| Migration | Change |
-| --- | --- |
-| Later | `saved` |
+014 also adds `reports.review_id` (see `reports`).
 
 ## Rules for changing it
 
 1. Write a new numbered file in `server/sql/`. Never edit one that has run.
-2. Run it as the app user: `psql -U dormnamo -d dormnamo -h localhost -f server/sql/00N_name.sql`
-3. Update this file and, if the API changes, [api.md](api.md).
-
-## Blocks (`015_blocks.sql`)
-
-| Table | One row per | Key columns |
-| --- | --- | --- |
-| `blocks` | One person blocking another | `blocker_id`, `blocked_id`, `created_at`. Primary key is the pair; nobody blocks themselves. Indexed on `blocked_id` too |
-
-A block closes every direct chat between the two, both ways (`closedFor` in `messages.js`). Deleting either account deletes the row.
+2. Run it as the app user: `psql -U dormnamo -d dormnamo -h localhost -f server/sql/0NN_name.sql`
+3. Update this file, [schema.svg](schema.svg) and, if the API changes, [api.md](api.md).
