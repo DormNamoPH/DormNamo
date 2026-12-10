@@ -19,17 +19,17 @@ function read(key) {
 }
 
 // This browser's hearts. Old ones saved by name are matched to the built-in listings once,
-// then the old list is dropped.
+// then the old list is dropped, even an empty one, so no stray key is left behind.
 function loadLocal() {
   const ids = read(KEY).filter(Number.isInteger);
   const old = read(OLD_KEY);
-  if (!old.length) return ids;
-  const fromNames = HOUSES.filter((h) => old.includes(h.n)).map((h) => h.id);
   try {
     localStorage.removeItem(OLD_KEY);
   } catch {
     // storage blocked: it is read again next time, which is harmless
   }
+  if (!old.length) return ids;
+  const fromNames = HOUSES.filter((h) => old.includes(h.n)).map((h) => h.id);
   return [...new Set([...ids, ...fromNames])];
 }
 

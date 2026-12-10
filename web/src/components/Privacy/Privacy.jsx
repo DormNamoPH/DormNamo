@@ -9,7 +9,7 @@ import "./Privacy.css";
 // Act expects a way to reach whoever runs the site.
 // for now Ralph's own address; swap for a DormNamo project address once there is one
 const CONTACT = "ralphmichaelsolistan@gmail.com";
-const UPDATED = "9 December 2026";
+const UPDATED = "10 December 2026";
 
 export default function Privacy() {
   const title = useRef(null);
@@ -35,8 +35,20 @@ export default function Privacy() {
       <h2>What we keep</h2>
       <ul>
         <li>
-          <b>Your account:</b> your name, email address and whether you are a student or a landowner. Your password is
-          stored only as a hash, so nobody, us included, can read it.
+          <b>Your account:</b> you sign in with your Google account, and DormNamo has no passwords of its
+          own. Google tells us your name, your email address, that Google has checked it, and the address of your
+          Google photo. We keep those, and whether you are a student or a landowner, which you choose once when you
+          first sign in. We never see your Google password. Google also gives us keys that could read your Google
+          profile; we never use them, and we store them encrypted. Google knows you signed in to DormNamo, as with any
+          site you sign in to with Google.
+        </li>
+        <li>
+          <b>Your display name and profile picture:</b> the name starts as the one Google has and you can change it.
+          The picture is your Google photo, one you upload (stored by Cloudinary), or none, in which case your first
+          letter shows. The people you chat with see both. If you are a landowner, everyone sees them on your
+          listings. Reviews still show only your first name, with no picture. A Google photo is loaded from Google, so
+          Google sees the IP address of whoever views it; remove it or upload your own if you prefer. Removing or
+          replacing an uploaded picture deletes the file.
         </li>
         <li>
           <b>Places landowners list:</b> what the form asks for, including the contact number and the pin on the map.
@@ -127,10 +139,11 @@ export default function Privacy() {
 
       <h2>How long we keep it</h2>
       <p>
-        Until you ask us to remove it. A landowner can delete a listing at any time, which also deletes its photos, its reviews
+        Until you ask us to remove it, except photos sent in a chat: we delete those once the chat has had no new
+        message for 6 months, and the chat then shows "Photo expired". A landowner can delete a listing at any time, which also deletes its photos, its reviews
         and every chat about it, for the students in those chats too. Removing your account removes your listings and their photos, the messages
-        and chat photos you sent, your reviews, your saved rooms, your blocks and the reports you made. The photo files at Cloudinary go at our next clean-up,
-        which removes any file no listing or message uses.
+        and chat photos you sent, your reviews, your saved rooms, your profile picture, your blocks and the reports you made. The photo files at Cloudinary go at our next clean-up,
+        which removes any file no listing, message or account uses.
       </p>
 
       <h2>Your rights</h2>

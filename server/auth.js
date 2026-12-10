@@ -14,8 +14,29 @@ export const auth = betterAuth({
   // pages allowed to call the login routes: Vite in development, Hono itself in production
   trustedOrigins: ["http://localhost:5173", "http://localhost:8787"],
 
+  // No passwords: sign-up and sign-in with email are off, so a made-up address cannot make an account.
   emailAndPassword: {
-    enabled: true, // passwords must be 8 to 128 characters (Better Auth's default)
+    enabled: false,
+  },
+
+  // "Continue with Google", the only way in. Keys come from Google Cloud (see .env). Only on when
+  // both are set, so a copy of the project without them still starts (with nobody able to sign in).
+  socialProviders:
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            prompt: "select_account", // a shared laptop must not sign in as the last person
+          },
+        }
+      : {},
+
+  account: {
+    // Better Auth keeps Google's sign-in keys; we never use them, but at least they are not plain text.
+    // An old password account joins Google only once its email is marked verified (Better Auth's
+    // default): otherwise whoever typed that email first could share the account.
+    encryptOAuthTokens: true,
   },
 
   user: {
@@ -31,9 +52,16 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
+          // A new account starts as a student; the welcome step (account.js) sets the real role
+          // once. Google's photo is kept in `image` so that step can offer it.
           const role = user.role ?? "student";
+          // Any Google account, Gmail or not, as long as Google has checked its owner controls the
+          // email. A Google account can be made with any address, so this flag is what proves it.
+          if (!user.emailVerified) {
+            throw new APIError("FORBIDDEN", { message: "Verify your email with Google first.", code: "EMAIL_NOT_VERIFIED" });
+          }
           if (!SIGN_UP_ROLES.includes(role)) {
-            throw new APIError("BAD_REQUEST", { message: "Role must be student or owner." });
+            throw new APIError("BAD_REQUEST", { message: "Role must be student or owner.", code: "BAD_ROLE" });
           }
           return { data: { ...user, role } };
         },
@@ -57,7 +85,11 @@ export const auth = betterAuth({
             session.userId,
           ]);
           if (rows.length) {
-            throw new APIError("FORBIDDEN", { message: `This account is suspended: ${rows[0].suspended_reason}` });
+            // the code lets a Google sign-in, which ends on a redirect, say why it failed
+            throw new APIError("FORBIDDEN", {
+              message: `This account is suspended: ${rows[0].suspended_reason}`,
+              code: "ACCOUNT_SUSPENDED",
+            });
           }
           return { data: session };
         },

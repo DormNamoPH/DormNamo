@@ -10,7 +10,7 @@ The shape of the DormNamo database: its tables, their columns and the rules the 
 
 | Area | Tables | Migrations |
 | --- | --- | --- |
-| Accounts | `user`, `session`, `account`, `verification` | `004` (Better Auth), `013` (suspensions) |
+| Accounts | `user`, `session`, `account`, `verification` | `004` (Better Auth), `013` (suspensions), `016` (setup) |
 | Listings | `listings`, `listing_photos`, `saves` | `001`, `002`, `005` to `007`, `011`; `006` photos; `014` saves |
 | Map | `places`, `routes` | `012` |
 | Messages | `threads`, `thread_members`, `messages`, `dm_keys`, `blocks` | `008`, `010`, `015` |
@@ -82,11 +82,11 @@ Added by `012_nearby_places.sql`, for nearby places on a room page.
 
 ## Login tables (Better Auth)
 
-Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Better Auth reads and writes these itself; our code only reads `user` through `/api/me`. Their columns are `camelCase` in quotes (`"userId"`), Better Auth's own convention.
+Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Better Auth reads and writes these itself; our code reads `user` and writes only its own columns (below), plus `name`, `role` (once, at setup) and `image` through `account.js`. Their columns are `camelCase` in quotes (`"userId"`), Better Auth's own convention.
 
 | Table | One row per | Key columns |
 | --- | --- | --- |
-| `user` | Person with an account | `id`, `name`, `email` (unique), `role` (`student`, `owner` or `admin`), Better Auth's `emailVerified`, `image`, `createdAt`, `updatedAt`, and our `suspended_at`, `suspended_reason`, `suspended_by` (see below) |
+| `user` | Person with an account | `id`, `name`, `email` (unique), `role` (`student`, `owner` or `admin`), Better Auth's `emailVerified`, `image`, `createdAt`, `updatedAt`, and our `suspended_at`, `suspended_reason`, `suspended_by`, `onboarded_at`, `photo_public_id` (see below) |
 | `session` | Signed-in browser | `token` (in the login cookie), `expiresAt`, `userId` |
 | `account` | Way of signing in | `userId`, `providerId`, `password` (a hash, never the password itself) |
 | `verification` | Short-lived code | For email checks and password resets later |
@@ -94,6 +94,8 @@ Created by `server/sql/004_auth.sql`, which the Better Auth CLI generated. Bette
 Deleting a user deletes their sessions and accounts too (`ON DELETE CASCADE`).
 
 **Suspensions** (`013_suspensions.sql`) add three snake_case columns to `user`, written only by our own code (`reports.js`), never by Better Auth: `suspended_at` (`NULL` = not suspended), `suspended_reason` (3 to 300 characters, set exactly when `suspended_at` is) and `suspended_by` (the admin). `auth.js` refuses a new session for a suspended account, and suspending deletes the existing ones. A suspended owner's listings keep their `status`; the public queries skip them (`LIVE` in `listings.js`), so lifting the suspension brings them back unchanged.
+
+**Setup** (`016_user_setup.sql`): `onboarded_at` (`NULL` = the welcome step has not run; set once by `POST /api/me/setup`, which is the only time the role can change; every account that existed before 016 was marked set up) and `photo_public_id` (the uploaded profile picture at Cloudinary, `dormnamo/avatars/<userId>/...`, `NULL` when the picture is Google's or there is none). `image` holds the address the page shows: Google's photo, the Cloudinary one, or `NULL`.
 
 ## `listing_photos`
 
@@ -110,7 +112,7 @@ Owner photos, up to 5 per listing (`006_listing_photos.sql`). The files live on 
 
 `010_tenant_groups.sql` also allows at most one `group` thread per listing (a partial unique index), so two deals agreed at the same moment end up in the same group.
 
-A `photo` message keeps no file of its own: its `data` is `{ "publicId", "width", "height" }`, naming a private ("authenticated") file at Cloudinary in `dormnamo/chats/<thread id>/`. Deleting a chat or its sender deletes the row; `npm run sweep-photos` then removes the file.
+A `photo` message keeps no file of its own: its `data` is `{ "publicId", "width", "height" }`, naming a private ("authenticated") file at Cloudinary in `dormnamo/chats/<thread id>/`. Deleting a chat or its sender deletes the row; `npm run sweep-photos` then removes the file. Once a chat (`threads.updated_at`) has been quiet for 6 months, `npm run sweep-photos -- --delete` swaps `publicId` for `"expired": true` and deletes the file; the row stays.
 
 Message text is stored as written, not encrypted: anyone with access to the database can read it. The site itself shows a chat only to its members, and to an admin only once a member has reported it.
 

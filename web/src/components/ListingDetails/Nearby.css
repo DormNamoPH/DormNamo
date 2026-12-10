@@ -31,9 +31,8 @@
   background: var(--fill);
 }
 .nb-route-dot {
-  width: 14px;
-  height: 14px;
-  margin-top: 4px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--c);
   border: 2px solid var(--bg);
@@ -117,19 +116,48 @@
   opacity: 0.5;
   cursor: default;
 }
-.nb-chip-dot {
+.nb-chip-dot,
+.nb-route-dot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  display: grid;
+  place-items: center;
+}
+.nb-chip-dot {
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--c);
 }
+/* whole pixels: a percentage lands on half pixels and the icon blurs off-centre */
+.nb-chip-dot svg {
+  width: 12px;
+  height: 12px;
+}
+.nb-route-dot svg {
+  width: 14px;
+  height: 14px;
+}
+.nb-chip-dot svg,
+.nb-route-dot svg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a hidden kind: ring and icon in its colour, no fill */
 .nb-chip:not(.is-on) .nb-chip-dot {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--c);
 }
+.nb-chip:not(.is-on) .nb-chip-dot svg {
+  stroke: var(--c);
+}
 .nb-chip:disabled .nb-chip-dot {
   box-shadow: inset 0 0 0 2px var(--mute);
+}
+.nb-chip:disabled .nb-chip-dot svg {
+  stroke: var(--mute);
 }
 .nb-count {
   color: var(--mute);
@@ -188,4 +216,136 @@
   margin-top: 12px;
   color: var(--mute);
   font-size: var(--fs-14);
+}
+
+/* ---------- the full map: a floating panel over the blurred page (frame and blur from .pv) ---------- */
+.nb-mapwrap {
+  position: relative;
+}
+.nb-expand {
+  position: absolute;
+  z-index: 1; /* above the map, which is isolated in its own stack */
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  box-shadow: var(--shadow-menu);
+  cursor: pointer;
+}
+.nb-expand:hover {
+  background: var(--tint);
+}
+.nb-expand .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.nb-big {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  width: min(1240px, calc(100% - 32px));
+  height: min(860px, calc(100% - 48px));
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 24px 60px rgba(10, 47, 115, 0.28);
+}
+/* the map fills its side; PinMap's own box is 280px tall on the page */
+.nb-big-map,
+.nb-big-map .map {
+  height: 100%;
+  min-height: 0;
+}
+.nb-big-map .map-box {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.nb-big-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 18px 24px;
+  border-left: 1px solid var(--line);
+}
+.nb-big-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.nb-big .nb-big-h h2 {
+  margin: 0;
+  font-size: var(--fs-21);
+}
+.nb-big-side .nb-chips {
+  margin-top: 4px;
+}
+.nb-big-side .nb-chips-h {
+  display: none; /* the panel is narrow; the chips explain themselves */
+}
+.nb-big-side .nb-near-h {
+  margin: 18px 0 6px;
+}
+.nb-all {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nb-all button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-15);
+  text-align: left;
+  cursor: pointer;
+}
+.nb-all button:hover,
+.nb-all button.is-on {
+  background: var(--fill);
+}
+.nb-all-t {
+  display: grid;
+  min-width: 0;
+}
+.nb-all-t small {
+  color: var(--mute);
+  font-size: var(--fs-13);
+}
+
+/* a phone: map on top, the list scrolls under it */
+@media (max-width: 734px) {
+  .nb-big {
+    grid-template-columns: 1fr;
+    grid-template-rows: 45% minmax(0, 1fr);
+    width: calc(100% - 16px);
+    height: calc(100% - 24px);
+    border-radius: 16px;
+  }
+  .nb-big-side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 12px 20px;
+  }
 }

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
+import Avatar from "../Avatar/Avatar.jsx";
 import "./Header.css";
 
 const ROLE_NAME = { student: "Student", owner: "Landowner", admin: "Admin" };
 
 // `auth` comes from useAuth (who is signed in); `onAuth("signin" | "signup")` opens the login dialog,
-// `onReview()` opens the admin's queue. `route` says which tab is the current page.
-export default function Header({ auth, route, onAuth, onReview }) {
+// `onReview()` opens the admin's queue, `onProfile()` the Edit profile dialog. `route` says which tab is the current page.
+export default function Header({ auth, route, onAuth, onReview, onProfile }) {
   const onLandowners = route.name === "landowners";
   const onMessages = route.name === "messages";
   const onDiscover = route.name === "discover";
@@ -98,10 +99,14 @@ export default function Header({ auth, route, onAuth, onReview }) {
             onClick={() => setMenuOpen(!menuOpen)}
           >
             <Icon name="menu" />
-            {/* the avatar: your first letter once signed in, a person outline for guests */}
-            <span className={user ? "avatar" : "avatar is-guest"} aria-hidden="true">
-              {user ? user.name.trim().charAt(0).toUpperCase() : <Icon name="user" />}
-            </span>
+            {/* the avatar: your picture or first letter once signed in, a person outline for guests */}
+            {user ? (
+              <Avatar name={user.name} image={user.image} size="sm" />
+            ) : (
+              <span className="avatar is-guest" aria-hidden="true">
+                <Icon name="user" />
+              </span>
+            )}
           </button>
           {/* a click on any link closes the menu */}
           <nav ref={menuRef} className="menu" id="menu" aria-label="Site" hidden={!menuOpen} onClick={(e) => e.target.closest("a") && setMenuOpen(false)}>
@@ -184,6 +189,14 @@ export default function Header({ auth, route, onAuth, onReview }) {
               {user && (
                 <>
                   <li className="menu-gap" aria-hidden="true" />
+                  {user.setUp && (
+                    <li>
+                      <button type="button" onClick={() => pick(onProfile)}>
+                        <Icon name="user" />
+                        Edit profile
+                      </button>
+                    </li>
+                  )}
                   <li>
                     <button type="button" onClick={() => pick(auth.signOut, true)}>
                       <Icon name="signout" />

@@ -29,6 +29,7 @@ function fromApi(row) {
     cm: row.canMessage ?? false, // a landowner on DormNamo answers messages about it
     sv: row.savedCount ?? 0, // students who saved it (popularity, never quality)
     tr: row.tenantRating ?? null, // { avg, count } from verified tenants, kept apart from Google's
+    ow: row.owner ?? null, // { name, image } of the landowner who listed it; null for imported places
   };
 }
 

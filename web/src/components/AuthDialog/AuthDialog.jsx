@@ -1,47 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
+import { AUTH_RETURN_ERROR } from "../../lib/authReturn.js";
 import "./AuthDialog.css";
 
 const TEXT = {
   signup: {
     title: "Create your account",
-    lead: "Save rooms and pick up where you left off, on any phone or computer.",
-    button: "Create account",
-    busy: "Creating account…",
-    switchAsk: "Already have an account?",
-    switchTo: "Sign in",
+    lead: "Save rooms and pick up where you left off, on any phone or computer. Then choose how you use DormNamo, your name and a photo.",
   },
   signin: {
     title: "Sign in",
-    lead: "Welcome back. Sign in to see your saved rooms.",
-    button: "Sign in",
-    busy: "Signing in…",
-    switchAsk: "New to DormNamo?",
-    switchTo: "Create an account",
+    lead: "Welcome back. Sign in with your Google account to see your saved rooms.",
   },
 };
 
-// Landowners can rent too, so two choices cover everyone. The role only unlocks listing a place.
-const ROLES = [
-  { value: "student", title: "Find a room", note: "Student or tenant" },
-  { value: "owner", title: "List my place", note: "Landowner. You can rent too" },
-];
-
 // Sign in and Create account in one native <dialog>. `mode` is "signin", "signup" or null (closed).
-// `startRole` is the role Create account starts on: "owner" when opened from a landowner button,
-// so a landowner who does not notice the choice still gets an account that can list.
-export default function AuthDialog({ mode, startRole = "student", onMode, onClose, auth }) {
+// Both are the same Google button: Google says whether the account is new, and a new one is set
+// up afterwards (components/Setup). `startRole` "owner" (from a landowner button) only pre-picks
+// "List my place" there.
+export default function AuthDialog({ mode, startRole = "student", onClose, auth }) {
   const dialogRef = useRef(null);
-  const [form, setForm] = useState({ name: "", email: "", password: "", role: "student" });
-  // Each time the dialog opens (or switches mode), start the role choice where the opener asked.
-  // Done while rendering, not in an effect, so the right choice shows on the very first frame.
-  const [openedAs, setOpenedAs] = useState(null);
-  if (mode !== openedAs) {
-    setOpenedAs(mode);
-    if (mode === "signup") setForm((f) => ({ ...f, role: startRole }));
-  }
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(AUTH_RETURN_ERROR ?? ""); // a failed Google sign-in shows here
   const [busy, setBusy] = useState(false);
   const t = TEXT[mode ?? "signin"];
 
@@ -51,32 +30,19 @@ export default function AuthDialog({ mode, startRole = "student", onMode, onClos
     if (!mode && dialog.open) dialog.close();
   }, [mode]);
 
-  // switching between Sign in and Create account starts with no old error showing
-  function switchMode() {
-    setError("");
-    onMode(mode === "signup" ? "signin" : "signup");
-  }
-
   function handleClose() {
     setError("");
     onClose();
   }
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
-
-  async function submit(e) {
-    e.preventDefault();
+  async function google() {
     setBusy(true);
     setError("");
     try {
-      if (mode === "signup") await auth.signUp(form);
-      else await auth.signIn(form);
-      setForm({ name: "", email: "", password: "", role: "student" }); // never keep a password around
-      dialogRef.current.close();
+      await auth.signInWithGoogle(startRole === "owner" ? "owner" : null);
     } catch (err) {
       setError(err.message);
-    } finally {
-      setBusy(false);
+      setBusy(false); // only on failure: on success the page is already on its way to Google
     }
   }
 
@@ -89,88 +55,39 @@ export default function AuthDialog({ mode, startRole = "student", onMode, onClos
         <Icon name="close" />
       </button>
 
-      <form className="auth-body" onSubmit={submit}>
+      <div className="auth-body">
         <span className="auth-mark" aria-hidden="true">
           <Icon name="home" />
         </span>
         <h2 id="authTitle">{t.title}</h2>
         <p className="auth-lead">{t.lead}</p>
 
-        {mode === "signup" && (
-          <>
-            <label className="auth-field">
-              <span>Name</span>
-              <input value={form.name} onChange={set("name")} autoComplete="name" required maxLength={80} />
-            </label>
-
-            <fieldset className="auth-roles">
-              <legend>I'm here to</legend>
-              <div className="auth-role-row">
-                {ROLES.map((r) => (
-                  <label key={r.value} className="auth-role">
-                    <input type="radio" name="role" value={r.value} checked={form.role === r.value} onChange={set("role")} />
-                    <strong>{r.title}</strong>
-                    <small>{r.note}</small>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </>
-        )}
-
-        <label className="auth-field">
-          <span>Email</span>
-          <input type="email" value={form.email} onChange={set("email")} autoComplete="email" required />
-        </label>
-
-        <label className="auth-field">
-          <span>Password</span>
-          <span className="auth-pass">
-            <input
-              type={showPassword ? "text" : "password"}
-              value={form.password}
-              onChange={set("password")}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              required
-              minLength={mode === "signup" ? 8 : undefined}
-              maxLength={128}
-              aria-describedby={mode === "signup" ? "passHint" : undefined}
-            />
-            <button
-              type="button"
-              className="auth-eye"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              <Icon name={showPassword ? "eyeOff" : "eye"} />
-            </button>
-          </span>
-          {mode === "signup" && (
-            <small className="auth-hint" id="passHint">
-              At least 8 characters.
-            </small>
-          )}
-        </label>
-
         <p className="auth-error" role="alert">
           {error}
         </p>
 
-        <button className="auth-go" type="submit" disabled={busy}>
-          {busy ? t.busy : t.button}
+        <button className="auth-google" type="button" onClick={google} disabled={busy}>
+          <GoogleMark />
+          {busy ? "Opening Google…" : "Continue with Google"}
         </button>
+        <p className="auth-switch">New or returning, it is the same button.</p>
 
-        <p className="auth-switch">
-          {t.switchAsk}{" "}
-          <button type="button" className="auth-link" onClick={switchMode}>
-            {t.switchTo}
-          </button>
-        </p>
         <button type="button" className="auth-link auth-guest" onClick={() => dialogRef.current.close()}>
           Continue as guest (saved on this device only)
         </button>
-      </form>
+      </div>
     </dialog>
+  );
+}
+
+// Google's own "G" in its four colours, as their sign-in branding rules ask.
+function GoogleMark() {
+  return (
+    <svg className="auth-g" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
   );
 }

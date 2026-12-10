@@ -197,11 +197,11 @@ messages.get("/api/threads", async (c) => {
     const { rows } = await db.query(
       `select t.id, t.kind, t.status, t.updated_at, me.role as my_role,
               l.id as listing_id, l.name as listing_name, l.rent, l.area, l.type,
-              other.name as other_name, other.role as other_role,
+              other.name as other_name, other.role as other_role, other.image as other_image,
               other.suspended, other.i_blocked, other.they_blocked,
               -- a group: everyone in it, landowner first
               case when t.kind = 'group' then
-                (select json_agg(json_build_object('name', u.name, 'role', gm.role) order by gm.role = 'owner' desc, u.name)
+                (select json_agg(json_build_object('name', u.name, 'role', gm.role, 'image', u.image) order by gm.role = 'owner' desc, u.name)
                    from thread_members gm join "user" u on u.id = gm.user_id where gm.thread_id = t.id)
               end as members,
               -- a direct chat: the place's group, when I am in it (the deal was agreed)
@@ -219,7 +219,7 @@ messages.get("/api/threads", async (c) => {
          join threads t on t.id = me.thread_id
          join listings l on l.id = t.listing_id
          -- the other person of a direct chat; a group has many, so none here
-         left join lateral (select u.name, om.role, ${CLOSED_SQL("$1")}
+         left join lateral (select u.name, u.image, om.role, ${CLOSED_SQL("$1")}
                               from thread_members om join "user" u on u.id = om.user_id
                              where om.thread_id = t.id and om.user_id <> $1 and t.kind = 'dm' limit 1) other on true
          -- the newest message this person may see: a group from when they joined
@@ -242,10 +242,10 @@ messages.get("/api/threads", async (c) => {
         updatedAt: r.updated_at,
         unread: r.unread,
         // first name only: the list is a glance, and nobody's email ever reaches the page
-        other: r.other_name ? { name: r.other_name, role: r.other_role } : null,
+        other: r.other_name ? { name: r.other_name, role: r.other_role, image: r.other_image } : null,
         // a direct chat: why it is read-only, or null (see closedFor)
         closed: r.other_name ? whyClosed(r) : null,
-        members: r.members ?? null, // a group only: [{ name, role }]
+        members: r.members ?? null, // a group only: [{ name, role, image }]
         groupId: r.group_id ?? null, // a direct chat only: its place's group, once agreed
         listing: {
           id: r.listing_id,

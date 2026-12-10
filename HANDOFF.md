@@ -6,16 +6,9 @@ file does not say.
 
 ## State
 
-Branch `revamp`. Last commit `583d0ba` (schema doc and diagram for migrations 001 to 015). Maps,
-suspension, blocking, reviews and the home page map are all committed.
-
-**Not committed yet:** Discover. New files `web/src/components/Discover/` (`Discover.jsx`,
-`Discover.css`, `Prefs.jsx`), `web/src/hooks/useDiscover.js`, `web/src/lib/match.js`; changes to
-`App.jsx`, `Header.jsx` (the Discover tab is a real link now), `Icon.jsx` (`sliders`, `undo`),
-`useRoute.js` (`#/discover`), `Privacy.jsx` (preferences and hidden rooms stay in the browser),
-`CLAUDE.md` and this file. Ralph asks before anything is committed; a fitting message is "Add
-Discover: a vertical feed of rooms ranked by match". No migration: Discover stores nothing on the
-server (a Save is the existing heart).
+Branch `revamp`. Last commit `0fc48e6` (Discover). Maps, suspension, blocking, reviews, the home
+page map and Discover are all committed. No migration for Discover: it stores nothing on the server
+(a Save is the existing heart).
 
 Migrations `001` to `015` have run. Ralph runs each new one with `psql` and says "done".
 
@@ -23,7 +16,27 @@ Database (as of 9 Dec, recounted at the end of the session): 2 real accounts (1 
 13 published listings and no drafts, 1 listing pinned, none owned, 494 places, 12 saved routes. Cloudinary
 keys checked with `npm run sweep-photos`: both folders empty. Lint and build pass.
 
-## What was built this session: Discover
+## Built 10 Dec 2026, not committed: Google-only sign-in and the welcome step
+
+- **Google only.** Email and password are off (`auth.js`). Any Google account whose email Google
+  verified may sign in (Ralph first wanted Gmail only, then chose all Google accounts). Better Auth
+  carries no role through Google any more.
+- **Welcome step** (`components/Setup`, `server/account.js`, migration `016_user_setup.sql`): a new
+  account sees only this until it picks a role (once, locked after), a display name and a picture
+  (Google's, uploaded to `dormnamo/avatars/<userId>`, or none). A landowner button pre-picks the role
+  through `sessionStorage` `dn2:role-hint`. Edit profile in the header menu changes name and picture.
+- **Where faces show:** header, chats (direct chats show the other person), and "Listed by" on a
+  landowner's room page (`owner` on each listing). Never on reviews.
+- **Failed sign-ins** come back as `/?error=<code>`; `lib/authReturn.js` shows fixed text per code and
+  never the URL's description (a crafted link could otherwise write in the dialog).
+- **Tested:** lint, build, the dialog, welcome step and Edit profile at 360 to 1440 px (with `/api/me`
+  faked), the email routes refused, the new routes refuse guests and `role: "admin"`. **Not tested
+  yet:** a real Google sign-in end to end (Ralph's first attempt never came back from Google: check
+  Test users and the redirect URI), a real upload to `dormnamo/avatars`.
+- `landownerralph@gmail.com` (an old test account, not a real Gmail) was deleted. Ralph's admin
+  account had `emailVerified` set to true by hand so its Google sign-in joins it.
+
+## What was built on 9 Dec: Discover
 
 `#/discover`, the Discover tab in the header. How it works is in `CLAUDE.md` (the Discover line);
 what follows is the why and the details that are not obvious from the code.
@@ -65,12 +78,13 @@ heart filled.
   Discover and Messages; it now lists the four tab-bar places in the same order, with `aria-current`
   on the current one. Checked by `menu.cjs` (54 checks, 390 / 360 / 1440 px) in
   `C:\Users\ralph\AppData\Local\Temp\claude\7463dc119886ab48\68fee261-63d2-44ee-903f-681cd77154d9\scratchpad\`.
-- [ ] **A guest on Messages, on a phone, is not asked to sign in.** Below 734 px with no chat open only
-  the list shows, and a guest's empty list says "No conversations yet · Browse rooms"; the sign-in
-  prompt lives in the chat column, which is hidden. Wider screens show it. Not fixed yet.
-- [ ] Not tested on Safari or Firefox. Scroll snap, `mask-image` and `backdrop-filter` are supported;
-  `scrollend` is new, which is why the 600 ms fallback exists.
-- [ ] Not committed (see State).
+- [x] **A guest on Messages, on a phone, is asked to sign in** (10 Dec 2026). A guest gets the
+  `is-open` layout, so a phone shows the sign-in pane instead of an empty list. Wider screens unchanged.
+- [x] Tested 10 Dec 2026 in Playwright's Chromium, Firefox and WebKit (Safari's engine) at 360, 390,
+  1024 and 1440 px: home, map view, a room page, Discover (Not for me, Undo, arrow key), Messages as
+  a guest, privacy. No page errors, no sideways scroll. Not tried on a real iPhone; touch swipes and
+  `scrollend` there are still unchecked.
+- [x] Committed in `0fc48e6`.
 
 ## Built earlier (committed)
 
@@ -123,6 +137,10 @@ that a suspension reason is kept and shown to the person.
 
 ## Waiting on Ralph
 
+- **Run migration 016** (`psql -U dormnamo -d dormnamo -h localhost -f server/sql/016_user_setup.sql`).
+  Until it runs, `/api/me` fails for anyone signed in, so the site treats them as a guest.
+- **Finish one Google sign-in** as admin, then one new account through the welcome step.
+
 - **The 13 listing pins.** None of the imported places are on OpenStreetMap. Sign in as admin,
   Landowners, each one says "No pin on the map yet". Do not copy coordinates from Google Maps.
 - **Privacy contact.** Set to Ralph's Gmail for now; swap it for a DormNamo project address before
@@ -143,6 +161,9 @@ Ralph's original list of pages, checked against the code.
 - [x] Photo gallery, description, price, "I'm interested · Message", report button
 - [x] Room page map and pin picker
 - [x] Nearby places with walking routes
+- [x] Nearby places as icon pins (one icon per kind in `lib/nearby.js`), and a "Full map" dialog
+  (10 Dec 2026, not committed): big map, chips, route card and every place nearest first, over the
+  blurred page (reuses `.pv` from the photo viewer). A pin or a place in the list opens it too
 - [ ] Pin the 13 imported places (Ralph)
 - [x] Map of all listings on the home page: a List / Map switch beside Sort (`components/RoomsMap`),
   price chips for pinned results, a note counting the unpinned ones. Fills in as places get pins
@@ -171,8 +192,9 @@ Ralph's original list of pages, checked against the code.
 - [x] Phase 4: photos (private, signed Cloudinary addresses) and a small emoji picker (hidden on phones)
 - [x] Chat photos stored smaller: 1280 px, JPEG 0.75, capped by Cloudinary too (a signed incoming
   transformation); the bubble loads one 640 px copy, "full size" is the stored file
-- [ ] Delete chat photos some months after a chat's last message (with deploy prep: needs a scheduler
-  and a line on the privacy page)
+- [x] Chat photos expire 6 months after a chat's last message (Ralph's choice, 10 Dec 2026):
+  `npm run sweep-photos -- --delete` marks them `expired` and deletes the files; the chat shows
+  "Photo expired"; the privacy page says so. Still nothing runs it on a schedule (see below)
 
 **Gaps and routine**
 - [x] Cloudinary cleanup, privacy notice, distances from every school, school names checked
@@ -182,15 +204,16 @@ Ralph's original list of pages, checked against the code.
   nothing runs them on a schedule
 - [x] The 10-reports-a-day limit: tested 9 Dec 2026 (rolling 24 h, all kinds together, the dialog says so).
   Counted before the insert, so a burst could in theory let one or two extra through; not worth a lock
-- [ ] Before deploy: `NODE_ENV=production` (without it Better Auth has no brute-force limit), HTTPS,
-  a strong admin password
+- [ ] Before deploy: `NODE_ENV=production`, HTTPS, 2-step verification on the admin's Google account
+  (sign-in is Google only since 10 Dec 2026), the real domain in the Google OAuth client (origin and
+  `/api/auth/callback/google`) and the Google app published out of Testing
 - [ ] Also before deploy (found 9 Dec 2026, not built): `trustedOrigins` in `auth.js` lists only localhost,
   so sign-in fails on a real domain (read it from `.env`); no `start` script (`node index.js` with
   `NODE_ENV=production`); `secureHeaders` from Hono; rate limits behind the host's proxy need the real
   client IP; one `npm run monthly` for `fetch-places`, `sweep-photos` and photo expiry. Host not chosen
   (Railway suggested).
 
-**Suggested order:** commit Discover (the phone menu is done), then Ralph's pins. Deploy is parked until Ralph decides to go live.
+**Suggested order:** Ralph's pins, then a look on a real iPhone. Deploy is parked until Ralph decides to go live.
 
 ## Tests
 

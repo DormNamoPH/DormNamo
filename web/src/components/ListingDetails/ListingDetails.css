@@ -201,6 +201,20 @@
   background: var(--bg);
   box-shadow: var(--shadow-pill);
 }
+/* who listed it, under the price */
+.ld-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  font-size: var(--fs-15);
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.ld-owner b {
+  color: var(--ink);
+}
+
 .ld-card-note {
   margin: 12px 0 0;
   font-size: var(--fs-13);

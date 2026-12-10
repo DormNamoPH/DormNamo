@@ -83,6 +83,7 @@ Listings waiting to be checked (`pending`) are not here. Their owner sees them t
 | `canMessage` | boolean | A landowner on DormNamo answers messages about it. `false` for the places taken from Google Maps. The owner's id is never sent |
 | `savedCount` | integer | How many students saved it (`saves`). A count only; who saved it is never sent |
 | `tenantRating` | object or `null` | `{ "avg": 4.3, "count": 3 }` from verified tenants' reviews anyone can see. `null` with no reviews. Never mixed with `rating` |
+| `owner` | object or `null` | `{ "name", "image" }`: the landowner's display name and picture (`image` may be `null`). `null` for places taken from Google Maps. Never their id or email |
 
 - **An empty list** is `[]` with status `200`, not an error.
 - **503** `{ "error": "Database is not answering." }`
@@ -374,7 +375,7 @@ The messages of one chat, oldest first (up to 500). `?after=<id>` returns only n
 - `interest`: the card that opens a chat. `data`: `{ "listingId", "name" }`.
 - `offer`: `body` is the note (may be empty). `data`: `{ "rent": 3000, "moveIn": "2027-01-04", "status": "open", "replaces": null }`. `status` is `open`, `accepted`, `declined`, `withdrawn`, `replaced` or `cancelled` (accepted, then the deal was cancelled). `replaces` is the id of the offer it countered, or `null`.
 - `system`: a line about the deal, written by the server ("Maria accepted the offer: ..."). `data`: `{ "offerId", "outcome" }`.
-- `photo`: `body` is empty. `data`: `{ "url", "full", "width", "height" }`. `url` (640 px wide, for the bubble) and `full` (the stored file, at most 1280 px) are signed Cloudinary addresses; `null` when Cloudinary is not set up. The file's name is never sent.
+- `photo`: `body` is empty. `data`: `{ "url", "full", "width", "height", "expired" }`. `expired` is `true` once the file has been deleted, 6 months after the chat's last message (`npm run sweep-photos -- --delete`); `url` and `full` are then `null`. `url` (640 px wide, for the bubble) and `full` (the stored file, at most 1280 px) are signed Cloudinary addresses; `null` when Cloudinary is not set up. The file's name is never sent.
 
 An offer's `status` is current when the message is fetched, but `?after=` only returns new messages, so an offer already on the page never changes there. Read its status from what came after it instead: a `system` message whose `offerId` names it, or an `offer` that `replaces` it. `web/src/lib/offers.js` does this.
 
@@ -490,7 +491,7 @@ Admins only. The open reports, oldest first (up to 200).
 }]
 ```
 
-Exactly one of `listing` and `chat` is set. `messages` is the chat's last 100, oldest first. A `photo` message carries `photo`: `{ "url", "full", "width", "height" }`, signed as in the chat; every other kind has `null`. Names only, never emails.
+Exactly one of `listing` and `chat` is set. `messages` is the chat's last 100, oldest first. A `photo` message carries `photo`: `{ "url", "full", "width", "height", "expired" }`, signed as in the chat; every other kind has `null`. Names only, never emails.
 
 - **401:** not signed in. **403:** not an admin.
 
@@ -534,52 +535,80 @@ Handled by Better Auth under `/api/auth/*`. Signing in sets an `httpOnly` cookie
 
 Better Auth's own routes reply to errors with `{ "code": "...", "message": "..." }` instead of `{ "error": "..." }`. Show `message` to the person.
 
-### POST /api/auth/sign-up/email
+### Email and password: off
 
-Creates an account and signs it in.
+Accounts are Google only (any Google account whose email Google has verified), so a made-up email cannot make an account. `POST /api/auth/sign-up/email` answers `400` `EMAIL_PASSWORD_SIGN_UP_DISABLED` and `POST /api/auth/sign-in/email` answers `400` `EMAIL_PASSWORD_DISABLED` (tested). Accounts made with a password before this keep their row; they get in through Google once their email is marked verified (see the Google section).
+
+Better Auth's own `POST /api/auth/update-user` refuses a role change (`400` "Role cannot be changed."). The page changes the name through `PATCH /api/me` instead (see "Your account").
+
+### POST /api/auth/sign-in/social (Google)
+
+"Continue with Google", the only way to sign up or sign in. Any Google account works (Gmail, school or work, or one made with another address), as long as Google reports its email as verified. Only on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are in `server/.env`. The Google side (OAuth client, redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google`) is set up in Google Cloud.
 
 - **Who:** anyone.
 - **Input (JSON):**
 
 | Key | Type | Rule |
 | --- | --- | --- |
-| `name` | string | Required |
-| `email` | string | Required, a valid email, not already used |
-| `password` | string | Required, 8 to 128 characters |
-| `role` | string | `"student"` or `"owner"`; `"student"` if left out. `"admin"` is refused |
+| `provider` | string | `"google"` |
+| `callbackURL` | string | Where to land after a good sign-in. Must be on a `trustedOrigins` origin |
+| `errorCallbackURL` | string | Where to land after a failed one; Better Auth adds `?error=<code>` |
+| `disableRedirect` | boolean | `true`: the page goes to Google itself |
 
-- **200:** `{ "token": "...", "user": { "id", "name", "email", "role", ... } }` and the login cookie.
-- **Errors** (tested):
+- **200:** `{ "url": "https://accounts.google.com/...", "redirect": false }`. The page goes to `url`; Google sends the person to `/api/auth/callback/google`, which sets the login cookie and redirects to `callbackURL`. A new account is made as a `student` with `onboarded_at` empty; the welcome step (`POST /api/me/setup`) then sets its real role and name.
+- **Errors** arrive on `errorCallbackURL` as `?error=<code>` (and an `error_description` the page ignores, because anyone can write a link with any text in it). The page shows a fixed message per code (`web/src/lib/authReturn.js`):
 
-| Status | `message` | When |
-| --- | --- | --- |
-| `422` | User already exists. Use another email. | Email already used |
-| `400` | Password too short | Under 8 characters |
-| `400` | Role must be student or owner. | Any other role, including `"admin"` |
-| `403` | Invalid origin | The request came from a page not in `trustedOrigins` |
+| `error` | When |
+| --- | --- |
+| `EMAIL_NOT_VERIFIED` | A new account whose email Google has not verified |
+| `account_not_linked` | The email belongs to an account made with a password before Google-only, whose email is not marked verified. An admin moves it by setting `"emailVerified" = true` on that user after checking it is really theirs; the next Google sign-in then joins it |
+| `ACCOUNT_SUSPENDED` | The account is suspended |
+| `access_denied` | The person cancelled at Google |
+| anything else | Shown as a general failure |
 
-A signed-in user can change their name with `POST /api/auth/update-user`, but not their role: that returns `400` "Role cannot be changed."
-
-### POST /api/auth/sign-in/email
-
-- **Who:** anyone.
-- **Input (JSON):** `email`, `password`.
-- **200:** the user and the login cookie.
-- **401:** wrong email or password. The message never says which one was wrong.
+A Google account stores the name, the email (marked verified) and the address of the Google photo in `image`. Google's tokens go in `account`, encrypted (`encryptOAuthTokens`).
 
 ### POST /api/auth/sign-out
 
 - **Who:** signed-in user.
 - **200:** `{ "success": true }`; the cookie is cleared.
 
+## Your account
+
+Routes in `server/account.js`. All need a signed-in user (`401` "Sign in first." otherwise) except `GET /api/me`. Every success answers with the account as it is now, `{ "user": ... }`, in the shape below.
+
 ### GET /api/me
 
 Who is signed in. The page calls this when it loads.
 
 - **Who:** anyone.
-- **200:** `{ "user": { "id": "...", "name": "Ana", "email": "ana@example.com", "role": "student" } }`
+- **200:** `{ "user": { "id": "...", "name": "Ana", "email": "ana@example.com", "role": "student", "image": "https://..." | null, "setUp": true } }`. `setUp` false means the welcome step has not run: the page shows only that until it has.
 - **200, signed out:** `{ "user": null }`. Being signed out is not an error.
 - **503:** `{ "error": "Database is not answering." }`
+
+### POST /api/me/setup
+
+The welcome step after a first Google sign-in. Works once.
+
+- **Input (JSON):** `role` (`"student"` or `"owner"`), `name` (2 to 60 characters, trimmed).
+- **200:** the account, `setUp` true. An `admin` keeps that role whatever `role` says.
+- **409:** "This account is already set up." The role never changes after this.
+- **400:** a field fails its rule, e.g. "name: At least 2 characters."
+
+### PATCH /api/me
+
+- **Input (JSON):** `name` only (same rule). Any other key is refused, so the role cannot change here.
+- **200:** the account.
+
+### Profile picture
+
+Uploaded straight from the browser to Cloudinary, like listing photos (`web/src/lib/upload.js` with base `/api/me`). The file goes in `dormnamo/avatars/<userId>`, public, shrunk to 512 px on arrival (a signed incoming transformation). Shown as a 256 px face crop.
+
+- **POST /api/me/photo-signature:** `{ cloudName, apiKey, timestamp, folder, transformation, signature }`. `503` "Photos are not set up yet." without Cloudinary keys.
+- **POST /api/me/photos:** Cloudinary's answer (`publicId`, `version`, `signature`, `width`, `height`). Checked like a listing photo: the signature against our secret (`400` "Cloudinary did not sign that picture.") and the folder (`400` "That picture belongs to someone else."). **201:** the account, `image` now the Cloudinary address. A previously uploaded picture is deleted at Cloudinary.
+- **DELETE /api/me/photo:** no picture (`image` null, initials show). An uploaded one is deleted at Cloudinary. **200:** the account.
+
+The picture (`image`) is Google's, an uploaded one, or null. Who sees it: the people in a chat (`other.image` and `members[].image` in `GET /api/threads`) and, for a landowner, everyone on their listings (`owner` in `GET /api/listings`). Never on reviews.
 
 ## Reviews
 

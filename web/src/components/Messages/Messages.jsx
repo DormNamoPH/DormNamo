@@ -9,6 +9,7 @@ import { OfferCard, OfferForm } from "./Offer.jsx";
 import Emoji from "./Emoji.jsx";
 import { KINDS } from "../../lib/upload.js";
 import { moveInText, offerStatus } from "../../lib/offers.js";
+import Avatar from "../Avatar/Avatar.jsx";
 import "./Messages.css";
 
 // The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
@@ -65,13 +66,8 @@ function preview(t) {
 const chatName = (t) => (t.kind === "group" ? t.listing.name : (t.other?.name ?? t.listing.name));
 const memberCount = (t) => `${t.members?.length ?? 0} ${t.members?.length === 1 ? "member" : "members"}`;
 
-function Avatar({ name }) {
-  return (
-    <span className="mx-av" aria-hidden="true">
-      {(name || "?").trim().charAt(0).toUpperCase()}
-    </span>
-  );
-}
+// A direct chat shows the other person's picture; a group, which has many, shows its first letter.
+const chatImage = (t) => (t?.kind === "dm" ? (t.other?.image ?? null) : null);
 
 export default function Messages({ user, threadId, onAuth, threads, chat }) {
   const [filter, setFilter] = useState("all");
@@ -88,7 +84,8 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
 
   return (
     <section className="mx" aria-label="Messages">
-      <div className={threadId ? "mx-grid is-open" : "mx-grid"}>
+      {/* A phone shows one pane; a guest's should be the sign-in prompt, not an empty list. */}
+      <div className={threadId || !user ? "mx-grid is-open" : "mx-grid"}>
         <aside className="mx-side" aria-label="Conversations">
           <div className="mx-side-h">
             <h1>Messages</h1>
@@ -105,7 +102,7 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
             {user && !threads.ready && <p className="mx-none">Loading…</p>}
             {shown.map((t) => (
               <a key={t.id} className="mx-item" href={`#/messages/${t.id}`} aria-current={t.id === threadId ? "true" : undefined}>
-                <Avatar name={chatName(t)} />
+                <Avatar name={chatName(t)} image={chatImage(t)} />
                 <span className="mx-it">
                   <span className="mx-it-h">
                     <b>{chatName(t)}</b>
@@ -324,7 +321,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
         <a className="mx-back" href="#/messages" aria-label="Back to conversations">
           <Icon name="chevron" />
         </a>
-        <Avatar name={t ? chatName(t) : ""} />
+        <Avatar name={t ? chatName(t) : ""} image={chatImage(t)} />
         <div className="mx-h-t">
           <b>{t ? chatName(t) : "Conversation"}</b>
           {isGroup ? <small>Tenants' group · {memberCount(t)}</small> : t?.other && <small>{ROLE[t.other.role]}</small>}
@@ -473,7 +470,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
                         <span className="visually-hidden"> (opens larger in a new tab)</span>
                       </a>
                     ) : (
-                      <p className="mx-bub mx-bub-gone">Photo unavailable</p>
+                      <p className="mx-bub mx-bub-gone">{m.data?.expired ? "Photo expired" : "Photo unavailable"}</p>
                     )
                   ) : (
                     <p className="mx-bub">{m.body}</p>

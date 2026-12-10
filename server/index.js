@@ -9,6 +9,7 @@ import { messages } from "./messages.js";
 import { reports } from "./reports.js";
 import { places } from "./places.js";
 import { reviews } from "./reviews.js";
+import { account } from "./account.js";
 
 const app = new Hono();
 
@@ -29,17 +30,8 @@ app.get("/api/health", async (c) => {
 // Logins: sign up, sign in, sign out and the rest, all handled by Better Auth.
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-// Who is signed in? The page asks this on load to show "Sign in" or the user's name.
-app.get("/api/me", async (c) => {
-  try {
-    const session = await auth.api.getSession({ headers: c.req.raw.headers });
-    if (!session) return c.json({ user: null });
-    const { id, name, email, role } = session.user; // only what the page needs
-    return c.json({ user: { id, name, email, role } });
-  } catch {
-    return c.json({ error: "Database is not answering." }, 503);
-  }
-});
+// Who is signed in, the welcome step, your name and profile picture: see account.js
+app.route("/", account);
 
 // Reading and writing listings: see listings.js
 app.route("/", listings);

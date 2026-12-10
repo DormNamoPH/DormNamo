@@ -150,3 +150,15 @@ export const NewPhoto = z.strictObject({
 
 // A photo sent in a chat: the same check as a listing's, without a credit line.
 export const NewChatPhoto = NewPhoto.omit({ credit: true });
+
+// A person's display name: shown in chats and, for a landowner, on their listings.
+const displayName = text(60).min(2, "At least 2 characters.");
+
+// The welcome step after a first Google sign-in. The role is set here once, then locked.
+export const Setup = z.strictObject({
+  role: z.enum(["student", "owner"]),
+  name: displayName,
+});
+
+// Changing your name later. The role is not here: it never changes after setup.
+export const ProfileEdit = z.strictObject({ name: displayName });

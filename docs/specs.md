@@ -49,7 +49,7 @@ For production, `npm run build` in `web/` writes plain HTML, CSS and JavaScript 
 | Web server | Hono on Node (`@hono/node-server`) | Small, with CORS, body limits and upload parsing built in |
 | Database driver | `pg` (node-postgres) | The standard driver; Better Auth uses its pool directly |
 | Database | PostgreSQL 19, local | Installed and running as a Windows service |
-| Logins | Better Auth, email and password, cookie sessions | Stores its tables in the same PostgreSQL |
+| Logins | Better Auth, Google only (any Google account with a verified email), cookie sessions | Stores its tables in the same PostgreSQL |
 | Input checks | zod via `@hono/zod-validator` | Every request is checked before it reaches the database |
 | Photos | Cloudinary, free plan | Free without a card, resizes and serves worldwide. No npm package: the upload is signed with Node's own `crypto` |
 | Migrations | Numbered `.sql` files in `server/sql/` | Every statement is visible; no extra tool |

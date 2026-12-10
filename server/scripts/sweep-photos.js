@@ -1,4 +1,4 @@
-// Finds photo files at Cloudinary that no listing or chat uses any more, and deletes them.
+// Finds photo files at Cloudinary that no listing, chat or account uses any more, and deletes them.
 //
 //   npm run sweep-photos            lists what it would delete, deletes nothing
 //   npm run sweep-photos -- --delete    deletes them
@@ -10,10 +10,12 @@
 import { db } from "../db.js";
 import { cloudinary, destroyPhoto } from "../photos.js";
 
-// Listing photos are public ("upload"); chat photos are private ("authenticated"), and
+// Listing photos and profile pictures are public ("upload"); chat photos are private ("authenticated"), and
 // Cloudinary lists and deletes the two kinds separately. `used` is the query for the files in use.
 const KINDS = [
   { type: "upload", prefix: "dormnamo/listings/", used: "select public_id from listing_photos" },
+  // a deleted account, or a picture replaced while Cloudinary was unreachable, leaves one behind
+  { type: "upload", prefix: "dormnamo/avatars/", used: `select photo_public_id as public_id from "user" where photo_public_id is not null` },
   {
     type: "authenticated",
     prefix: "dormnamo/chats/",
@@ -50,7 +52,22 @@ async function allFiles(type, prefix) {
   return files;
 }
 
+// Chat photos go 6 months after a chat's last message (the privacy page promises it). The
+// message stays as "Photo expired"; dropping its publicId makes the file unused, so the loop
+// below deletes it in the same run.
+const DUE = `t.id = m.thread_id and m.kind = 'photo' and m.data ? 'publicId'
+  and t.updated_at < now() - interval '6 months'`;
+
 try {
+  if (doDelete) {
+    const { rowCount } = await db.query(
+      `update messages m set data = (m.data - 'publicId') || '{"expired": true}' from threads t where ${DUE}`
+    );
+    console.log(`Expired ${rowCount} chat photos from chats quiet for 6 months.`);
+  } else {
+    const { rows } = await db.query(`select count(*)::int n from messages m, threads t where ${DUE}`);
+    console.log(`${rows[0].n} chat photos are due to expire (chats quiet for 6 months).`);
+  }
   for (const kind of KINDS) {
     const files = await allFiles(kind.type, kind.prefix);
     const { rows } = await db.query(kind.used);

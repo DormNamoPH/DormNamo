@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
+import Avatar from "../Avatar/Avatar.jsx";
 import Mosaic from "./Mosaic.jsx";
 import PhotoViewer from "./PhotoViewer.jsx";
 import { ratingScore } from "../../lib/filters.js";
@@ -216,6 +217,16 @@ export default function ListingDetails({ listing: h, saved, onToggleSave, user, 
               </p>
             ) : (
               <p className="ld-rent ld-rent-none">Rate on request</p>
+            )}
+
+            {/* who listed it: a face and a name to talk to, when a landowner on DormNamo did */}
+            {h.ow && (
+              <p className="ld-owner">
+                <Avatar name={h.ow.name} image={h.ow.image} />
+                <span>
+                  Listed by <b>{h.ow.name}</b>
+                </span>
+              </p>
             )}
 
             {/* the room page's one main action, when there is someone on DormNamo to answer */}

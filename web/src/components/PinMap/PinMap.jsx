@@ -11,7 +11,7 @@ import { ILIGAN } from "../../data/houses.js";
 // download Leaflet.
 //
 // A room page also passes `places` (nearby places as dots, each { id, name, kind, color,
-// location }), `chosen` (the id of the one picked), `line` (the walk to it, [[lat, lng], ...])
+// icon, location }), `chosen` (the id of the one picked), `line` (the walk to it, [[lat, lng], ...])
 // and `onChoose(place)`, called when a dot is clicked.
 
 // OpenStreetMap's tiles are free for light use and must name OpenStreetMap on the map
@@ -30,14 +30,14 @@ const icon = L.divIcon({ className: "map-pin", html: "<span></span>", iconSize: 
 const round = (n) => Math.round(n * 1e6) / 1e6;
 const toPin = (latlng) => ({ lat: round(latlng.lat), lng: round(latlng.lng) });
 
-// A nearby place: a small dot in its category's colour. The colour comes from our own list
-// (lib/nearby.js), never from the data, so it is safe in the HTML; the name goes in `title`,
-// which Leaflet sets as text.
-const dot = (color, chosen) =>
+// A nearby place: a circle in its category's colour with its icon. Colour and icon come from
+// our own list (lib/nearby.js), never from the data, so they are safe in the HTML; the name
+// goes in `title`, which Leaflet sets as text.
+const dot = (color, icon, chosen) =>
   L.divIcon({
     className: `map-dot${chosen ? " is-chosen" : ""}`,
-    html: `<span style="--c:${color}"></span>`,
-    iconSize: chosen ? [22, 22] : [14, 14],
+    html: `<span style="--c:${color}"><svg viewBox="0 0 24 24"><path d="${icon}"/></svg></span>`,
+    iconSize: chosen ? [30, 30] : [22, 22],
   });
 
 export default function PinMap({ pin, onPick, start = null, label, places = NONE, chosen = null, line = null, onChoose }) {
@@ -120,7 +120,7 @@ export default function PinMap({ pin, onPick, start = null, label, places = NONE
     for (const p of places) {
       const on = p.id === chosen;
       L.marker([p.location.lat, p.location.lng], {
-        icon: dot(p.color, on),
+        icon: dot(p.color, p.icon, on),
         title: p.name ? `${p.name}, ${p.kind}` : p.kind,
         keyboard: false,
         zIndexOffset: on ? 500 : 0,

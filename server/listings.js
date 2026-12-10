@@ -78,8 +78,8 @@ function toApi(r) {
   };
 }
 
-// Every listing goes out with its photos, how many students saved it, and its tenants' rating.
-// One extra query each for the whole list, not one per listing.
+// Every listing goes out with its photos, how many students saved it, its tenants' rating and who
+// listed it. One extra query each for the whole list, not one per listing.
 async function withPhotos(rows) {
   const listings = rows.map(toApi);
   const ids = listings.map((l) => l.id);
@@ -89,6 +89,7 @@ async function withPhotos(rows) {
     listing.photos = photos[listing.id] ?? [];
     listing.savedCount = stats.saved[listing.id] ?? 0;
     listing.tenantRating = stats.rating[listing.id] ?? null;
+    listing.owner = stats.owner[listing.id] ?? null;
   }
   return listings;
 }
@@ -98,7 +99,8 @@ async function withPhotos(rows) {
 async function statsFor(ids) {
   const saved = {};
   const rating = {};
-  if (!ids.length) return { saved, rating };
+  const owner = {};
+  if (!ids.length) return { saved, rating, owner };
   const s = await db.query(
     `select sv.listing_id, count(*)::int n from saves sv join "user" u on u.id = sv.user_id
       where sv.listing_id = any($1::int[]) and u.role = 'student' group by sv.listing_id`,
@@ -111,7 +113,14 @@ async function statsFor(ids) {
     [ids]
   );
   for (const r of t.rows) rating[r.listing_id] = { avg: r.avg, count: r.n };
-  return { saved, rating };
+  // The landowner's display name and picture, public on their listings (the welcome step says so).
+  // Never their id or email. Imported listings have no owner on DormNamo.
+  const o = await db.query(
+    `select l.id, u.name, u.image from listings l join "user" u on u.id = l.owner_id where l.id = any($1::int[])`,
+    [ids]
+  );
+  for (const r of o.rows) owner[r.id] = { name: r.name, image: r.image };
+  return { saved, rating, owner };
 }
 
 const one = async (row) => (await withPhotos([row]))[0];
@@ -415,7 +424,7 @@ listings.delete("/api/listings/:id", async (c) => {
       `select public_id, 'upload' as type from listing_photos where listing_id = $1
        union all
        select m.data->>'publicId', 'authenticated' from messages m join threads t on t.id = m.thread_id
-        where t.listing_id = $1 and m.kind = 'photo'`,
+        where t.listing_id = $1 and m.kind = 'photo' and m.data ? 'publicId'`, // an expired photo has no file left
       [id]
     );
     await db.query("delete from listings where id = $1", [id]);

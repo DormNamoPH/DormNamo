@@ -55,6 +55,18 @@ export const folderFor = (listingId) => `dormnamo/listings/${listingId}`;
 export const photoUrl = (cloudName, publicId, width = 800) =>
   `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,w_${width}/${publicId}`;
 
+/* ---------- profile pictures ---------- */
+
+// An uploaded profile picture lives in its owner's folder, public like a listing photo (it is
+// shown next to their name). Cloudinary shrinks it to 512 px on arrival; the signature carries
+// that, so a browser cannot skip it.
+export const avatarFolderFor = (userId) => `dormnamo/avatars/${userId}`;
+export const AVATAR_INCOMING = "c_limit,h_512,w_512";
+
+// A square crop around the face, small: it is never shown bigger than about 100 px.
+export const avatarUrl = (cloudName, publicId) =>
+  `https://res.cloudinary.com/${cloudName}/image/upload/c_fill,g_face,h_256,w_256/f_auto,q_auto/${publicId}`;
+
 /* ---------- chat photos ---------- */
 
 // A photo sent in a chat is private, unlike a listing's. It is uploaded as "authenticated":
@@ -83,8 +95,10 @@ export function chatPhotoUrl(keys, publicId, width = null) {
 // A photo message's `data` as the page gets it: signed addresses instead of the file's name.
 // Null addresses when Cloudinary is not set up, so the page shows "Photo unavailable".
 export function chatPhotoToApi(data) {
-  const keys = cloudinary();
+  // an expired photo has no file left (sweep-photos), so no address either
+  const keys = data.publicId ? cloudinary() : null;
   return {
+    expired: !!data.expired,
     // the bubble is 260 px wide: 640 covers a sharp phone screen with one resized copy
     url: keys ? chatPhotoUrl(keys, data.publicId, 640) : null,
     full: keys ? chatPhotoUrl(keys, data.publicId) : null, // the stored file, opened in a new tab

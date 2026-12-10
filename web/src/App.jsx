@@ -12,6 +12,8 @@ import Footer from "./components/Footer/Footer.jsx";
 import Messages from "./components/Messages/Messages.jsx";
 import Privacy from "./components/Privacy/Privacy.jsx";
 import Discover from "./components/Discover/Discover.jsx";
+import Setup from "./components/Setup/Setup.jsx";
+import ProfileDialog from "./components/ProfileDialog/ProfileDialog.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
@@ -23,6 +25,7 @@ import { go, useRoute } from "./hooks/useRoute.js";
 import { NO_FILTERS, distanceTop, priceCap, priceTop, roomTypes } from "./lib/filters.js";
 import { SCHOOLS } from "./data/houses.js";
 import { withDistances } from "./lib/distance.js";
+import { AUTH_RETURN_ERROR } from "./lib/authReturn.js";
 
 // Every listing today is near MSU-IIT, so the hero's Where starts there.
 const START_SEARCH = { near: "MSU-IIT", budget: "", type: "" };
@@ -38,7 +41,8 @@ export default function App() {
   const auth = useAuth();
   // a student's hearts are counted on the server, so a save fetches the listings' counts again
   const saved = useSaved(auth.user, reload);
-  const [authMode, setAuthMode] = useState(null); // "signin", "signup" or null (login dialog closed)
+  // "signin", "signup" or null (login dialog closed). Opens on Sign in when Google sent us back with an error.
+  const [authMode, setAuthMode] = useState(AUTH_RETURN_ERROR ? "signin" : null);
   const [authRole, setAuthRole] = useState("student"); // the role Create account starts on
   // Open the login dialog. Landowner buttons pass "owner" so sign-up starts on "List my place".
   function openAuth(mode, role = "student") {
@@ -52,6 +56,9 @@ export default function App() {
   const threads = useThreads(auth.user, onMessages);
   const chat = useChat(onMessages ? route.id : null, auth.user);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false); // Edit profile, from the header menu
+  // A new account answers the welcome step before anything else (components/Setup).
+  const settingUp = !!auth.user && !auth.user.setUp;
   const reports = useReports(auth.user, reviewOpen); // fetched fresh each time the admin opens the desk
   const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState(START_SEARCH); // the hero's three menus, applied on Search
@@ -115,9 +122,12 @@ export default function App() {
         route={route}
         onAuth={openAuth}
         onReview={() => setReviewOpen(true)}
+        onProfile={() => setProfileOpen(true)}
       />
       <main id="top">
-        {route.name === "privacy" ? (
+        {settingUp ? (
+          <Setup auth={auth} />
+        ) : route.name === "privacy" ? (
           <Privacy />
         ) : route.name === "discover" ? (
           <Discover listings={raw} saved={saved} />
@@ -169,11 +179,18 @@ export default function App() {
         <AuthDialog
           mode={authMode}
           startRole={authRole}
-          onMode={setAuthMode}
           auth={auth}
           onClose={() => {
             setAuthMode(null);
             document.getElementById("menuBtn")?.focus(); // back to where the dialog was opened from
+          }}
+        />
+        <ProfileDialog
+          open={profileOpen}
+          auth={auth}
+          onClose={() => {
+            setProfileOpen(false);
+            document.getElementById("menuBtn")?.focus();
           }}
         />
         <Review
@@ -186,7 +203,7 @@ export default function App() {
           reports={reports}
           onPublished={reload}
         />
-        {route.name !== "landowners" && route.name !== "privacy" && route.name !== "discover" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
+        {!settingUp && route.name !== "landowners" && route.name !== "privacy" && route.name !== "discover" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
       </main>
       <Footer />
     </>
