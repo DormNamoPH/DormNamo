@@ -660,6 +660,62 @@ A student's hearts, stored so they follow them to another device and count towar
 - **DELETE /api/saved/:id:** `{ "saved": false }`.
 - **401:** not signed in. **403:** not a student.
 
+## Ask Namo
+
+### POST /api/ask
+
+Turns a student's question into filters. Anyone, signed in or not. It never returns rooms or a
+sentence: the page picks the rooms from its own listings and Namo's words are fixed templates
+(`web/src/lib/ask.js`), so nothing a model writes reaches the page. Small talk ("hi", "thanks") is
+answered in the browser and never calls this route; a follow-up ("with aircon too") is sent like any
+question and merged onto the previous search by the page, so the server never sees the conversation.
+
+- **Input (JSON):** `{ "q": "2 to 300 characters" }`. Any other key is refused.
+- **200:**
+
+```json
+{
+  "filters": {
+    "school": "MSU-IIT",
+    "maxRent": 3000,
+    "gender": "female",
+    "types": ["Dormitory"],
+    "amenities": ["Wi-Fi"],
+    "withinKm": null,
+    "sort": "rec",
+    "needs": ["quiet"]
+  },
+  "source": "rules",
+  "intent": "search",
+  "say": null,
+  "left": 4
+}
+```
+
+  `school` is one of the six schools or `null`; `gender` `"female"`, `"male"` or `null`; `types` and
+  `amenities` only from the site's lists; `withinKm` straight-line km or `null`; `sort` `"rec"`,
+  `"pa"` (cheapest first) or `"ds"` (nearest first). Not said means `null`, `[]` or `"rec"`.
+  `needs` lists what the student wants that no listing records yet, from a fixed list (`NEEDS` in
+  `server/askRules.js`: space, private, quiet, clean, safe, kitchen, curfew, visitors, parking,
+  laundry, pets, food, transport); the page answers each honestly and never filters by it. The model
+  may fill a field the question clearly implies ("online classes" is Wi-Fi, "for my sister" is
+  female), but never a rent or a sort that was not asked for.
+  `intent` is the model's reading of the message: `"search"`, `"best_for_me"` (the page shows the
+  student's best fits from their saved preferences), `"smalltalk"` or `"other"`; `"search"` when
+  the model was not asked. `say` is the model's own short reply, or `null`: it is sent only after
+  `server/askReply.js` has checked it (no digits, prices, distances, room names, claims about what a
+  place offers, links or emoji; at most three sentences), and the page shows it only when it has
+  nothing of its own to say.
+  `source` says who read it: `"rules"` (our own word lists, `server/askRules.js`), `"model"` (Groq
+  alone) or `"both"`. The model is asked only about words the rules could not read, and only if
+  `GROQ_API_KEY` is set; when it fails, times out (4 s) or answers outside the lists, the rules'
+  answer goes back alone. `left` is the questions this caller has left today.
+- **400:** `{ "error": "Ask in 2 to 300 characters." }`
+- **429:** `{ "error": "limit", "signedIn": false }`: 5 questions a day for a guest (by IP address),
+  30 for an account. Counts are kept in memory and reset at midnight Manila time or on a restart.
+  Separately, the site makes at most 800 model calls a day and 25 a minute; past those, questions
+  still work with the rules alone.
+
 ## Planned
 
 Written here in full when each is built.

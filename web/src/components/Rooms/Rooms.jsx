@@ -1,11 +1,13 @@
 
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import Dropdown from "../Dropdown/Dropdown.jsx";
 import Icon from "../Icon/Icon.jsx";
 import Filters from "./Filters.jsx";
 import RoomCard from "./RoomCard.jsx";
 import { SORTS, filterAndSort, loosenHint } from "../../lib/filters.js";
 import { samplePhotoFor } from "../../lib/photos.js";
+import { blend, learnTaste, tasteReason, tasteSentence, tasteSummary } from "../../lib/taste.js";
+import { forgetTaste, readTaste } from "../../hooks/useDiscover.js";
 import "./Rooms.css";
 
 // the map brings Leaflet with it: fetched only when someone switches to it
@@ -14,7 +16,25 @@ const RoomsMap = lazy(() => import("../RoomsMap/RoomsMap.jsx"));
 // The Rooms section: filter panel on the left, results on the right (stacked on phones).
 // It owns no filter state; App passes the filters down and gets changes back through onFilter.
 export default function Rooms({ listings, filters, onFilter, searchText, onSearchText, onReset, saved, roomTypes, top, distTop, titleRef }) {
-  const shown = filterAndSort(listings, filters);
+  const [forgotAt, setForgotAt] = useState(0); // goes up on "Forget what I like", to learn again
+  const forYou = filters.sort === "fy";
+  // "For you": the taste neuron (lib/taste.js), trained when this order is chosen, not on every
+  // heart, so a card never jumps away from under the pointer that saved it.
+  const taste = useMemo(
+    () => (forYou ? learnTaste(listings, { liked: saved.ids, ...readTaste() }) : null),
+    // listings and saved.ids left out on purpose, see above; the school changes every distance
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [forYou, forgotAt, saved.ready, filters.near, listings.length],
+  );
+  let shown = filterAndSort(listings, filters); // "fy" arrives here in Recommended order
+  if (taste?.say) {
+    // the neuron gets its share; Recommended's order keeps the rest
+    const rank = new Map(shown.map((h, i) => [h.id, 1 - i / Math.max(1, shown.length)]));
+    // a room the student said "Not for me" to goes last, whatever the scores: they told us
+    const hid = new Set(taste.passed);
+    const score = (h) => (hid.has(h.id) ? -1 : blend(taste, h, rank.get(h.id)));
+    shown = [...shown].sort((a, b) => score(b) - score(a));
+  }
   const [view, setView] = useState("list"); // "list" or "map": the same results, two ways
   const unpinned = shown.filter((h) => !h.pin).length;
 
@@ -68,6 +88,23 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
               </Dropdown>
             </div>
 
+            {taste && (
+              <p className="rm-note fy-note">
+                {tasteSentence({ n: taste.n, say: taste.say, ...tasteSummary(taste) })}{" "}
+                {taste.n > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      forgetTaste(saved.ids);
+                      setForgotAt((n) => n + 1);
+                    }}
+                  >
+                    Forget what I like
+                  </button>
+                )}
+              </p>
+            )}
+
             {view === "map" && shown.length > 0 ? (
               <>
                 {/* places nobody has pinned yet are not left out silently */}
@@ -94,6 +131,7 @@ export default function Rooms({ listings, filters, onFilter, searchText, onSearc
                     photo={samplePhotoFor(h)}
                     saved={saved.isSaved(h.id)}
                     onToggleSave={() => saved.toggle(h.id)}
+                    why={taste ? tasteReason(taste, h) : null}
                   />
                 ))}
               </ul>

@@ -93,9 +93,17 @@ export default function Privacy() {
         If you are not signed in as a student, saved rooms (the hearts) never reach us: they are kept in your own
         browser, and clearing it clears them. When you sign in as a student, the hearts in that browser move to your
         account. Discover's
-        preferences (school, budget, what you want) and the places you hid stay in your browser too, never
+        preferences (school, budget, what you want), whether you set them in Discover or told Namo to remember a
+        search, and the places you hid stay in your browser too, never
         reach us, and go when you clear it; a room you like there is saved like a heart. The
         places that came from Google Maps show what Google Maps shows publicly.
+      </p>
+      <p>
+        The "For you" order, in Discover, in the Rooms list and in Namo's answers, is learned by a small neural network that runs in your
+        browser. It learns only from your own hearts, the rooms you hid and your Discover preferences, and what it
+        learns is never sent to us, to Groq or to anyone else. It always says why it put a room first, and "Forget what
+        I like" makes it start over without removing your saved rooms. It does not watch which rooms you open or how
+        long you look.
       </p>
       <p>
         Maps are drawn by OpenStreetMap. When a page shows a map, your browser fetches the map pictures from
@@ -107,6 +115,23 @@ export default function Privacy() {
         A walking route is worked out by FOSSGIS, a non-profit that runs a free route service for OpenStreetMap. Our
         server asks them, not your browser, so they see only the two points on the map, never who asked. We keep the
         route, so the same walk is only asked for once.
+      </p>
+      <p>
+        Namo, the helper in the corner of the home page, answers small talk and questions about DormNamo in your
+        browser, so those never leave your page. So do messages that need a careful answer rather than a search (if
+        you are in crisis, feel unsafe, or are only being rude), what you tell Namo about yourself ("I'm on a tight
+        budget", "I have online classes"), and anything about what Namo remembers: "remember this", "what do you
+        remember" and "forget my preferences". What Namo remembers is your Discover preferences, kept in your
+        browser as above: it changes them only when you tap "Remember" or tell it something about yourself, and it
+        always says what it changed, with Undo. It also notes, in your browser, when it last saw you, so it can say
+        welcome back. "Forget my preferences" clears both. Anything else you ask goes to our server, where simple rules read it. Words the rules cannot read are sent on to Groq, an AI service, which turns them into filters and
+        may write a short reply. Our server checks that reply before you see it and drops it if it states a
+        price, a number, a distance, a room's name or what a place offers, so the facts you see always come
+        from the listings. Groq gets
+        the question's text and nothing else: not your name, your account, your other questions or anything you saved.
+        Groq does not keep it and does not train on it. We do not store your questions either; we only count how many
+        were asked today, by account, or by IP address for guests, so no one can use up the service, and that count
+        is gone at midnight. The conversation itself lives only in your open page and goes when you close Namo.
       </p>
 
       <h2>Who can see your messages</h2>

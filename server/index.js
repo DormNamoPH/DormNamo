@@ -10,6 +10,7 @@ import { reports } from "./reports.js";
 import { places } from "./places.js";
 import { reviews } from "./reviews.js";
 import { account } from "./account.js";
+import { ask } from "./ask.js";
 
 const app = new Hono();
 
@@ -44,6 +45,8 @@ app.route("/", reports);
 app.route("/", places);
 // Tenant reviews and saved rooms: see reviews.js
 app.route("/", reviews);
+// Ask Namo: a question in, filters out. See ask.js
+app.route("/", ask);
 
 // The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));

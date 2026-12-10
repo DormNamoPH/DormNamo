@@ -1,0 +1,504 @@
+/* Namo: the launcher in the bottom-right corner and the panel above it. On phones the panel is a
+   sheet across the bottom, and the launcher steps aside while it is open. */
+
+.nm-sprite {
+  display: block;
+  image-rendering: pixelated;
+}
+.nm-flip {
+  transform: scaleX(-1);
+}
+
+/* The launcher: an "Ask Namo" label with Namo standing beside it, no box around them. Namo's
+   patch of floor is wide enough for the few steps it paces away from the label and back. */
+.nm-launch {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 30; /* above the header's dropdowns (20) */
+  display: flex;
+  align-items: flex-end;
+  gap: 6px; /* clear of the roof's eave, which is Namo's widest part */
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--r-card);
+  cursor: pointer;
+}
+.nm-launch:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.nm-label {
+  margin-bottom: 8px; /* centred on Namo's walls, below the roof */
+  padding: 8px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-menu);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.nm-launch:hover .nm-label,
+.nm-launch:focus-visible .nm-label {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.nm-floor {
+  width: 84px;
+  display: flex;
+  justify-content: flex-start;
+}
+.nm-walker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* a thin white edge, so Namo stays readable when it stands over a photo */
+.nm-launch .nm-sprite {
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 -1px 0 #fff);
+}
+/* a small hop under the pointer or focus */
+.nm-launch:hover .nm-sprite,
+.nm-launch:focus-visible .nm-sprite {
+  translate: 0 -3px;
+}
+/* the shadow it stands on, so it sits on the page instead of floating over it */
+.nm-shadow {
+  width: 40px;
+  height: 6px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: rgba(10, 47, 115, 0.22);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nm-sprite {
+    transition: translate 0.12s steps(2);
+  }
+}
+
+/* The panel: a frosted sheet in the style of Apple's Messages, in DormNamo's colours. Quiet by
+   default: hairlines instead of borders, one filled colour per bubble, and gold only on Send. */
+.nm-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 100px;
+  z-index: 30;
+  width: 372px;
+  max-height: min(640px, calc(100dvh - 140px));
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 2px rgba(10, 47, 115, 0.06),
+    0 24px 60px rgba(10, 47, 115, 0.16);
+  overflow: hidden;
+}
+
+.nm-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+.nm-head-text {
+  flex: 1;
+  min-width: 0;
+}
+.nm-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-17);
+  letter-spacing: var(--track-head);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.nm-head p {
+  margin: 1px 0 0;
+  font-size: var(--fs-12);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+/* a small round close button; its tap area stays 44 px */
+.nm-x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--mute);
+  cursor: pointer;
+}
+.nm-x::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--track);
+}
+.nm-x .ic {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+.nm-x:hover {
+  color: var(--ink);
+}
+.nm-x:hover::before {
+  background: var(--tint);
+}
+.nm-x:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -6px;
+  border-radius: 50%;
+}
+
+/* The conversation */
+.nm-log {
+  flex: 1;
+  min-height: 160px;
+  overflow-y: auto;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overscroll-behavior: contain; /* scrolling the chat never scrolls the page behind it */
+}
+.nm-say,
+.nm-me {
+  margin: 0;
+  max-width: 84%;
+  padding: 8px 13px;
+  font-size: var(--fs-15);
+  line-height: 1.38;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.nm-say {
+  align-self: flex-start;
+  background: var(--track);
+  color: var(--ink);
+  border-bottom-left-radius: 6px;
+}
+.nm-me {
+  align-self: flex-end;
+  margin-top: 4px; /* a little air before each new question */
+  background: var(--brand);
+  color: var(--on);
+  border-bottom-right-radius: 6px;
+}
+.nm-start,
+.nm-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Suggestions, follow-up answers, links and Undo: quiet outlined pills, the same everywhere */
+.nm-examples,
+.nm-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.nm-examples button,
+.nm-more,
+.nm-offer button,
+.nm-offer .nm-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-pill);
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nm-examples button:hover,
+.nm-more:hover,
+.nm-offer button:hover:not(:disabled),
+.nm-offer .nm-link:hover {
+  background: var(--tint);
+  border-color: transparent;
+}
+.nm-more {
+  align-self: flex-start;
+}
+.nm-offer p {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+/* "Remember for Discover": the one filled pill, blue (gold stays on Send) */
+.nm-offer .nm-offer-yes {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on);
+}
+.nm-offer .nm-offer-yes:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.nm-offer button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Removable filter chips: filled, borderless, smaller than the pills above */
+.nm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nm-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 3px 7px 3px 10px;
+  background: var(--fill);
+  border: 0;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  cursor: pointer;
+}
+.nm-chips button:hover {
+  background: var(--tint);
+}
+.nm-chips .ic {
+  width: 12px;
+  height: 12px;
+  color: var(--mute);
+}
+
+/* Rooms: one grouped list with hairlines between rows, as in iOS settings */
+.nm-rooms {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.nm-rooms li + li {
+  border-top: 1px solid var(--hairline);
+}
+.nm-rooms a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 14px;
+  color: var(--mute);
+  font-size: var(--fs-13);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.nm-rooms a:hover {
+  background: var(--fill);
+}
+.nm-rooms a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.nm-rooms b {
+  color: var(--ink);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+}
+.nm-price {
+  color: var(--ink);
+  font-weight: var(--fw-semi);
+}
+/* The taste neuron's reason for the first room */
+.nm-why {
+  margin-top: 3px;
+  font-size: var(--fs-12);
+  color: var(--brand);
+}
+
+/* "groq" after a reply Groq helped read: a quiet grey wordmark, not a badge */
+.nm-groq {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: var(--fs-11);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.38;
+  vertical-align: 1px;
+  cursor: help;
+}
+
+.nm-left {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+
+/* Thinking: three soft dots, still under reduced motion */
+.nm-dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px 0;
+}
+.nm-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mute);
+  opacity: 0.35;
+  animation: nm-dot 1.2s ease-in-out infinite;
+}
+.nm-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.nm-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes nm-dot {
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-dots i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Asking: one pill field with Send inside it, as in Messages */
+.nm-form {
+  position: relative;
+  padding: 10px 12px 6px;
+  border-top: 1px solid var(--hairline);
+}
+.nm-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 52px 0 16px;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: 16px; /* 16 px or more, or iPhones zoom the page in on focus */
+  color: var(--ink);
+}
+.nm-form input::placeholder {
+  color: var(--mute);
+  opacity: 0.7;
+}
+.nm-form input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+/* the panel's one main action, so it is gold; a 44 px tap area around a 34 px circle */
+.nm-send {
+  position: absolute;
+  right: 17px;
+  top: 15px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--gold);
+  border: 0;
+  border-radius: 50%;
+  color: var(--goldink);
+  cursor: pointer;
+}
+.nm-send::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.nm-send .ic {
+  width: 16px;
+  height: 16px;
+}
+.nm-send:hover:not(:disabled) {
+  background: var(--gold-hover);
+}
+.nm-send:disabled {
+  background: var(--track);
+  color: var(--mute);
+  cursor: default;
+}
+.nm-send:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.nm-fine {
+  margin: 0;
+  padding: 2px 20px 10px;
+  font-size: var(--fs-11);
+  line-height: 1.4;
+  letter-spacing: var(--track-small);
+  text-align: center;
+  color: var(--mute);
+}
+.nm-fine a {
+  color: var(--brand);
+}
+
+/* Phones: the panel becomes a sheet and the launcher shrinks into the corner */
+@media (max-width: 600px) {
+  .nm-launch {
+    right: 8px;
+    bottom: 10px;
+  }
+  .nm-label {
+    padding: 7px 12px;
+    font-size: var(--fs-13);
+  }
+  .nm-floor {
+    width: 78px;
+  }
+  .nm-launch.is-open {
+    display: none;
+  }
+  .nm-panel {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: calc(100dvh - 72px);
+    border-radius: 20px;
+  }
+}

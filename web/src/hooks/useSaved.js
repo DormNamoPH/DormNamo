@@ -98,5 +98,8 @@ export function useSaved(user, onCounted) {
     }
   }
 
-  return { isSaved: (id) => ids.includes(id), toggle };
+  // `ids` and `ready` feed the taste neuron (lib/taste.js); `ready` is false while a student's
+  // hearts are still on their way from the server
+  const ready = !student || server.userId === student;
+  return { ids, ready, isSaved: (id) => ids.includes(id), toggle };
 }

@@ -14,6 +14,7 @@ import Privacy from "./components/Privacy/Privacy.jsx";
 import Discover from "./components/Discover/Discover.jsx";
 import Setup from "./components/Setup/Setup.jsx";
 import ProfileDialog from "./components/ProfileDialog/ProfileDialog.jsx";
+import Namo from "./components/Namo/Namo.jsx";
 import { useListings } from "./hooks/useListings.js";
 import { useSaved } from "./hooks/useSaved.js";
 import { useAuth } from "./hooks/useAuth.js";
@@ -176,6 +177,8 @@ export default function App() {
             />
           </>
         )}
+        {/* the home page only; hidden, not removed, elsewhere so the conversation survives a visit to a room */}
+        <Namo listings={raw} liked={saved.ids} name={auth.user?.name?.split(" ")[0] ?? ""} hidden={settingUp || route.name !== "home"} />
         <AuthDialog
           mode={authMode}
           startRole={authRole}

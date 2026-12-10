@@ -6,7 +6,8 @@ import "./RoomCard.css";
 
 // One room in the grid. `photo` is the example room picked by Rooms (see lib/photos.js),
 // used only when the owner has not added a photo of their own.
-export default function RoomCard({ listing: h, photo, saved, onToggleSave }) {
+// `why` is the taste neuron's reason for putting it up in "For you", or nothing.
+export default function RoomCard({ listing: h, photo, saved, onToggleSave, why }) {
   const rating = h.r?.toFixed(1);
   const own = h.ph?.[0]; // the owner's cover photo, if there is one
 
@@ -50,6 +51,12 @@ export default function RoomCard({ listing: h, photo, saved, onToggleSave }) {
           )}
         </div>
         <p className="c-meta">{`${h.t} · ${h.a}`}</p>
+        {why && (
+          <p className="c-why">
+            <Icon name="heart" />
+            {why}
+          </p>
+        )}
         <p className="c-dist">
           <Icon name="pin" />
           {distanceText(h)}

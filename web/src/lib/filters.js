@@ -32,6 +32,9 @@ export const SORTS = [
   { value: "pd", label: "Price: high to low" },
   { value: "rt", label: "Top rated" },
   { value: "ds", label: "Nearest to school" },
+  // learned from the student's own hearts and hidden rooms (lib/taste.js); sorted in Rooms.jsx,
+  // so filterAndSort treats it as Recommended
+  { value: "fy", label: "For you" },
 ];
 
 // The slider's top stop means "Any". It sits on the next ₱500 above the highest rent (listed or

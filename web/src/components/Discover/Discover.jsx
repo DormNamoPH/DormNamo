@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import Prefs from "./Prefs.jsx";
 import { useDiscover } from "../../hooks/useDiscover.js";
@@ -7,6 +7,7 @@ import { withDistances } from "../../lib/distance.js";
 import { formatPeso } from "../../lib/format.js";
 import { NO_PREFS, deckFor } from "../../lib/match.js";
 import { samplePhotoFor } from "../../lib/photos.js";
+import { blend, learnTaste, tasteReason, tasteSummary } from "../../lib/taste.js";
 import "./Discover.css";
 
 // Discover: a vertical feed, one room per screen, best match first. Swipe up (or drag with the
@@ -22,7 +23,7 @@ const paneH = (el) => el.firstElementChild?.offsetHeight || el.clientHeight;
 const FLICK = 0.5; // px per ms: a mouse drag this fast moves one room however short it was
 
 // One room's screen: the photo on top, the facts below, the actions in a rail on the right
-function Pane({ h, m, pos, size, place, isSaved, burst, onSave, onLike, onHide, onBurstEnd, onPick }) {
+function Pane({ h, m, why, pos, size, place, isSaved, burst, onSave, onLike, onHide, onBurstEnd, onPick }) {
   const own = h.ph?.[0];
   const photo = own ?? samplePhotoFor(h);
   return (
@@ -86,7 +87,14 @@ function Pane({ h, m, pos, size, place, isSaved, burst, onSave, onLike, onHide, 
               </p>
             )}
             <ul className="dc-why">
-              {m.reasons.slice(0, 3).map((r) => (
+              {/* what the taste neuron learned comes first, marked with a heart: it is about the student */}
+              {why && (
+                <li className="dc-learned">
+                  <Icon name="heart" />
+                  {why}
+                </li>
+              )}
+              {m.reasons.slice(0, why ? 2 : 3).map((r) => (
                 <li key={r}>
                   <Icon name="check" />
                   {r}
@@ -157,7 +165,21 @@ export default function Discover({ listings, saved }) {
   // measured from the chosen school, so "0.4 km" on a card means from that campus
   const near = withDistances(listings, d.prefs.school);
   // only hidden rooms leave the feed; a saved room stays, with its heart filled
-  const { deck, hidden } = deckFor(near, d.prefs, new Set(d.passed));
+  const { deck: byFacts, hidden } = deckFor(near, d.prefs, new Set(d.passed));
+
+  // The taste neuron (lib/taste.js), trained on the hearts and hidden rooms there were when this
+  // feed opened (and again when the preferences change or the student says "Forget"). Not on
+  // every tap: a save would otherwise reshuffle the rooms below while the student scrolls them.
+  const taste = useMemo(
+    () => learnTaste(withDistances(listings, d.prefs.school), { liked: saved.ids, passed: d.passed, prefs: d.prefs, forgot: d.forgot }),
+    // saved.ids and d.passed left out on purpose, see above; saved.ready brings in a student's hearts once they arrive
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [listings, d.prefs, d.forgot, saved.ready],
+  );
+  // the facts' match % keeps at least half the say; the neuron's share grows with each choice
+  const deck = taste.say
+    ? [...byFacts].sort((a, b) => blend(taste, b.h, b.m.pct / 100) - blend(taste, a.h, a.m.pct / 100))
+    : byFacts;
   const savedRooms = near.filter((h) => saved.isSaved(h.id));
   const last = deck.length; // the end screen sits after the last room
   const noPrefs = JSON.stringify({ ...d.prefs, school: NO_PREFS.school }) === JSON.stringify(NO_PREFS);
@@ -330,6 +352,7 @@ export default function Discover({ listings, saved }) {
                     key={h.id}
                     h={h}
                     m={m}
+                    why={tasteReason(taste, h)}
                     pos={i + 1}
                     size={deck.length}
                     place={i < at ? "before" : i > at ? "after" : "on"}
@@ -437,6 +460,8 @@ export default function Discover({ listings, saved }) {
         key={prefsOpen ? "open" : "shut"}
         open={prefsOpen}
         prefs={d.prefs}
+        taste={{ n: taste.n, say: taste.say, ...tasteSummary(taste) }}
+        onForget={() => d.forget(saved.ids)}
         onDone={(next) => {
           if (next) d.setPrefs(next);
           setPrefsOpen(false);

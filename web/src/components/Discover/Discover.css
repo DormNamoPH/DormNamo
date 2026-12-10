@@ -308,6 +308,15 @@
   margin-top: 2px;
   color: #1e8449;
 }
+/* a reason the taste neuron learned (lib/taste.js): a red heart, not a green check, because it
+   is about what the student likes, not a fact about the place */
+.dc-why .dc-learned {
+  color: var(--ink);
+  font-weight: var(--fw-semi);
+}
+.dc-why .dc-learned .ic {
+  color: var(--heart);
+}
 .dc-unk {
   display: flex;
   align-items: flex-start;
@@ -601,6 +610,30 @@
 .dc-chips input {
   margin: 0;
   accent-color: var(--brand);
+}
+/* What we've learned, in the preferences dialog */
+.dc-taste {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 4px;
+  padding: 14px 16px;
+  background: var(--fill);
+  border-radius: var(--r-card);
+}
+.dc-taste h3 {
+  margin: 0;
+  font-size: var(--fs-15);
+  color: var(--ink);
+}
+.dc-taste p {
+  margin: 0;
+  font-size: var(--fs-15);
+  color: var(--ink);
+}
+.dc-taste .rep-note {
+  font-size: var(--fs-13);
+  color: var(--mute);
 }
 .dc-prefs-acts {
   display: flex;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AMENITIES, ASK_INTENTS, NEEDS, SCHOOLS, SORTS, TYPES } from "./askRules.js";
 
 // What the server accepts in a request body. Any key not listed here is rejected, so a
 // listing can never arrive carrying its own id, rating, owner or status.
@@ -162,3 +163,29 @@ export const Setup = z.strictObject({
 
 // Changing your name later. The role is not here: it never changes after setup.
 export const ProfileEdit = z.strictObject({ name: displayName });
+
+// Ask Namo (ask.js). The question a student types, capped so a paste of a whole page never
+// reaches the model.
+export const Ask = z.strictObject({
+  q: text(300).min(2),
+});
+
+// What the model must send back for a question: filters only, from fixed lists. Anything else
+// (a sentence, a made-up school, a rent of 0) fails here and the rules' answer is used alone.
+export const AskFilters = z.strictObject({
+  school: z.enum(SCHOOLS).nullable(),
+  maxRent: z.number().int().min(500).max(100000).nullable(),
+  gender: z.enum(["female", "male"]).nullable(),
+  types: z.array(z.enum(TYPES)).max(3),
+  amenities: z.array(z.enum(AMENITIES)).max(4),
+  withinKm: z.number().min(0.1).max(20).nullable(),
+  sort: z.enum(SORTS),
+  needs: z.array(z.enum(NEEDS)).max(NEEDS.length), // wants no listing records yet: Namo answers them honestly
+});
+
+// What the model sends back: the filters, what kind of message it was, and a short reply that
+// server/askReply.js checks before anyone sees it.
+export const ModelAnswer = AskFilters.extend({
+  intent: z.enum(ASK_INTENTS),
+  reply: z.string().max(1000),
+});
