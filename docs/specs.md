@@ -238,10 +238,15 @@ Design: Apple-style restraint with the DormNamo blue and gold. Bricolage Grotesq
    CLOUDINARY_CLOUD_NAME=from-the-cloudinary-dashboard
    CLOUDINARY_API_KEY=from-the-cloudinary-dashboard
    CLOUDINARY_API_SECRET=from-the-cloudinary-dashboard
+   GOOGLE_CLIENT_ID=from-the-google-cloud-oauth-client
+   GOOGLE_CLIENT_SECRET=from-the-google-cloud-oauth-client
+   GROQ_API_KEY=from-the-groq-console
    ```
 
-   Without the Cloudinary keys the photo routes answer 503 and the rest of the site works
-   as normal, so the page can be run without an account.
+   Every key after `BETTER_AUTH_SECRET` is optional for running the page. Without the
+   Cloudinary keys the photo routes answer 503; without the Google keys nobody can sign in;
+   without the Groq key Namo reads questions with its word rules only. The rest of the site
+   works as normal in each case.
 3. Run the migrations in `server/sql/` in order.
 4. Install once: `npm install` in `server/`, then again in `web/`.
 5. Run two terminals:

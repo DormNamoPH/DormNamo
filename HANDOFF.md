@@ -1,26 +1,44 @@
-# Handoff: Namo the room buddy, and the taste neuron
+# Handoff: Namo, the taste neuron, and the legal pages
 
 Written for the next Claude Code session on `revamp`, and for Ralph reading it later. Picks up where
-the third session of 10 December 2026 stopped. Read `CLAUDE.md` first; this file covers only what
+the session of 11 December 2026 stopped. Read `CLAUDE.md` first; this file covers only what
 that file does not say.
 
 ## State
 
-Branch `revamp`. Last commit `ae8b3e0` (Google-only sign-in, welcome step, nearby icons). **Everything
-under "Built this session" is uncommitted**: Ralph has not asked for a commit yet. Lint and build pass.
-No new migration: still `001` to `016`, all run. Groq is connected (`GROQ_API_KEY` in `server/.env`).
+Branch `revamp`. Last commit `697e910` (Namo and the taste neuron). Uncommitted: the welcome step's
+preferences screen (`components/PrefsFields`, Setup, Discover's `Prefs.jsx`), skeleton loading
+(`components/Skeleton`), and everything under "Built 11 Dec 2026" below. Lint and build pass. No new
+migration: still `001` to `016`, all run. Groq is connected (`GROQ_API_KEY` in `server/.env`).
 
-Uncommitted files: new `server/ask.js`, `server/askRules.js`, `server/askReply.js`,
-`web/src/components/Namo/`, `web/src/hooks/useAsk.js`, `web/src/hooks/useNamoWalk.js`,
-`web/src/lib/ask.js`, `web/src/lib/talk.js`, `web/src/lib/namo.js`, `web/src/lib/taste.js`,
-`docs/taste-neuron.svg`; changed `server/index.js`, `server/schemas.js`, `App.jsx`, Discover (`.jsx`,
-`.css`, `Prefs.jsx`), Rooms (`Rooms.jsx`, `RoomCard.jsx`, `.css`), `useDiscover.js`, `useSaved.js`,
-`lib/filters.js`, `Privacy.jsx`, `CLAUDE.md`, `docs/api.md`, this file.
+Database: 3 Google accounts (Ralph's admin and two test students), 13 published listings (none
+owned, **all 13 pinned** by Ralph on 11 Dec), 494 places, no chats, no saves.
 
-Database as at the end of the last session: 3 Google accounts (Ralph's admin and two test students),
-13 published listings (none owned, 1 pinned), 494 places, 13 saved routes, no chats, no saves.
+## Built 11 Dec 2026 (uncommitted)
 
-## Built this session (10 Dec 2026, uncommitted)
+1. **"Back to all rooms" scroll** (`keepHomeScroll` in `useRoute.js`, read in `App.jsx`): leaving home
+   by a link writes `scrollY` into that history entry; Back and Forward restore it instantly. The
+   browser's own restore landed near the bottom of Rooms: Chrome's scroll anchoring holds the footer
+   still while the shorter room page is swapped out, then `scroll-behavior: smooth` glides back.
+   Checked at 1440, 1024, 390 and 360 px with the foot button, the top link and the browser's Back.
+2. **Privacy page revised** against the code and Groq's own docs: sign-ins keep an IP address and
+   browser name (Better Auth's `session` table); Groq's default is to log for up to 30 days, so the
+   page now rests on Zero Data Retention, which Ralph turned on (no training claim: unverified);
+   account deletion is by email (no route); authors can delete their own reviews. Regrouped by where
+   data lives: server, browser, outside services, Namo.
+3. **Terms of service** (`components/Terms`, `#/terms`): footer link, an "agree" line in the sign-in
+   dialog (its links close the dialog), and both legal pages render even during account setup.
+   Operator, contact and dates are in `web/src/lib/legal.js`. Defaults Ralph has not confirmed: his
+   full name as operator, under-18s with a guardian's permission, the courts of Iligan City.
+4. **Expired sign-ins** are deleted by the server at start and every hour (`dropExpiredSessions` in
+   `server/index.js`); the privacy page says so.
+5. **Crisis line** (`guard`, `lib/ask.js`): 1553 is a landline short code, so the reply now leads with
+   NCMH's mobile numbers, 0917 899 8727 (Globe/TM) and 0919 057 1553 (Smart/TNT). Checked against
+   the DOH notice (PIA, Oct 2025) and NCMH's pages; ncmh.gov.ph refused automated reads.
+6. **README** rewritten (it said logins and messages were "planned"); `docs/specs.md` local setup
+   now lists the Google and Groq keys and what happens without each.
+
+## Built 10 Dec 2026 (committed in `697e910`)
 
 ### Namo, the room buddy
 
@@ -148,16 +166,19 @@ Privacy page, `docs/api.md` ("Ask Namo": `needs`, `intent`, `say`) and `CLAUDE.m
 
 ## Waiting on Ralph
 
-1. **Commit** this session's work when happy (nothing committed yet).
-2. **Groq:** confirm Zero Data Retention is on (Settings, Data Controls; the privacy page promises
-   Groq does not keep questions) and read Groq's Services Agreement before launch.
-3. **Check the crisis line** in `guard()` (`lib/ask.js`): NCMH 1553, on ncmh.gov.ph. Read the Tagalog
-   and Cebuano word lists (`CRISIS`, `SAFETY`, `FOUL`) and the about-me phrases (`SAYS`, `lib/talk.js`).
+1. **Commit** the uncommitted work when happy.
+2. **Groq:** Zero Data Retention is on (Ralph, 11 Dec), and the privacy page says Groq does not
+   store or log questions. If the Groq account or key ever changes, turn it on there too, or that
+   line stops being true. Still read Groq's Services Agreement before launch (whether Groq trains
+   on API data is not in its public pages, so the privacy page makes no claim about it).
+3. **Crisis line:** the numbers are checked (item 5 above); still read the Tagalog and Cebuano word
+   lists (`CRISIS`, `SAFETY`, `FOUL`) and the about-me phrases (`SAYS`, `lib/talk.js`).
+   **Legal pages:** confirm the three defaults in the terms ("Built 11 Dec", item 3), and have
+   someone who knows the Data Privacy Act read both pages before launch.
 4. **Before deploy behind a proxy:** guests are counted by `getConnInfo` address, which would be the
    proxy's; read the forwarded address instead, or every guest shares one count of 5.
 5. Older items, still open: try the welcome step with a real new account; publish the Google app out
-   of Testing; pin the 13 imported places; a project privacy contact; `README.md` is out of date (says
-   logins and messages are "planned", MSU-IIT only).
+   of Testing; a project privacy contact.
 6. Offered, not decided: `npm run namo-check` in the repo; a "That wasn't right" button (stores missed
    questions, so a privacy change); a higher guest limit in development only; Groq's real logo;
    naming rooms in chat and "why is this best for me"; show only Namo (no label) on phones if the
@@ -232,8 +253,6 @@ upload to `dormnamo/avatars`, and the welcome step with a real new account.
 - **Google Cloud:** the app is in Testing, so only listed Test users can sign in. Publish it before
   real students use the site (free for the basic scopes). For a real domain, add its origin and
   `/api/auth/callback/google` to the OAuth client.
-- **The 13 listing pins.** None of the imported places are on OpenStreetMap. Sign in as admin,
-  Landowners, each one says "No pin on the map yet". Do not copy coordinates from Google Maps.
 - **Privacy contact.** Set to Ralph's Gmail for now; swap it for a DormNamo project address before
   the site is public.
 
@@ -250,7 +269,7 @@ Ralph's original list of pages, checked against the code.
 **Listing detail**
 - [x] Photo gallery, description, price, "I'm interested · Message", report button, "Listed by"
 - [x] Room page map, pin picker, nearby places as icon pins, walking routes, "Full map" dialog
-- [ ] Pin the 13 imported places (Ralph)
+- [x] Pin the 13 imported places (Ralph, 11 Dec)
 - [x] Tenant reviews (verified tenants only) and the "Saved by students" count
 - [ ] The 13 Google Maps places cannot get tenant reviews until a landowner takes one over
 
@@ -278,7 +297,7 @@ Ralph's original list of pages, checked against the code.
   (read it from `.env`); no `start` script; `secureHeaders` from Hono; rate limits behind the host's
   proxy need the real client IP; one `npm run monthly` for `fetch-places`, `sweep-photos` and photo
   expiry. Host not chosen (Railway suggested)
-- [ ] `README.md` out of date
+- [x] `README.md` brought up to date (11 Dec)
 
 ## Built earlier (committed)
 
