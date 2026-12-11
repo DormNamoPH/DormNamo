@@ -10,6 +10,7 @@ import Emoji from "./Emoji.jsx";
 import { KINDS } from "../../lib/upload.js";
 import { moveInText, offerStatus } from "../../lib/offers.js";
 import Avatar from "../Avatar/Avatar.jsx";
+import Skeleton from "../Skeleton/Skeleton.jsx";
 import "./Messages.css";
 
 // The Messages page, at #/messages and #/messages/<id>: a messenger like the original site's.
@@ -99,7 +100,7 @@ export default function Messages({ user, threadId, onAuth, threads, chat }) {
           </div>
 
           <div className="mx-list">
-            {user && !threads.ready && <p className="mx-none">Loading…</p>}
+            {user && !threads.ready && <Skeleton kind="threads" rows={4} label="Loading your chats" />}
             {shown.map((t) => (
               <a key={t.id} className="mx-item" href={`#/messages/${t.id}`} aria-current={t.id === threadId ? "true" : undefined}>
                 <Avatar name={chatName(t)} image={chatImage(t)} />
@@ -428,7 +429,7 @@ function Chat({ threadId, thread: t, chat, onSent }) {
 
       {/* aria-live: a reply that arrives while the chat is open is read out */}
       <div className="mx-log" ref={logRef} aria-live="polite">
-        {!chat.ready && <p className="mx-sys">Loading…</p>}
+        {!chat.ready && <Skeleton kind="chat" rows={5} label="Loading messages" />}
         {chat.rows.map((m, i) => {
           return (
             <div key={m.id}>

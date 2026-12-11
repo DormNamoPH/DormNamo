@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
+import Skeleton from "../Skeleton/Skeleton.jsx";
 import { fetchRoute, useNearby } from "../../hooks/useNearby.js";
 import { CATEGORIES, colorOf, iconOf, metres, nearestEach, placeName, walkTime } from "../../lib/nearby.js";
 import "./Nearby.css";
@@ -126,7 +127,8 @@ export default function Nearby({ h }) {
           >
             <Kind category={c.key} />
             {c.label}
-            <span className="nb-count">{nearby.more.includes(c.key) ? `${n}+` : n}</span>
+            {/* no count until the places arrive: a "0" while loading would claim there are none */}
+            {nearby.ready && <span className="nb-count">{nearby.more.includes(c.key) ? `${n}+` : n}</span>}
           </button>
         );
       })}
@@ -169,6 +171,9 @@ export default function Nearby({ h }) {
       {!big && routeCard}
 
       {chips}
+
+      {/* while the places load: the shape of the list below, so the page doesn't jump */}
+      {!nearby.ready && <Skeleton rows={4} label="Loading nearby places" />}
 
       {/* the nearest of each shown kind: the quick answer, and the keyboard's way to a route */}
       {nearby.ready && !nearby.failed && (

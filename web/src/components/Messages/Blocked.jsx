@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useBlocks } from "../../hooks/useInbox.js";
+import Skeleton from "../Skeleton/Skeleton.jsx";
 
 const ROLE = { student: "Student", owner: "Landowner" };
 
@@ -26,7 +27,7 @@ export default function Blocked({ onChange }) {
       </button>
       <div id="mxBlocked" hidden={!open}>
         {!blocks.ready ? (
-          <p className="mx-blocked-note">Loading…</p>
+          open && <Skeleton rows={2} label="Loading blocked people" />
         ) : blocks.failed ? (
           <p className="mx-blocked-note">Could not load the list. Try again later.</p>
         ) : blocks.rows.length === 0 ? (

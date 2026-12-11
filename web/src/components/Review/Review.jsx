@@ -3,6 +3,7 @@ import Icon from "../Icon/Icon.jsx";
 import { formatPeso } from "../../lib/format.js";
 import ReportList from "./ReportList.jsx";
 import SuspendedList from "./SuspendedList.jsx";
+import Skeleton from "../Skeleton/Skeleton.jsx";
 import "./Review.css";
 
 // The admin's desk, three tabs. "Waiting": places owners have added, waiting to be checked.
@@ -104,7 +105,7 @@ export default function Review({ open, onClose, review, reports, onPublished }) 
         {tab === "reports" && <ReportList reports={reports} onTakenDown={onPublished} onError={setError} />}
         {tab === "suspended" && <SuspendedList reports={reports} onLifted={onPublished} onError={setError} />}
 
-        {tab === "queue" && !review.ready && <p className="rev-empty">Loading…</p>}
+        {tab === "queue" && !review.ready && <Skeleton kind="cards" rows={3} label="Loading the queue" />}
 
         {tab === "queue" && review.ready && review.rows.length === 0 && (
           <p className="rev-empty">Nothing is waiting. The queue is empty.</p>

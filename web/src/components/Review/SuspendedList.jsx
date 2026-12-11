@@ -1,3 +1,4 @@
+import Skeleton from "../Skeleton/Skeleton.jsx";
 // The admin's list of suspended accounts, inside the Review dialog. Lifting one lets the person
 // sign in again and puts their published listings back on the site. `reports` is useReports();
 // `onLifted` refreshes the public grid.
@@ -16,7 +17,7 @@ export default function SuspendedList({ reports, onLifted, onError }) {
     }
   }
 
-  if (!reports.ready) return <p className="rev-empty">Loading…</p>;
+  if (!reports.ready) return <Skeleton kind="cards" rows={2} label="Loading suspended accounts" />;
   if (reports.suspended.length === 0) return <p className="rev-empty">Nobody is suspended.</p>;
 
   return (

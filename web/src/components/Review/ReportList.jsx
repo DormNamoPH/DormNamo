@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { REASON } from "../../lib/reports.js";
 import { roomHref } from "../../hooks/useRoute.js";
+import Skeleton from "../Skeleton/Skeleton.jsx";
 
 // The admin's open reports, inside the Review dialog. A listing report can end in a takedown
 // (back to its owner as a draft, with a reason), a review report too (hidden from everyone but
@@ -64,7 +65,7 @@ export default function ReportList({ reports, onTakenDown, onError }) {
     }
   }
 
-  if (!reports.ready) return <p className="rev-empty">Loading…</p>;
+  if (!reports.ready) return <Skeleton kind="cards" rows={3} label="Loading reports" />;
   if (reports.rows.length === 0) return <p className="rev-empty">No open reports. Nothing to look at.</p>;
 
   return (

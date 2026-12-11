@@ -4,6 +4,7 @@ import ListingForm from "./ListingForm.jsx";
 import PhotoStrip from "./PhotoStrip.jsx";
 import { formatPeso } from "../../lib/format.js";
 import { go } from "../../hooks/useRoute.js";
+import Skeleton from "../Skeleton/Skeleton.jsx";
 import "./MyListings.css";
 
 // What each status means to the person who added the place.
@@ -215,7 +216,7 @@ export default function MyListings({ user, isOwner, onAuth, mine, view, editId, 
               </p>
             )}
 
-            {!mine.ready && <p className="mine-empty">Loading…</p>}
+            {!mine.ready && <Skeleton kind="cards" rows={2} label="Loading your places" />}
 
             {mine.ready && mine.rows.length === 0 && (
               <p className="mine-empty">
