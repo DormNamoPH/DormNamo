@@ -51,6 +51,19 @@ app.route("/", ask);
 // The website. Run `npm run build` in web/ first.
 app.use("/*", serveStatic({ root: dist }));
 
+// Expired sign-ins. Signing out deletes one, but a browser that just stops coming back leaves its
+// row, with an IP address in it, forever. Better Auth only drops one it happens to look up, so the
+// server sweeps them itself: at start and then every hour. A failure only waits for the next hour.
+async function dropExpiredSessions() {
+  try {
+    await db.query(`delete from "session" where "expiresAt" < now()`);
+  } catch (err) {
+    console.error("Could not delete expired sign-ins:", err.message);
+  }
+}
+dropExpiredSessions();
+setInterval(dropExpiredSessions, 60 * 60 * 1000);
+
 const port = Number(process.env.PORT) || 8787;
 serve({ fetch: app.fetch, port });
 console.log("DormNamo on http://localhost:" + port);
