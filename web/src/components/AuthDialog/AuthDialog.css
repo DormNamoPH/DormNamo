@@ -68,6 +68,16 @@
   font-size: var(--fs-15);
   color: var(--mute);
 }
+.auth-terms {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.auth-terms a {
+  color: var(--brand);
+  text-decoration: underline;
+}
 .auth-link {
   display: inline-flex;
   align-items: center;

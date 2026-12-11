@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 //   #/messages             the messenger: your conversations
 //   #/messages/7           the messenger with conversation 7 open
 //   #/privacy              the privacy notice
+//   #/terms                the terms of service
 //   #/discover             Discover: a vertical feed of rooms, best match first
 //
 // The back button works because changing the hash is a history entry the browser already keeps.
@@ -34,6 +35,8 @@ export function roomHref(h) {
 // Go somewhere. `replace` swaps the current history entry instead of adding one, which is right
 // when the page is correcting itself (an unknown room going home), not when the reader chose.
 export function go(href, replace = false) {
+  fresh = true;
+  if (!replace) keepHomeScroll(); // a replace overwrites this entry, so there is nothing to come back to
   if (replace) history.replaceState(null, "", href || "#/");
   else location.hash = href || "#/";
   // replaceState does not fire hashchange, so tell the app ourselves
@@ -52,15 +55,59 @@ function read() {
   if (chat) return { name: "messages", id: Number(chat[1]) };
   if (/^\/messages\/?$/.test(hash)) return { name: "messages", id: null };
   if (/^\/privacy\/?$/.test(hash)) return { name: "privacy" };
+  if (/^\/terms\/?$/.test(hash)) return { name: "terms" };
   if (/^\/discover\/?$/.test(hash)) return { name: "discover" };
   return { name: "home" };
 }
 
+// Was this move a link or go() (fresh: the page should start where the link points), or the back
+// and forward buttons (the browser puts the old scroll position back, and nothing should move it)?
+// A hashchange alone cannot tell, so a click on any "#" link marks the next one as fresh.
+let fresh = false;
+let previous = null; // the route before this one, for backToRooms
+addEventListener(
+  "click",
+  (e) => {
+    if (!e.target.closest?.('a[href^="#"]')) return;
+    fresh = true;
+    keepHomeScroll();
+  },
+  true,
+);
+
+// Leaving the home page by a link: write its scroll position into its own history entry, so Back
+// can put the reader exactly there (App.jsx). The browser's own restore is not enough: as the
+// home page replaces a room page, Chrome's scroll anchoring holds the footer still and shoves the
+// page down by the difference in height, near the end of the room list, then the smooth scroll
+// set on <html> glides back up. Saved now because by the time hashchange fires, the entry is gone.
+function keepHomeScroll() {
+  if (read().name === "home") history.replaceState({ ...history.state, y: scrollY }, "");
+}
+
+// "All rooms" from a room page: back to the list. If the reader came from it, this is the back
+// button, which returns them to the very card they opened; otherwise the top of the room list.
+export function backToRooms() {
+  if (previous === "home") {
+    fresh = false; // the click that got here marked a link; this is the back button, so keep its scroll
+    history.back();
+  } else go("#rooms");
+}
+
 export function useRoute() {
-  const [route, setRoute] = useState(read);
+  // `fresh` is false on the first load: a reload handles its own scroll (main.jsx)
+  const [route, setRoute] = useState(() => ({ ...read(), fresh: false }));
 
   useEffect(() => {
-    const onChange = () => setRoute(read());
+    let current = read().name;
+    const onChange = () => {
+      // read now: React may run a state update later. `y` is the scroll this entry was left at,
+      // only for Back and Forward; a link starts where it points.
+      const next = { ...read(), fresh, y: fresh ? null : (history.state?.y ?? null) };
+      fresh = false;
+      previous = current;
+      current = next.name;
+      setRoute(next);
+    };
     addEventListener("hashchange", onChange);
     return () => removeEventListener("hashchange", onChange);
   }, []);

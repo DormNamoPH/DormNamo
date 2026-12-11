@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Header from "./components/Header/Header.jsx";
 import Hero from "./components/Hero/Hero.jsx";
 import Strip from "./components/Strip/Strip.jsx";
@@ -11,6 +11,7 @@ import OwnerBand from "./components/OwnerBand/OwnerBand.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import Messages from "./components/Messages/Messages.jsx";
 import Privacy from "./components/Privacy/Privacy.jsx";
+import Terms from "./components/Terms/Terms.jsx";
 import Discover from "./components/Discover/Discover.jsx";
 import Setup from "./components/Setup/Setup.jsx";
 import ProfileDialog from "./components/ProfileDialog/ProfileDialog.jsx";
@@ -66,6 +67,23 @@ export default function App() {
   const [searchText, setSearchText] = useState(""); // what is in the Rooms search box right now
   const typingTimer = useRef(null);
   const roomsTitle = useRef(null);
+
+  // Arriving at the home page by a link: the logo starts at the top, "Rooms" (#rooms) at the list.
+  // Without this the home page kept the last page's scroll, so "Back to all rooms" from the
+  // bottom of a room page landed near the end of the home page. Back and forward (route.fresh is
+  // false) return to the spot the home page was left at, saved by useRoute (see keepHomeScroll).
+  // Before paint, as with every scroll reset here, so the old position never shows for a frame.
+  useLayoutEffect(() => {
+    if (route.name !== "home") return;
+    if (!route.fresh) {
+      if (route.y != null) scrollTo({ top: route.y, behavior: "instant" });
+      return;
+    }
+    const section = roomsTitle.current?.closest("section");
+    // instant: the page's smooth scrolling would otherwise slide through the whole home page
+    if (location.hash === "#rooms" && section) section.scrollIntoView({ block: "start", behavior: "instant" });
+    else scrollTo({ top: 0, behavior: "instant" });
+  }, [route]);
 
   const top = priceTop(listings);
   // the Rooms grid measures every place from the school chosen under Near
@@ -126,10 +144,13 @@ export default function App() {
         onProfile={() => setProfileOpen(true)}
       />
       <main id="top">
-        {settingUp ? (
-          <Setup auth={auth} />
-        ) : route.name === "privacy" ? (
+        {/* the legal pages open even mid-setup: signing in agreed to them, so they must be readable */}
+        {route.name === "privacy" ? (
           <Privacy />
+        ) : route.name === "terms" ? (
+          <Terms />
+        ) : settingUp ? (
+          <Setup auth={auth} />
         ) : route.name === "discover" ? (
           <Discover listings={raw} saved={saved} />
         ) : onMessages ? (
@@ -206,7 +227,7 @@ export default function App() {
           reports={reports}
           onPublished={reload}
         />
-        {!settingUp && route.name !== "landowners" && route.name !== "privacy" && route.name !== "discover" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
+        {!settingUp && route.name !== "landowners" && route.name !== "privacy" && route.name !== "terms" && route.name !== "discover" && !onMessages && <OwnerBand onList={ownerAction} label={ownerLabel} isOwner={isOwner} />}
       </main>
       <Footer />
     </>

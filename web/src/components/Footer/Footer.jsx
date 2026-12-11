@@ -20,6 +20,7 @@ export default function Footer() {
             <a href="#rooms">Rooms</a>
             <a href="#/landowners">List your place</a>
             <a href="#/privacy">Privacy</a>
+            <a href="#/terms">Terms</a>
             <a href="#top">Back to top</a>
           </nav>
           <p className="legal">DormNamo, Iligan City.</p>

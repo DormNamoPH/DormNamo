@@ -71,6 +71,18 @@ export default function AuthDialog({ mode, startRole = "student", onClose, auth 
           {busy ? "Opening Google…" : "Continue with Google"}
         </button>
         <p className="auth-switch">New or returning, it is the same button.</p>
+        {/* a link closes the dialog, or the page it opens would sit hidden behind it */}
+        <p className="auth-terms">
+          By continuing you agree to the{" "}
+          <a href="#/terms" onClick={() => dialogRef.current.close()}>
+            terms
+          </a>{" "}
+          and{" "}
+          <a href="#/privacy" onClick={() => dialogRef.current.close()}>
+            privacy notice
+          </a>
+          .
+        </p>
 
         <button type="button" className="auth-link auth-guest" onClick={() => dialogRef.current.close()}>
           Continue as guest (saved on this device only)

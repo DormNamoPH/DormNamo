@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import Icon from "../Icon/Icon.jsx";
 import ListingDetails from "../ListingDetails/ListingDetails.jsx";
-import { go } from "../../hooks/useRoute.js";
+import { backToRooms } from "../../hooks/useRoute.js";
 import "./RoomPage.css";
 
 // One dorm, on its own page, reached at #/room/<id>. The same component serves every listing:
@@ -45,7 +45,15 @@ export default function RoomPage({ listing: h, ready, saved, onToggleSave, user,
     <section className="rp">
       <div className="rp-in">
         <nav className="rp-back" aria-label="Breadcrumb">
-          <a href="#/">
+          {/* a real link (it opens in a new tab too); a plain click goes back to the list, see backToRooms */}
+          <a
+            href="#rooms"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              backToRooms();
+            }}
+          >
             <Icon name="chevron" className="rp-back-ic" />
             All rooms
           </a>
@@ -59,7 +67,7 @@ export default function RoomPage({ listing: h, ready, saved, onToggleSave, user,
         <ListingDetails listing={h} saved={saved} onToggleSave={onToggleSave} user={user} isMine={isMine} onAuth={onAuth} />
 
         <p className="rp-foot">
-          <button type="button" className="rp-foot-back" onClick={() => go("#/")}>
+          <button type="button" className="rp-foot-back" onClick={backToRooms}>
             Back to all rooms
           </button>
         </p>
