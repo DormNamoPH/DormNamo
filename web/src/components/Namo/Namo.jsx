@@ -109,7 +109,7 @@ export default function Namo({ listings, liked, name, hidden }) {
             <NamoSprite pose={mood} size={32} />
             <div className="nm-head-text">
               <h2 id="nm-title">Ask Namo</h2>
-              <p>Your room-hunting buddy · real rooms only</p>
+              <p>Your room-hunting buddy</p>
             </div>
             <button type="button" className="nm-x" aria-label="Close Namo" onClick={close}>
               <Icon name="close" />
@@ -157,8 +157,7 @@ export default function Namo({ listings, liked, name, hidden }) {
             </button>
           </form>
           <p className="nm-fine">
-            Simple rules read your words first. Any they miss go to Groq, an AI service, without your name or account.{" "}
-            <a href="#/privacy">Privacy</a>
+            Some messages go to Groq (AI), never your name. <a href="#/privacy">Privacy</a>
           </p>
         </section>
       )}

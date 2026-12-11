@@ -16,7 +16,7 @@ const CANON = [
   "hello hi hey heya hiya hellow helo hai yo howdy greetings hola sup wassup musta kumusta kamusta",
   "thank thanks thx ty tnx tq thankyou appreciate appreciated grateful salamat",
   "bye goodbye byee ciao cya later adios goodnight babay ingat",
-  "buddy bro breh bruh brah bros dude dawg fam bestie mate pal homie pre bai dong",
+  "buddy bro breh bruh brah bros dude dawg fam bestie mate pal homie pre bai dong guys",
   "good nice great awesome cool amazing helpful smart brilliant wow perfect excellent lit galing nindot",
   "bad wrong broken",
   "sad stressed stress tired lonely homesick depressed anxious worried upset hopeless frustrated overwhelmed kapoy",
@@ -82,7 +82,7 @@ const INTENTS = [
   {
     id: "howru",
     mood: "found",
-    ex: ["how are you", "how are you doing", "hows it going", "are you okay", "how is your day", "how have you been"],
+    ex: ["how are you", "how are you doing", "hows it going", "are you okay", "how is your day", "how have you been", "kumusta ka", "kamusta ka na", "musta ka", "how r u"],
     say: [
       "Doing great, thanks for asking! Just sorting rooms all day, my favourite thing. How's the hunt going for you?",
       "All good here, {name}! Better now that someone's chatting with me. You?",
@@ -184,6 +184,14 @@ const INTENTS = [
     ex: ["how do i contact the owner", "how to reserve", "how to book a room", "can i call the landlord", "owner number", "how do i inquire", "how to rent a room", "how do i get the room"],
     say: [
       "Open a room and tap “I'm interested · Message” to chat with the owner right here on DormNamo. Ask about the rent, the deposit and if there's still a slot, then visit before you pay anything.",
+    ],
+  },
+  {
+    id: "pay",
+    mood: "idle",
+    ex: ["how do i pay", "is there a deposit", "how much is the deposit", "do i pay in advance", "can i pay online", "how to pay rent", "can i pay through dormnamo", "do i need a deposit"],
+    say: [
+      "DormNamo doesn't take payments: you pay the owner directly. Ask in the chat what the deposit and advance are, visit before you pay anything, and get a receipt every time.",
     ],
   },
   {
@@ -442,7 +450,7 @@ const DF = {};
 for (const it of INTENTS)
   for (const e of it.ex) {
     const f = feats(e);
-    DOCS.push({ it, ex: e, f, ws: words(e) });
+    DOCS.push({ it, ex: e, f, ws: words(e), t: tok(e).join(" ") });
     for (const k of Object.keys(f)) DF[k] = (DF[k] || 0) + 1;
   }
 const IDF = {};
@@ -466,6 +474,10 @@ DOCS.forEach((d, i) => {
 
 // The closest intent: { it, score } (it may be null).
 export function classify(text) {
+  // A message that is word for word an example is that example. Without this, examples that differ
+  // only in ignored words tie: "what can you do" (help) and "what are you" (who) are both "what you".
+  const exact = DOCS.find((d) => d.t === tok(text).join(" "));
+  if (exact) return { it: exact.it, score: 1, len: exact.ws.length };
   const q = weigh(feats(text));
   const dot = {};
   for (const k of Object.keys(q.v)) for (const [i, x] of POST[k] ?? []) dot[i] = (dot[i] || 0) + q.v[k] * x;
@@ -510,7 +522,9 @@ const SEARCHY =
 // Namo's reply to a message as conversation, or null for a room search.
 // Returns { id, mood, text, act?, pend?, link? }.
 export function understand(q, name) {
-  q = q.replace(/^\s*(i (said|told you|already said)|like i said|ok(ay)?|so|well|alright)\b[\s,!.]*/i, ""); // "I SAID I want..." means "I want..."
+  // "I SAID I want..." means "I want...", but a bare "ok" is a message of its own
+  const rest = q.replace(/^\s*(i (said|told you|already said)|like i said|ok(ay)?|so|well|alright)\b[\s,!.]*/i, "");
+  if (rest.trim()) q = rest;
   const best = classify(q);
   if (!best.it) return null;
   const need = SEARCHY.test(q) ? 0.9 : THRESH;
@@ -594,17 +608,19 @@ const SAYS = [
     note: "Listings here don't say how quiet or clean they are yet, so ask the owner and a current tenant when you visit.",
   },
   {
-    re: /\b(cook (my )?own|meal prep|i like to cook|rice cooker|own food|kitchen)\b/,
+    // not a bare "kitchen", "curfew" or "visitors": "is there a curfew" is a question, answered by
+    // the search's needs (NEED_TEXT in lib/ask.js), not "Got it, you come home late"
+    re: /\b(cook (my )?own|meal prep|i like to cook|rice cooker|own food)\b/,
     why: "you like to cook",
     note: "Listings don't record kitchens yet, so ask the owner if you can cook in the room or a shared kitchen.",
   },
   {
-    re: /\b(come home late|go home late|get home late|night shift|out late|curfew)\b/,
+    re: /\b(come home late|go home late|get home late|night shift|out late)\b/,
     why: "you come home late",
     note: "Curfews aren't in the listings yet, so ask the owner before you commit. Some boarding houses lock up early.",
   },
   {
-    re: /\b(friends? (can )?(come|visit|over)|visitors?|group study|study group)\b/,
+    re: /\b(my friends? (will )?(come|visit|over)|group study|study group)\b/,
     why: "you'll have visitors",
     note: "Visitor rules aren't in the listings yet, so ask the owner when you message them.",
   },
@@ -618,7 +634,8 @@ const SEARCH_PART =
 // What a message says about the student, or null. { why, patch?, did?, ask?, note? }
 export function aboutMe(q) {
   const text = q.toLowerCase().replace(/[’]/g, "'");
-  if (SEARCH_PART.test(text)) return null;
+  // "with own CR", "and aircon": a follow-up to the last search, not news about the student
+  if (SEARCH_PART.test(text) || /^\s*(with|and|also|plus|what about|how about)\b/.test(text)) return null;
   for (const s of SAYS) if (s.re.test(text)) return s;
   return null;
 }

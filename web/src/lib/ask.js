@@ -144,7 +144,7 @@ export function replyFor(raw, f, results) {
   }
   if (f.gender) {
     const said = results.filter((h) => factsOf(h).gender).length;
-    if (said < n) notes.push(said ? `Only ${said} of them say who the room is for.` : "None of them says who the room is for, so ask the owner.");
+    if (said < n) notes.push(said ? `Only ${said} of them ${said === 1 ? "says" : "say"} who the room is for.` : "None of them says who the room is for, so ask the owner.");
   }
   return { mood: "found", text: [`I found ${rooms(n)}.`, ...notes, needsText(f)].filter(Boolean).join(" ") };
 }
@@ -211,7 +211,9 @@ export function guard(q) {
   if (CRISIS.test(text)) {
     return {
       mood: "idle",
-      text: "It sounds like you're going through something heavy. I can only help with rooms, but you don't have to face this alone. Call the NCMH crisis hotline at 1553 (free, 24/7), or 911 if you're in danger right now.",
+      // 1553 is a landline short code, free only from some landlines, and most students call from
+      // a mobile: so NCMH's own mobile numbers too (checked 11 Dec 2026; NCMH, DOH via PIA).
+      text: "It sounds like you're going through something heavy. I can only help with rooms, but you don't have to face this alone. Call the NCMH crisis hotline, 24/7: 0917 899 8727 (Globe/TM), 0919 057 1553 (Smart/TNT) or 1553 from a landline. Call 911 if you're in danger right now.",
     };
   }
   if (SAFETY.test(text)) {

@@ -31,9 +31,10 @@ const SCHOOL_WORDS = [
   [/\b(st\.?|saint|san)\s*peter'?s?\b|\bspc\b/, "St. Peter's College"],
 ];
 const GENDER_WORDS = [
-  [/\b(girls?|female|ladies|lady|ladies'|women|woman|babae|babaye|dalaga)\b/, "female"],
+  // "for my sister" is a room for a girl, as the model is told too (ask.js, INSTRUCTIONS)
+  [/\b(girls?|female|ladies|lady|ladies'|women|woman|babae|babaye|dalaga|sister|daughter|niece)\b/, "female"],
   // not "man": in Bisaya it is a filler word ("asa man?")
-  [/\b(boys?|male|men|lalaki)\b/, "male"],
+  [/\b(boys?|male|men|lalaki|guys?|gents|brother|son|nephew)\b/, "male"],
 ];
 const TYPE_WORDS = [
   [/\bdorm(itory|itories|s)?\b/, "Dormitory"],
@@ -65,7 +66,7 @@ const NEED_WORDS = [
   [/\b(parking|motor(cycle)?|garahe)\b/, "parking"],
   [/\b(laundry|labada|washing machine)\b/, "laundry"],
   [/\b(pets?|dogs?|cats?|iro|iring)\b/, "pets"],
-  [/\b(food|eater(y|ies)|carinderia|karinderya|kaonan|market)\b/, "food"],
+  [/\b(food|eat|eater(y|ies)|carinderia|karinderya|kaonan|mangaon|kainan|market)\b/, "food"],
   [/\b(jeeps?|jeepney|tricycle|transport|commute|sakayan)\b/, "transport"],
 ];
 const CHEAP = /\b(cheap(er|est)?|affordable|budget|mas barato|barato|barat|mura|baratohon)\b/;
@@ -87,7 +88,7 @@ const FILLER = new Set(
   nangita duol dapit naa mga para may ng ni si kag rent rate month monthly per pesos peso php price
   under below less than max up most within around budget hangtod ubos libo thousand k kwarto balay
   boarding bedspace asa diin where what which how about too instead plus tapos unya pero mas
-  give gimme area inside`.split(/\s+/),
+  give gimme area inside there you do does allowed bring much far`.split(/\s+/),
 );
 
 function first(rules, text) {
@@ -149,7 +150,8 @@ export function readQuestion(question) {
   const near = NEAREST.exec(text);
   const cheap = CHEAP.exec(text);
   if (near) sort = "ds";
-  else if (cheap) sort = "pa";
+  // "budget is 4k" names a limit, it does not ask for the cheapest first; "budget dorm" does
+  else if (cheap && !(cheap[0] === "budget" && maxRent != null)) sort = "pa";
   for (const m of [near, cheap]) if (m) used.push(m[0]);
 
   let rest = text;
