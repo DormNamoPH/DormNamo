@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon/Icon.jsx";
 import Prefs from "./Prefs.jsx";
-import { useDiscover } from "../../hooks/useDiscover.js";
+import { markAsked, readPrefs, useDiscover, wasAsked } from "../../hooks/useDiscover.js";
+import { isBlank } from "../../lib/ask.js";
 import { roomHref } from "../../hooks/useRoute.js";
 import { withDistances } from "../../lib/distance.js";
 import { formatPeso } from "../../lib/format.js";
@@ -141,7 +142,10 @@ function Pane({ h, m, why, pos, size, place, isSaved, burst, onSave, onLike, onH
 export default function Discover({ listings, saved }) {
   const d = useDiscover();
   const [tab, setTab] = useState("deck"); // "deck" (For you) or "saved"
-  const [prefsOpen, setPrefsOpen] = useState(false);
+  // A first visit with nothing set: ask what matters before the feed, once (guests too; a new
+  // account was already asked in the welcome step). Answered or skipped, it is never asked again.
+  const [first, setFirst] = useState(() => !wasAsked() && isBlank(readPrefs()));
+  const [prefsOpen, setPrefsOpen] = useState(first);
   const [at, setAt] = useState(0); // which pane is on screen
   const [lastHidden, setLastHidden] = useState(null); // { id, name }, offered back with Undo
   const [burst, setBurst] = useState(null); // id of the room whose photo shows the heart pop
@@ -462,8 +466,13 @@ export default function Discover({ listings, saved }) {
         prefs={d.prefs}
         taste={{ n: taste.n, say: taste.say, ...tasteSummary(taste) }}
         onForget={() => d.forget(saved.ids)}
+        first={first}
         onDone={(next) => {
           if (next) d.setPrefs(next);
+          if (first) {
+            markAsked();
+            setFirst(false);
+          }
           setPrefsOpen(false);
         }}
       />

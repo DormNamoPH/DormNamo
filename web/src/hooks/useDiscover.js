@@ -46,6 +46,12 @@ export function readTaste() {
 export const readPrefs = () => ({ ...NO_PREFS, ...read(PREFS_KEY, {}) });
 export const savePrefs = (prefs) => write(PREFS_KEY, prefs);
 
+// Whether this browser has been asked for preferences once (the welcome step, or a first visit to
+// Discover), answered or skipped. Only true or nothing: never asked twice, never nagged.
+const ASKED_KEY = "dn2:prefs-asked";
+export const wasAsked = () => read(ASKED_KEY, false) === true;
+export const markAsked = () => write(ASKED_KEY, true);
+
 // Forget what the neuron learned so far: every heart and hidden room as of now.
 export function forgetTaste(liked) {
   const forgot = { liked: [...liked], passed: read(PASSED_KEY, []).filter(Number.isInteger) };
