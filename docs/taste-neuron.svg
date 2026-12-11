@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1418" height="1090" viewBox="0 0 1418 1090" role="img" aria-labelledby="t d">
+  <title id="t">DormNamo's taste neuron</title>
+  <desc id="d">A flowchart of how DormNamo's one-neuron network learns a student's tastes from their hearts and hidden rooms, with panels on the neuron's 12 inputs and forward and backward pass, how its score is blended with the match percentage to rank rooms, and its update rule, and a key to the flowchart symbols.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3c6f5"/>
+      <stop offset=".18" stop-color="#7f9de8"/>
+      <stop offset="1" stop-color="#5f7fd8"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="3" dy="3" stdDeviation="1.5" flood-color="#000" flood-opacity=".3"/>
+    </filter>
+    <marker id="ah-2b3f7a" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b3f7a"/></marker>
+    <marker id="ah-1f5fbf" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fbf"/></marker>
+    <marker id="ah-c0392b" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+    <marker id="ah-1e8449" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e8449"/></marker>
+    <style>
+      text { font-family: Tahoma, Verdana, "Segoe UI", sans-serif; font-size: 12px; fill: #000; }
+      .title { font-size: 18px; font-weight: 700; }
+      .grp { font-size: 13px; font-weight: 700; fill: #2b3f7a; }
+      .head { font-size: 13px; font-weight: 700; fill: #fff; }
+      .tag { font-size: 10px; fill: #eef2ff; }
+      .name { font-weight: 700; }
+      .sub { font-size: 11px; fill: #333; }
+      .inv { fill: #fff; }
+      .pk { font-weight: 700; }
+      .node { font-size: 9px; font-weight: 700; }
+      .yn { font-size: 11px; font-weight: 700; fill: #1e8449; }
+      .wt { font-size: 12px; font-weight: 700; fill: #1f5fbf; }
+      .note { font-size: 11px; fill: #3d5bb5; font-style: italic; }
+      .fwd { font-size: 12px; font-weight: 700; fill: #1f5fbf; }
+      .bwd { font-size: 12px; font-weight: 700; fill: #c0392b; }
+      .rule2 { font-size: 13px; font-weight: 700; }
+      .body { fill: #fff; stroke: #4f6fc8; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1418" height="1090" fill="#ece9d8"/>
+  <text x="56" y="44" class="title">DormNamo's taste neuron: how “For you” learns what a student likes</text>
+  <text x="56" y="62">One neuron, trained in the student's own browser on their hearts and hidden rooms (web/src/lib/taste.js). Left: the steps as a flowchart. Right: the neuron, how its score ranks rooms, and the update rule.</text>
+  <text x="60" y="100" class="grp">Training and ranking</text>
+  <rect x="215" y="109" width="150" height="38" rx="19" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="125" class="name inv" text-anchor="middle">Start</text>
+  <text x="290" y="140" class="sub inv" text-anchor="middle">a list opens</text>
+  <path d="M186 168H410L394 212H170z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="187" class="name " text-anchor="middle">The student's choices</text>
+  <text x="290" y="202" class="sub " text-anchor="middle">heart: y = 1, Not for me: y = 0</text>
+  <path d="M170 240h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="259" class="name " text-anchor="middle">Start the weights at the prior</text>
+  <text x="290" y="274" class="sub " text-anchor="middle">from Discover preferences; b = 0</text>
+  <path d="M188 316H392L410 338L392 360H188L170 338z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="335" class="name " text-anchor="middle">Start the next epoch</text>
+  <text x="290" y="350" class="sub " text-anchor="middle">one pass over every choice</text>
+  <path d="M170 392h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="411" class="name " text-anchor="middle">Forward pass (see A)</text>
+  <text x="290" y="426" class="sub " text-anchor="middle">ŷ = sigmoid(w · x + b)</text>
+  <path d="M180 392v44M400 392v44" stroke="#4f6fc8" stroke-width="1.2"/>
+  <path d="M170 468h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="487" class="name " text-anchor="middle">Compute the error</text>
+  <text x="290" y="502" class="sub " text-anchor="middle">ŷ − y for every choice</text>
+  <path d="M170 544h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="563" class="name " text-anchor="middle">Compute the gradient (see C)</text>
+  <text x="290" y="578" class="sub " text-anchor="middle">error · x, plus the pull to the prior</text>
+  <path d="M170 620h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="639" class="name " text-anchor="middle">Update every weight</text>
+  <text x="290" y="654" class="sub " text-anchor="middle">w ← w − η · gradient</text>
+  <path d="M290 686L400 724L290 762L180 724z" fill="#fdf6d8" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="721" class="name " text-anchor="middle">More epochs?</text>
+  <text x="290" y="736" class="sub " text-anchor="middle">300 in all, about 1 ms</text>
+  <path d="M290 782L400 820L290 858L180 820z" fill="#fdf6d8" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="817" class="name " text-anchor="middle">3 or more choices?</text>
+  <text x="290" y="832" class="sub " text-anchor="middle">enough to have a say</text>
+  <path d="M170 880h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="899" class="name " text-anchor="middle">Rank and explain (see B)</text>
+  <text x="290" y="914" class="sub " text-anchor="middle">blend with the match %, reasons from w</text>
+  <path d="M180 880v44M400 880v44" stroke="#4f6fc8" stroke-width="1.2"/>
+  <path d="M186 956H410L394 1000H170z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="975" class="name " text-anchor="middle">The rooms in order</text>
+  <text x="290" y="990" class="sub " text-anchor="middle">Discover, and Rooms sorted “For you”</text>
+  <rect x="230" y="1024" width="120" height="32" rx="16" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="1044" class="name inv" text-anchor="middle">End</text>
+  <path d="M290 147V168" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 212V240" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 284V316" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 360V392" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 436V468" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 512V544" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 588V620" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 664V686" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 762V782" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 858V880" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 924V956" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 1000V1024" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M400 724H460V338H410" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1e8449)"/>
+  <text x="430" y="717" class="yn" text-anchor="middle">Yes</text>
+  <text x="298" y="776" class="yn">No</text>
+  <path d="M180 820H120V978H170" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1e8449)"/>
+  <text x="150" y="813" class="yn" text-anchor="middle">No</text>
+  <text x="114" y="900" class="sub" text-anchor="end">say = 0:</text>
+  <text x="114" y="914" class="sub" text-anchor="end">facts only</text>
+  <text x="298" y="872" class="yn">Yes</text>
+  <text x="600" y="100" class="grp">A. The neuron</text>
+  <rect x="600" y="112" width="760" height="430" rx="3" class="body" filter="url(#shadow)"/>
+  <rect x="600" y="112" width="760" height="22" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+  <text x="608" y="128" class="head">neuron</text>
+  <text x="1352" y="127" class="tag" text-anchor="end">12 inputs, 1 neuron, no hidden layers</text>
+  <line x1="712" y1="162" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="190" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="218" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="246" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="274" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="302" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="330" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="358" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="386" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="414" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="442" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="712" y1="470" x2="920" y2="316" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <circle cx="712" cy="162" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="166" class="node" text-anchor="middle">x1</text>
+  <text x="692" y="166" class="sub" text-anchor="end">near</text>
+  <circle cx="712" cy="190" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="194" class="node" text-anchor="middle">x2</text>
+  <text x="692" y="194" class="sub" text-anchor="end">cheap</text>
+  <circle cx="712" cy="218" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="222" class="node" text-anchor="middle">x3</text>
+  <text x="692" y="222" class="sub" text-anchor="end">no rent</text>
+  <circle cx="712" cy="246" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="250" class="node" text-anchor="middle">x4</text>
+  <text x="692" y="250" class="sub" text-anchor="end">rated</text>
+  <circle cx="712" cy="274" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="278" class="node" text-anchor="middle">x5</text>
+  <text x="692" y="278" class="sub" text-anchor="end">dorm</text>
+  <circle cx="712" cy="302" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="306" class="node" text-anchor="middle">x6</text>
+  <text x="692" y="306" class="sub" text-anchor="end">boarding</text>
+  <circle cx="712" cy="330" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="334" class="node" text-anchor="middle">x7</text>
+  <text x="692" y="334" class="sub" text-anchor="end">apartment</text>
+  <circle cx="712" cy="358" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="362" class="node" text-anchor="middle">x8</text>
+  <text x="692" y="362" class="sub" text-anchor="end">female</text>
+  <circle cx="712" cy="386" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="390" class="node" text-anchor="middle">x9</text>
+  <text x="692" y="390" class="sub" text-anchor="end">male</text>
+  <circle cx="712" cy="414" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="418" class="node" text-anchor="middle">x10</text>
+  <text x="692" y="418" class="sub" text-anchor="end">Wi-Fi</text>
+  <circle cx="712" cy="442" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="446" class="node" text-anchor="middle">x11</text>
+  <text x="692" y="446" class="sub" text-anchor="end">aircon</text>
+  <circle cx="712" cy="470" r="13" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="712" y="474" class="node" text-anchor="middle">x12</text>
+  <text x="692" y="474" class="sub" text-anchor="end">own CR</text>
+  <text x="712" y="512" class="name" text-anchor="middle">Inputs: one room</text>
+  <text x="712" y="527" class="sub" text-anchor="middle">each 0 to 1; unknown = 0.5</text>
+  <text x="850" y="440" class="wt" text-anchor="middle">w1 … w12: one weight per input</text>
+  <text x="850" y="455" class="note" text-anchor="middle">how much this student cares about it</text>
+  <text x="920" y="252" class="wt" text-anchor="middle">b (bias)</text>
+  <path d="M920 259V288" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <circle cx="920" cy="316" r="28" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="920" y="323" text-anchor="middle" style="font-size:22px;font-weight:700">Σ</text>
+  <text x="920" y="366" class="sub" text-anchor="middle">z = w · x + b</text>
+  <path d="M988 295h104v42h-104z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1040" y="313" class="name " text-anchor="middle">sigmoid</text>
+  <text x="1040" y="328" class="sub " text-anchor="middle">1 / (1 + e^−z)</text>
+  <path d="M948 316H988" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="970" y="309" class="wt" text-anchor="middle">z</text>
+  <circle cx="1140" cy="316" r="16" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="1140" y="320" class="node inv" text-anchor="middle">ŷ</text>
+  <path d="M1092 316H1122" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="1140" y="352" class="name" text-anchor="middle">Output: 0 to 1</text>
+  <text x="1140" y="367" class="sub" text-anchor="middle">will they like it?</text>
+  <path d="M1219 206H1353L1341 246H1207z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1280" y="223" class="name " text-anchor="middle">y</text>
+  <text x="1280" y="238" class="sub " text-anchor="middle">1 heart, 0 Not for me</text>
+  <path d="M1230 296h100v40h-100z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1280" y="313" class="name " text-anchor="middle">Error</text>
+  <text x="1280" y="328" class="sub " text-anchor="middle">ŷ − y</text>
+  <path d="M1280 246V296" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M1156 316H1228" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="930" y="150" class="fwd" text-anchor="middle">forward pass: one weighted sum, then sigmoid</text>
+  <path d="M760 162H1100" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M1280 336V496H735" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-c0392b)"/>
+  <text x="1010" y="486" class="bwd" text-anchor="middle">backward pass: the error nudges every weight (gradient descent)</text>
+  <text x="600" y="572" class="grp">B. Ranking</text>
+  <rect x="600" y="584" width="410" height="250" rx="3" class="body" filter="url(#shadow)"/>
+  <rect x="600" y="584" width="410" height="22" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+  <text x="608" y="600" class="head">ranking</text>
+  <text x="1002" y="599" class="tag" text-anchor="end">what the score is used for</text>
+  <path d="M642 622H750L738 658H630z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="690" y="637" class="name " text-anchor="middle">match %</text>
+  <text x="690" y="652" class="sub " text-anchor="middle">from the facts</text>
+  <path d="M642 706H750L738 742H630z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="690" y="721" class="name " text-anchor="middle">ŷ</text>
+  <text x="690" y="736" class="sub " text-anchor="middle">from the neuron</text>
+  <circle cx="820" cy="682" r="22" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="820" y="687.5" text-anchor="middle" style="font-size:18px;font-weight:700">Σ</text>
+  <path d="M746 646L800 670" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M746 718L800 694" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="778" y="640" class="wt" text-anchor="middle">1 − say</text>
+  <text x="778" y="730" class="wt" text-anchor="middle">say</text>
+  <path d="M880 662h110v40h-110z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="935" y="679" class="name " text-anchor="middle">Rank</text>
+  <text x="935" y="694" class="sub " text-anchor="middle">best first</text>
+  <path d="M842 682H878" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="614" y="768">rank = (1 − say) · match + say · ŷ</text>
+  <text x="614" y="786">say = 0 under 3 choices, then grows to 0.5 at 20</text>
+  <text x="614" y="804">A room the student hid goes last in “For you”.</text>
+  <text x="614" y="822">Reason shown: a weight that moved more than 0.35</text>
+  <text x="1040" y="572" class="grp">C. Learning</text>
+  <rect x="1040" y="584" width="320" height="250" rx="3" class="body" filter="url(#shadow)"/>
+  <rect x="1040" y="584" width="320" height="22" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+  <text x="1048" y="600" class="head">update rule</text>
+  <text x="1352" y="599" class="tag" text-anchor="end">how it learns</text>
+  <text x="1054" y="624" xml:space="preserve"><tspan class="pk">Error:</tspan> ŷ − y for each choice</text>
+  <text x="1054" y="642" xml:space="preserve">   the gradient of cross-entropy loss</text>
+  <text x="1054" y="660" xml:space="preserve"><tspan class="pk">Gradient:</tspan> error · x, averaged</text>
+  <text x="1054" y="678" xml:space="preserve"><tspan class="pk">Pull λ = 0.15:</tspan> holds each weight near</text>
+  <text x="1054" y="696" xml:space="preserve">   the Discover preferences (prior)</text>
+  <text x="1054" y="714" xml:space="preserve"><tspan class="pk">Learning rate η:</tspan> 0.5</text>
+  <text x="1054" y="732" xml:space="preserve"><tspan class="pk">Epochs:</tspan> 300, retrained when a list opens</text>
+  <text x="1054" y="750" xml:space="preserve"><tspan class="pk">Stays:</tspan> in the browser, never sent</text>
+  <rect x="1054" y="782" width="292" height="36" rx="3" fill="#fdf6d8" stroke="#4f6fc8"/>
+  <text x="1200" y="805" class="rule2" text-anchor="middle">w ← w − η · (error · x + λ(w − prior))</text>
+  <text x="600" y="868" class="grp">Key</text>
+  <rect x="600" y="887" width="64" height="26" rx="13" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="674" y="898" class="name">Terminator</text>
+  <text x="674" y="912" class="sub">start or end</text>
+  <path d="M800 887H854L844 913H790z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="864" y="898" class="name">Data</text>
+  <text x="864" y="912" class="sub">input or output</text>
+  <path d="M980 887h64v26h-64z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1054" y="898" class="name">Process</text>
+  <text x="1054" y="912" class="sub">one step</text>
+  <path d="M1170 887h64v26h-64z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <path d="M1180 887v26M1224 887v26" stroke="#4f6fc8" stroke-width="1.2"/>
+  <text x="1244" y="898" class="name">Predefined process</text>
+  <text x="1244" y="912" class="sub">detailed in A or B</text>
+  <path d="M610 937H654L664 950L654 963H610L600 950z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="674" y="948" class="name">Preparation</text>
+  <text x="674" y="962" class="sub">sets up a loop</text>
+  <path d="M822 933L854 950L822 967L790 950z" fill="#fdf6d8" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="864" y="948" class="name">Decision</text>
+  <text x="864" y="962" class="sub">yes or no branch</text>
+  <circle cx="1012" cy="950" r="14" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1012" y="953.5" text-anchor="middle" style="font-size:11px;font-weight:700">Σ</text>
+  <text x="1054" y="948" class="name">Summing junction</text>
+  <text x="1054" y="962" class="sub">adds its inputs</text>
+  <path d="M1172 950H1232" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <text x="1244" y="948" class="name">Flow line</text>
+  <text x="1244" y="962" class="sub">order of steps</text>
+  <path d="M600 1000h30" stroke="#2b3f7a" stroke-width="2"/>
+  <text x="638" y="1004" class="sub">flow of control</text>
+  <path d="M790 1000h30" stroke="#1e8449" stroke-width="2"/>
+  <text x="828" y="1004" class="sub">loop back or branch</text>
+  <path d="M980 1000h30" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="1018" y="1004" class="sub">data, forward</text>
+  <path d="M1170 1000h30" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1208" y="1004" class="sub">error, backward</text>
+  <text x="600" y="1036" class="sub">x = one room as 12 numbers, ŷ = how much the student will like it, y = what they did, w = how much they care about each input, b = bias, η = learning rate.</text>
+  <text x="600" y="1054" class="sub">Prior = the weights their Discover preferences give. Distances are straight lines. “Forget what I like” drops past choices; saved rooms stay saved.</text>
+</svg>

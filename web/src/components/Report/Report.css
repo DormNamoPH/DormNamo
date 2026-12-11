@@ -1,0 +1,111 @@
+/* Report.css - the "Report" dialog for a listing or a chat.
+   Reuses .dlg-x and the dlg-in entrance from styles/dialog.css. No `position` here: a modal
+   <dialog> lives in the top layer, and a position drops it into the page. */
+
+.rep {
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.rep[open] {
+  animation: dlg-in 0.2s ease-out;
+}
+.rep::backdrop {
+  background: var(--scrim);
+}
+.rep-body {
+  display: grid;
+  gap: 6px;
+  padding: 30px 26px 24px;
+}
+.rep h2 {
+  margin: 0;
+  padding-right: 48px; /* clear of the close button */
+  font-size: var(--fs-24);
+}
+.rep-note {
+  margin: 2px 0 8px;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+
+.rep-reasons {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 10px;
+  padding: 0;
+  border: 0;
+}
+.rep-reasons legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+}
+/* each reason is a full-width 44px row, so a thumb can hit it */
+.rep-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-card);
+  font-size: var(--fs-15);
+  cursor: pointer;
+}
+.rep-reason:hover {
+  background: var(--fill);
+}
+.rep-reason input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.rep-l {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+}
+.rep-l span {
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.rep textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+  resize: vertical;
+}
+.rep-err {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.rep-err:empty {
+  display: none;
+}
+.rep-go {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+@media (max-width: 560px) {
+  .rep-body {
+    padding: 26px 18px 20px;
+  }
+  .rep-go {
+    justify-self: stretch;
+  }
+}

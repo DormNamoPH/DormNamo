@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1418" height="1090" viewBox="0 0 1418 1090" role="img" aria-labelledby="t d">
+  <title id="t">How a neural network learns</title>
+  <desc id="d">A flowchart of the training loop of a neural network, with panels on the network's forward and backward pass, a single neuron and the weight update rule, and a key to the flowchart symbols.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3c6f5"/>
+      <stop offset=".18" stop-color="#7f9de8"/>
+      <stop offset="1" stop-color="#5f7fd8"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="3" dy="3" stdDeviation="1.5" flood-color="#000" flood-opacity=".3"/>
+    </filter>
+    <marker id="ah-2b3f7a" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b3f7a"/></marker>
+    <marker id="ah-1f5fbf" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fbf"/></marker>
+    <marker id="ah-c0392b" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+    <marker id="ah-1e8449" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e8449"/></marker>
+    <style>
+      text { font-family: Tahoma, Verdana, "Segoe UI", sans-serif; font-size: 12px; fill: #000; }
+      .title { font-size: 18px; font-weight: 700; }
+      .grp { font-size: 13px; font-weight: 700; fill: #2b3f7a; }
+      .head { font-size: 13px; font-weight: 700; fill: #fff; }
+      .tag { font-size: 10px; fill: #eef2ff; }
+      .name { font-weight: 700; }
+      .sub { font-size: 11px; fill: #333; }
+      .inv { fill: #fff; }
+      .pk { font-weight: 700; }
+      .node { font-size: 11px; font-weight: 700; }
+      .yn { font-size: 11px; font-weight: 700; fill: #1e8449; }
+      .wt { font-size: 12px; font-weight: 700; fill: #1f5fbf; }
+      .note { font-size: 11px; fill: #3d5bb5; font-style: italic; }
+      .fwd { font-size: 12px; font-weight: 700; fill: #1f5fbf; }
+      .bwd { font-size: 12px; font-weight: 700; fill: #c0392b; }
+      .rule { font-size: 15px; font-weight: 700; }
+      .body { fill: #fff; stroke: #4f6fc8; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1418" height="1090" fill="#ece9d8"/>
+  <text x="56" y="44" class="title">How a neural network learns: the training loop</text>
+  <text x="56" y="62">Left: the steps of training as a flowchart. Right: what the forward pass, a neuron and the update rule do. Symbols and line colours in the key, bottom right.</text>
+  <text x="60" y="100" class="grp">Training loop</text>
+  <rect x="230" y="114" width="120" height="32" rx="16" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="134" class="name inv" text-anchor="middle">Start</text>
+  <path d="M186 168H410L394 212H170z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="187" class="name " text-anchor="middle">Training data</text>
+  <text x="290" y="202" class="sub " text-anchor="middle">inputs x and correct answers y</text>
+  <path d="M170 240h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="259" class="name " text-anchor="middle">Initialise weights w and biases b</text>
+  <text x="290" y="274" class="sub " text-anchor="middle">small random numbers</text>
+  <path d="M188 316H392L410 338L392 360H188L170 338z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="335" class="name " text-anchor="middle">Start the next epoch</text>
+  <text x="290" y="350" class="sub " text-anchor="middle">one pass over all the data</text>
+  <path d="M170 392h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="411" class="name " text-anchor="middle">Take the next batch</text>
+  <text x="290" y="426" class="sub " text-anchor="middle">e.g. 32 examples (x, y)</text>
+  <path d="M170 468h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="487" class="name " text-anchor="middle">Forward pass (see A)</text>
+  <text x="290" y="502" class="sub " text-anchor="middle">prediction ŷ = f(x; w, b)</text>
+  <path d="M180 468v44M400 468v44" stroke="#4f6fc8" stroke-width="1.2"/>
+  <path d="M170 544h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="563" class="name " text-anchor="middle">Compute the loss L</text>
+  <text x="290" y="578" class="sub " text-anchor="middle">how far ŷ is from y (see C)</text>
+  <path d="M170 620h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="639" class="name " text-anchor="middle">Backpropagation (see A)</text>
+  <text x="290" y="654" class="sub " text-anchor="middle">gradient ∂L/∂w for every weight</text>
+  <path d="M180 620v44M400 620v44" stroke="#4f6fc8" stroke-width="1.2"/>
+  <path d="M170 696h240v44h-240z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="715" class="name " text-anchor="middle">Update every weight</text>
+  <text x="290" y="730" class="sub " text-anchor="middle">w ← w − η · ∂L/∂w</text>
+  <path d="M290 762L400 800L290 838L180 800z" fill="#fdf6d8" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="797" class="name " text-anchor="middle">More batches</text>
+  <text x="290" y="812" class="sub " text-anchor="middle">in this epoch?</text>
+  <path d="M290 858L400 896L290 934L180 896z" fill="#fdf6d8" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="893" class="name " text-anchor="middle">Loss low enough or</text>
+  <text x="290" y="908" class="sub " text-anchor="middle">out of epochs?</text>
+  <path d="M186 956H410L394 1000H170z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="975" class="name " text-anchor="middle">Trained model</text>
+  <text x="290" y="990" class="sub " text-anchor="middle">the final weights w and b</text>
+  <rect x="230" y="1024" width="120" height="32" rx="16" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="290" y="1044" class="name inv" text-anchor="middle">End</text>
+  <path d="M290 146V168" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 212V240" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 284V316" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 360V392" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 436V468" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 512V544" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 588V620" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 664V696" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 740V762" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 838V858" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 934V956" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M290 1000V1024" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <path d="M180 800H120V414H170" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1e8449)"/>
+  <text x="150" y="793" class="yn" text-anchor="middle">Yes</text>
+  <text x="298" y="852" class="yn">No</text>
+  <path d="M400 896H460V338H410" fill="none" stroke="#1e8449" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1e8449)"/>
+  <text x="430" y="889" class="yn" text-anchor="middle">No</text>
+  <text x="298" y="948" class="yn">Yes</text>
+  <text x="600" y="100" class="grp">A. The network</text>
+  <rect x="600" y="112" width="760" height="430" rx="3" class="body" filter="url(#shadow)"/>
+  <rect x="600" y="112" width="760" height="22" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+  <text x="608" y="128" class="head">network</text>
+  <text x="1352" y="127" class="tag" text-anchor="end">fully connected, 2 hidden layers</text>
+  <line x1="670" y1="260" x2="830" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="260" x2="830" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="260" x2="830" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="260" x2="830" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="320" x2="830" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="320" x2="830" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="320" x2="830" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="320" x2="830" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="380" x2="830" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="380" x2="830" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="380" x2="830" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="670" y1="380" x2="830" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="230" x2="990" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="230" x2="990" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="230" x2="990" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="230" x2="990" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="290" x2="990" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="290" x2="990" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="290" x2="990" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="290" x2="990" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="350" x2="990" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="350" x2="990" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="350" x2="990" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="350" x2="990" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="410" x2="990" y2="230" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="410" x2="990" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="410" x2="990" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="830" y1="410" x2="990" y2="410" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="230" x2="1150" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="230" x2="1150" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="290" x2="1150" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="290" x2="1150" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="350" x2="1150" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="350" x2="1150" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="410" x2="1150" y2="290" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <line x1="990" y1="410" x2="1150" y2="350" stroke="#7f9de8" stroke-width="1" opacity=".75"/>
+  <circle cx="670" cy="260" r="16" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="670" y="264" class="node" text-anchor="middle">x1</text>
+  <circle cx="670" cy="320" r="16" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="670" y="324" class="node" text-anchor="middle">x2</text>
+  <circle cx="670" cy="380" r="16" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="670" y="384" class="node" text-anchor="middle">x3</text>
+  <text x="670" y="462" class="name" text-anchor="middle">Input layer</text>
+  <text x="670" y="477" class="sub" text-anchor="middle">one value per feature</text>
+  <circle cx="830" cy="230" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <circle cx="830" cy="290" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <circle cx="830" cy="350" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <circle cx="830" cy="410" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="830" y="462" class="name" text-anchor="middle">Hidden layer 1</text>
+  <text x="830" y="477" class="sub" text-anchor="middle">weighted sum, then ReLU</text>
+  <circle cx="990" cy="230" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <circle cx="990" cy="290" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <circle cx="990" cy="350" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <circle cx="990" cy="410" r="16" fill="#fff" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="990" y="462" class="name" text-anchor="middle">Hidden layer 2</text>
+  <text x="990" y="477" class="sub" text-anchor="middle">weighted sum, then ReLU</text>
+  <circle cx="1150" cy="290" r="16" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="1150" y="294" class="node inv" text-anchor="middle">ŷ1</text>
+  <circle cx="1150" cy="350" r="16" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="1150" y="354" class="node inv" text-anchor="middle">ŷ2</text>
+  <text x="1150" y="462" class="name" text-anchor="middle">Output layer</text>
+  <text x="1150" y="477" class="sub" text-anchor="middle">the prediction ŷ</text>
+  <text x="750" y="212" class="note" text-anchor="middle">each line is one weight w</text>
+  <text x="910" y="184" class="fwd" text-anchor="middle">forward pass: each layer feeds the next</text>
+  <path d="M650 196H1170" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M1247 212H1335L1323 248H1235z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1285" y="227" class="name " text-anchor="middle">y</text>
+  <text x="1285" y="242" class="sub " text-anchor="middle">correct answer</text>
+  <path d="M1235 300h100v40h-100z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1285" y="317" class="name " text-anchor="middle">Loss L</text>
+  <text x="1285" y="332" class="sub " text-anchor="middle">compare ŷ, y</text>
+  <path d="M1285 248V300" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M1166 290L1235 308" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M1166 350L1235 332" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <path d="M1285 340V502H650" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-c0392b)"/>
+  <text x="968" y="524" class="bwd" text-anchor="middle">backward pass (backpropagation): the loss sends blame back through every weight</text>
+  <text x="600" y="572" class="grp">B. One neuron</text>
+  <rect x="600" y="584" width="410" height="250" rx="3" class="body" filter="url(#shadow)"/>
+  <rect x="600" y="584" width="410" height="22" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+  <text x="608" y="600" class="head">neuron</text>
+  <text x="1002" y="599" class="tag" text-anchor="end">what every circle in A does</text>
+  <path d="M663.0 655.2L775.9 700.3" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <circle cx="650" cy="650" r="14" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4"/>
+  <text x="650" y="654" class="node" text-anchor="middle">x1</text>
+  <text x="722" y="672" class="wt" text-anchor="middle">w1</text>
+  <path d="M664.0 710.0L774.0 710.0" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <circle cx="650" cy="710" r="14" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4"/>
+  <text x="650" y="714" class="node" text-anchor="middle">x2</text>
+  <text x="722" y="703" class="wt" text-anchor="middle">w2</text>
+  <path d="M663.0 764.8L775.9 719.7" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <circle cx="650" cy="770" r="14" fill="#eef2ff" stroke="#4f6fc8" stroke-width="1.4"/>
+  <text x="650" y="774" class="node" text-anchor="middle">x3</text>
+  <text x="722" y="762" class="wt" text-anchor="middle">w3</text>
+  <text x="800" y="631" class="wt" text-anchor="middle">b (bias)</text>
+  <path d="M800 638V684" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <circle cx="800" cy="710" r="26" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="800" y="716.5" text-anchor="middle" style="font-size:21px;font-weight:700">Σ</text>
+  <path d="M860 690h90v40h-90z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="905" y="707" class="name " text-anchor="middle">ReLU</text>
+  <text x="905" y="722" class="sub " text-anchor="middle">max(0, z)</text>
+  <path d="M826 710H860" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="843" y="703" class="wt" text-anchor="middle">z</text>
+  <path d="M950 710H982" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-1f5fbf)"/>
+  <text x="992" y="714" class="wt" text-anchor="middle">a</text>
+  <text x="614" y="804">z = w1·x1 + w2·x2 + w3·x3 + b</text>
+  <text x="614" y="822">a = max(0, z) goes to every neuron in the next layer</text>
+  <text x="1040" y="572" class="grp">C. Learning</text>
+  <rect x="1040" y="584" width="320" height="250" rx="3" class="body" filter="url(#shadow)"/>
+  <rect x="1040" y="584" width="320" height="22" rx="3" fill="url(#blue)" stroke="#4f6fc8"/>
+  <text x="1048" y="600" class="head">update rule</text>
+  <text x="1352" y="599" class="tag" text-anchor="end">how it learns</text>
+  <text x="1054" y="624" xml:space="preserve"><tspan class="pk">Loss L:</tspan> one number, lower is better</text>
+  <text x="1054" y="642" xml:space="preserve">   mean squared error for numbers</text>
+  <text x="1054" y="660" xml:space="preserve">   cross-entropy for classes</text>
+  <text x="1054" y="678" xml:space="preserve"><tspan class="pk">Gradient ∂L/∂w:</tspan> which way, and how</text>
+  <text x="1054" y="696" xml:space="preserve">   hard, w pushes the loss up</text>
+  <text x="1054" y="714" xml:space="preserve"><tspan class="pk">Learning rate η:</tspan> step size, e.g. 0.01</text>
+  <text x="1054" y="732" xml:space="preserve">   too big overshoots, too small crawls</text>
+  <text x="1054" y="750" xml:space="preserve"><tspan class="pk">Batch:</tspan> a few examples per update</text>
+  <text x="1054" y="768" xml:space="preserve"><tspan class="pk">Epoch:</tspan> one pass over all the data</text>
+  <rect x="1054" y="782" width="292" height="36" rx="3" fill="#fdf6d8" stroke="#4f6fc8"/>
+  <text x="1200" y="805" class="rule" text-anchor="middle">w ← w − η · ∂L/∂w</text>
+  <text x="600" y="868" class="grp">Key</text>
+  <rect x="600" y="887" width="64" height="26" rx="13" fill="url(#blue)" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="674" y="898" class="name">Terminator</text>
+  <text x="674" y="912" class="sub">start or end</text>
+  <path d="M800 887H854L844 913H790z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="864" y="898" class="name">Data</text>
+  <text x="864" y="912" class="sub">input or output</text>
+  <path d="M980 887h64v26h-64z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1054" y="898" class="name">Process</text>
+  <text x="1054" y="912" class="sub">one step</text>
+  <path d="M1170 887h64v26h-64z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <path d="M1180 887v26M1224 887v26" stroke="#4f6fc8" stroke-width="1.2"/>
+  <text x="1244" y="898" class="name">Predefined process</text>
+  <text x="1244" y="912" class="sub">detailed in A or B</text>
+  <path d="M610 937H654L664 950L654 963H610L600 950z" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="674" y="948" class="name">Preparation</text>
+  <text x="674" y="962" class="sub">sets up a loop</text>
+  <path d="M822 933L854 950L822 967L790 950z" fill="#fdf6d8" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="864" y="948" class="name">Decision</text>
+  <text x="864" y="962" class="sub">yes or no branch</text>
+  <circle cx="1012" cy="950" r="14" fill="#fff" stroke="#4f6fc8" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="1012" y="953.5" text-anchor="middle" style="font-size:11px;font-weight:700">Σ</text>
+  <text x="1054" y="948" class="name">Summing junction</text>
+  <text x="1054" y="962" class="sub">adds its inputs</text>
+  <path d="M1172 950H1232" fill="none" stroke="#2b3f7a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-2b3f7a)"/>
+  <text x="1244" y="948" class="name">Flow line</text>
+  <text x="1244" y="962" class="sub">order of steps</text>
+  <path d="M600 1000h30" stroke="#2b3f7a" stroke-width="2"/>
+  <text x="638" y="1004" class="sub">flow of control</text>
+  <path d="M790 1000h30" stroke="#1e8449" stroke-width="2"/>
+  <text x="828" y="1004" class="sub">loop back</text>
+  <path d="M980 1000h30" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="1018" y="1004" class="sub">data, forward</text>
+  <path d="M1170 1000h30" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1208" y="1004" class="sub">gradient, backward</text>
+  <text x="600" y="1036" class="sub">ŷ = prediction, y = correct answer, w = a weight, b = a bias, η = learning rate, ∂L/∂w = the gradient of the loss for that weight.</text>
+  <text x="600" y="1054" class="sub">Training runs the whole loop. Using a trained model is only the forward pass: no loss, no backpropagation, no updates.</text>
+</svg>

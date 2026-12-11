@@ -1,0 +1,960 @@
+/* Messages.css - the messenger: conversations on the left, the open chat on the right.
+   Two white panes with hairlines, as on the original site. The page fills the window below the
+   header, so the chat scrolls inside itself and the message box stays put. Phones show one pane
+   at a time. */
+
+.mx {
+  padding: 24px 0 32px;
+}
+.mx-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 16px;
+  width: min(1120px, 100% - var(--gutter) * 2);
+  height: calc(100dvh - var(--header-h) - 56px);
+  min-height: 480px;
+  margin: 0 auto;
+}
+.mx-side,
+.mx-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+}
+
+/* ---------- the list ---------- */
+.mx-side-h {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.mx-side-h h1 {
+  margin: 0;
+  font-size: var(--fs-24);
+}
+.mx-tabs {
+  display: flex;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+}
+.mx-tabs button {
+  flex: 1;
+  min-height: 34px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  color: var(--mute);
+  cursor: pointer;
+}
+.mx-tabs button span {
+  font-weight: var(--fw-semi);
+  opacity: 0.7;
+}
+.mx-tabs button[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--on);
+}
+.mx-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+}
+.mx-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--r-card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.mx-item:hover {
+  background: var(--fill);
+}
+.mx-item[aria-current="true"] {
+  background: var(--tint);
+}
+.mx-it {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long name is cut with an ellipsis, never pushes the time out */
+  gap: 1px;
+}
+.mx-it-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mx-it-h b,
+.mx-sub,
+.mx-prev {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mx-it-h small,
+.mx-sub {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.mx-it-h small {
+  flex: none;
+}
+.mx-prev {
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.mx-prev.is-new {
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+}
+.mx-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+}
+.mx-none {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  font-size: var(--fs-14);
+  text-align: center;
+  color: var(--mute);
+}
+.mx-none p {
+  margin: 0;
+}
+.mx-none .ic {
+  width: 24px;
+  height: 24px;
+  color: var(--brand);
+}
+.mx-browse {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+}
+
+/* ---------- empty right pane ---------- */
+.mx-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 360px;
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+  color: var(--mute);
+}
+.mx-empty .ic {
+  width: 34px;
+  height: 34px;
+  color: var(--brand);
+}
+.mx-empty h2 {
+  margin: 0;
+  font-size: var(--fs-21);
+  color: var(--ink);
+}
+.mx-empty p {
+  margin: 0;
+}
+.mx-empty-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+.mx-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- one chat ---------- */
+.mx-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.mx-back {
+  display: none; /* phones only: the list sits beside the chat everywhere else */
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-radius: 50%;
+  color: var(--brand);
+}
+.mx-back .ic {
+  width: 22px;
+  height: 22px;
+  rotate: 90deg; /* the chevron points down; turn it to point back */
+}
+.mx-h-t {
+  display: grid;
+  min-width: 0;
+}
+.mx-h-t small {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+/* pushed to the far right, quiet until it is needed */
+.mx-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0 -8px 0 auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.mx-report:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.mx-report .ic {
+  width: 16px;
+  height: 16px;
+}
+
+/* the place the chat is about, and how far the deal has got */
+.mx-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--fill);
+}
+.mx-place-b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.mx-place-b:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mx-place-b img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.mx-place-b span {
+  display: grid;
+  min-width: 0;
+}
+.mx-place-b small {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.mx-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+}
+.mx-steps li {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--mute);
+}
+.mx-steps li.is-done {
+  color: var(--brand);
+}
+.mx-steps li.is-on {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on);
+}
+.mx-steps.is-closed {
+  opacity: 0.55;
+}
+
+/* the messages */
+.mx-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px;
+}
+.mx-day {
+  margin: 14px 0 8px;
+  font-size: var(--fs-12);
+  text-align: center;
+  color: var(--mute);
+}
+.mx-day span {
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+}
+.mx-sys {
+  margin: 10px 0;
+  font-size: var(--fs-13);
+  text-align: center;
+  color: var(--mute);
+}
+.mx-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(75%, 520px);
+  margin: 4px 0;
+}
+.mx-msg.is-mine {
+  align-items: flex-end;
+  margin-left: auto;
+}
+.mx-bub {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 18px;
+  background: var(--fill);
+  font-size: var(--fs-15);
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: pre-wrap; /* Shift+Enter line breaks show as written */
+  overflow-wrap: anywhere; /* a long link must not push the chat sideways */
+}
+.mx-msg.is-mine .mx-bub {
+  background: var(--brand);
+  color: var(--on);
+}
+.mx-at {
+  margin: 2px 6px 0;
+  font-size: var(--fs-11);
+  color: var(--mute);
+}
+/* the card that opens a chat: which place the student is interested in */
+.mx-card {
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.mx-card-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  color: var(--brand);
+}
+.mx-card-k .ic {
+  width: 14px;
+  height: 14px;
+  color: var(--heart);
+}
+.mx-card p {
+  margin: 4px 0 0;
+  font-size: var(--fs-15);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* the message box. Send is this screen's one gold action. */
+/* in place of the message box when the other person is suspended */
+.mx-closed {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--mute);
+  font-size: var(--fs-14);
+  text-align: center;
+}
+.mx-comp {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.mx-comp textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-15);
+  line-height: 1.4;
+  color: var(--ink);
+  resize: none;
+  field-sizing: content; /* grows with the text up to max-height, where supported */
+}
+.mx-comp textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.mx-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--goldink);
+  cursor: pointer;
+}
+.mx-send:hover:not(:disabled) {
+  background: var(--gold-hover);
+}
+.mx-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.mx-send .ic {
+  width: 20px;
+  height: 20px;
+}
+.mx-err {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.mx-err:empty {
+  display: none;
+}
+
+/* ---------- phones: one pane at a time ---------- */
+@media (max-width: 734px) {
+  .mx {
+    padding: 12px 0 16px;
+  }
+  .mx-grid {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 24px);
+    height: calc(100dvh - var(--header-h) - 28px);
+  }
+  .mx-side,
+  .mx-chat {
+    border-radius: 16px;
+  }
+  .mx-grid.is-open .mx-side,
+  .mx-grid:not(.is-open) .mx-chat {
+    display: none;
+  }
+  .mx-back {
+    display: grid;
+  }
+  .mx-comp textarea {
+    font-size: 16px; /* at least 16px stops iOS zooming into the box */
+  }
+  .mx-msg {
+    max-width: 85%;
+  }
+}
+
+/* ---------- offers (phase 2) ---------- */
+
+/* the ₱ button beside the message box: round like Send, but quiet, since Send is the gold one */
+.mx-offer-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-19);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.mx-offer-btn:hover,
+.mx-offer-btn[aria-expanded="true"] {
+  border-color: var(--brand);
+  background: var(--tint);
+}
+
+/* an offer in the chat: the price is the point, so it is the biggest thing on the card */
+.mx-offer-rent {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.mx-offer-rent small {
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+}
+/* the heart is the interest card's; an offer's key is the brand blue */
+.mx-offer .mx-card-k .ic {
+  color: var(--brand);
+}
+.mx-offer-day {
+  font-size: var(--fs-14);
+}
+.mx-offer-st {
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  color: var(--mute);
+}
+.mx-offer.is-accepted {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.mx-offer.is-accepted .mx-offer-st {
+  color: var(--brand);
+}
+/* an offer nobody can answer any more: still readable, clearly not live */
+.mx-offer.is-declined,
+.mx-offer.is-withdrawn,
+.mx-offer.is-replaced,
+.mx-offer.is-cancelled {
+  background: var(--fill);
+}
+.mx-offer.is-declined .mx-offer-rent,
+.mx-offer.is-withdrawn .mx-offer-rent,
+.mx-offer.is-replaced .mx-offer-rent,
+.mx-offer.is-cancelled .mx-offer-rent {
+  color: var(--mute);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.mx-offer-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mx-offer-yes,
+.mx-offer-no {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.mx-offer-yes {
+  border: 0;
+  background: var(--brand);
+  color: var(--on);
+}
+.mx-offer-yes:hover:not(:disabled) {
+  background: var(--ink);
+}
+.mx-offer-no {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.mx-offer-no:hover:not(:disabled) {
+  background: var(--fill);
+}
+.mx-offer-yes:disabled,
+.mx-offer-no:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.mx-offer-confirm p {
+  margin: 8px 0 0;
+  font-size: var(--fs-14);
+}
+
+/* the agreed terms, under the deal's steps, with the way to the group and the way out */
+.mx-deal {
+  flex-basis: 100%;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.mx-deal p {
+  margin: 0;
+}
+.mx-deal b {
+  color: var(--ink);
+}
+.mx-deal-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+.mx-deal-acts span {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-weight: var(--fw-semi);
+}
+.mx-deal-go {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+/* quiet: cancelling is there when plans change, never the thing to press */
+.mx-deal-x {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mx-deal-x:hover {
+  color: #b42318;
+}
+
+/* a tenant group: who is in it, under the place */
+.mx-members {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+/* the sender's name above a run of their messages, in a group */
+.mx-from {
+  display: block;
+  margin: 0 0 2px 12px;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+}
+
+/* the "Make an offer" form, above the message box */
+.mx-offer-form {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 4px;
+  border-top: 1px solid var(--line);
+  background: var(--fill);
+}
+.mx-offer-form-h {
+  display: grid;
+  margin: 0;
+  font-weight: var(--fw-bold);
+}
+.mx-offer-form-h small {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.mx-offer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mx-offer-form label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+}
+.mx-offer-form label small {
+  font-size: inherit;
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.mx-offer-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+}
+.mx-offer-form input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.mx-offer-err {
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.mx-offer-err:empty {
+  display: none;
+}
+.mx-offer-form .mx-offer-acts {
+  margin: 0 0 10px;
+}
+
+@media (max-width: 734px) {
+  .mx-offer-form input {
+    font-size: 16px; /* at least 16px stops iOS zooming into the field */
+  }
+}
+@media (max-width: 400px) {
+  .mx-offer-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- photos and emoji (phase 4) ---------- */
+
+/* the photo and emoji buttons: quieter than ₱ (no ring), since they are extras */
+.mx-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+}
+.mx-tool:hover:not(:disabled),
+.mx-tool[aria-expanded="true"] {
+  background: var(--fill);
+  color: var(--brand);
+}
+.mx-tool:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.mx-tool .ic {
+  width: 22px;
+  height: 22px;
+}
+.mx-comp {
+  gap: 4px;
+}
+
+/* the emoji grid opens above the box */
+.mx-emo {
+  position: relative;
+  flex: none;
+}
+.mx-emo-p {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(6, 40px);
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+}
+.mx-emo-p[hidden] {
+  display: none; /* display: grid above would otherwise beat the hidden attribute */
+}
+.mx-emo-p button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mx-emo-p button:hover,
+.mx-emo-p button:focus-visible {
+  background: var(--fill);
+}
+
+/* a photo in the chat: a fixed width, its own shape up to a cap */
+.mx-photo {
+  display: block;
+  max-width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.mx-photo img {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: cover;
+  background: var(--fill);
+}
+.mx-bub-gone {
+  color: var(--mute);
+  font-style: italic;
+}
+
+/* a phone's own keyboard has every emoji, and the room is needed for the text */
+@media (max-width: 734px) {
+  .mx-emo {
+    display: none;
+  }
+}
+
+/* blocking: the header button sits right of Report */
+.mx-block {
+  margin: 0 -8px 0 0;
+}
+.mx-blockq {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--fill);
+  font-size: var(--fs-14);
+  color: var(--ink);
+}
+.mx-blockq p {
+  margin: 0 0 10px;
+}
+.mx-blockq-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* the same red as "Yes, delete it": this one is a bigger step than a blue button suggests */
+.mx-block-yes {
+  background: #b42318;
+}
+.mx-block-yes:hover:not(:disabled) {
+  background: #912018;
+}
+
+/* "Blocked people", at the foot of the chat list */
+.mx-blocked {
+  padding: 4px 16px 10px;
+  border-top: 1px solid var(--line);
+}
+.mx-blocked-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-14);
+  color: var(--mute);
+  cursor: pointer;
+}
+.mx-blocked-btn:hover {
+  color: var(--ink);
+}
+.mx-blocked ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mx-blocked li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mx-blocked li span {
+  display: grid;
+  min-width: 0;
+}
+.mx-blocked li b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mx-blocked li small,
+.mx-blocked-note {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.mx-blocked-note {
+  margin: 0 0 6px;
+}
+
+/* a phone's header: one line for the name, the two buttons as icons (their words stay for
+   screen readers) */
+.mx-h-t b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .mx-h-lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mx-report {
+    justify-content: center;
+    min-width: 44px;
+  }
+}

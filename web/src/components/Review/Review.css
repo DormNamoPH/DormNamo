@@ -1,0 +1,327 @@
+/* Review.css - the admin's queue of places waiting to be checked.
+   Reuses .dlg-x and the dlg-in entrance from styles/dialog.css. */
+
+.rev {
+  width: min(680px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.rev[open] {
+  animation: dlg-in 0.2s ease-out;
+}
+.rev::backdrop {
+  background: var(--scrim);
+}
+.rev .dlg-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.rev-body {
+  padding: 30px 28px 28px;
+}
+/* Waiting | Reports, with how many each holds */
+.rev-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding-right: 52px; /* clear of the close button */
+}
+.rev-tabs button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.rev-tabs button[aria-selected="true"] {
+  background: var(--brand);
+  color: var(--on);
+}
+.rev-tabs span {
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.rev h2 {
+  margin: 0 0 6px;
+  font-size: var(--fs-28);
+}
+.rev-note,
+.rev-empty {
+  max-width: 48ch;
+  margin: 8px 0 0;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+.rev-error {
+  margin: 10px 0 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.rev-error:empty {
+  display: none;
+}
+
+.rev-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rev-list > li {
+  padding: 16px;
+  border-radius: var(--r-box);
+  background: var(--fill);
+}
+.rev-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rev-head h3 {
+  margin: 0;
+  font-size: var(--fs-19);
+}
+.rev-id {
+  font-size: var(--fs-12);
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.rev-meta {
+  margin: 4px 0 0;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.rev-desc {
+  margin: 8px 0 0;
+  font-size: var(--fs-15);
+  /* an owner's own words: long ones are cut off rather than pushing the button off screen */
+  overflow-wrap: anywhere;
+}
+.rev-rent {
+  margin: 6px 0 0;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.rev-go {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+.rev-go:hover {
+  background: var(--gold-hover);
+}
+.rev-go:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Approve and Send back side by side; the reason box replaces them while it is open */
+.rev-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+.rev-actions .rev-go {
+  margin-top: 0;
+}
+.rev-cancel {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--mute);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.rev-cancel:hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+.rev-back {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.rev-back-l {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+}
+.rev-back textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+  resize: vertical;
+}
+.rev-back .rev-actions {
+  margin-top: 4px;
+}
+/* sending back is the serious action here, so it is blue and solid, never gold */
+.rev-send {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.rev-send:hover {
+  background: var(--ink);
+}
+.rev-send:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* suspending someone is the heaviest decision on the desk: the same red as a form error */
+.rev-danger {
+  background: #b42318;
+}
+.rev-danger:hover {
+  background: #8f1c13;
+}
+.rev-danger:disabled {
+  cursor: not-allowed;
+}
+/* picking who to suspend from a chat */
+.rev-who {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+.rev-who label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: var(--fs-15);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .rev-body {
+    padding: 26px 18px 20px;
+  }
+  .rev-go {
+    width: 100%;
+  }
+}
+
+/* the photos waiting to be approved, shown small: the point is "is this a real room?" */
+.rev-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rev-shots li {
+  width: 110px;
+  height: 82px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--track);
+}
+.rev-shots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* a reported chat: its last messages in a short scrolling box, plain text, one line per sender */
+.rev-chat {
+  display: grid;
+  gap: 10px;
+  max-height: 260px;
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rev-chat b {
+  font-size: var(--fs-14);
+}
+.rev-chat small {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.rev-chat p {
+  margin: 2px 0 0;
+  font-size: var(--fs-14);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rev-photo {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+}
+.rev-photo img {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* a reported review, quoted in full so the admin judges the words themselves */
+.rev-quote {
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--line);
+  background: var(--fill);
+  border-radius: 0 10px 10px 0;
+}
+.rev-quote p {
+  margin: 0;
+  font-size: var(--fs-14);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rev-quote .rev-meta {
+  margin-top: 6px;
+}

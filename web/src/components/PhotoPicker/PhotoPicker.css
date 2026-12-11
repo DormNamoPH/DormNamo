@@ -1,0 +1,44 @@
+/* PhotoPicker.css - the picture on the left, what it is and two text buttons on the right */
+.pp {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.pp-side {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pp-note {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.pp-btn {
+  min-height: 44px; /* a comfortable tap, even for a text button */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pp-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.pp-err {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}

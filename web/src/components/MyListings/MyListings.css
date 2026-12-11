@@ -1,0 +1,610 @@
+/* MyListings.css - the Landowners page (#/landowners): the owner's own places, and the form
+   for adding or changing one. Anyone who is not a landowner sees a short pitch instead. */
+
+.lo {
+  /* a short page still fills the window, so the footer sits at the bottom, not mid-screen
+     (200px is about the footer's height) */
+  min-height: calc(100dvh - var(--header-h) - 200px);
+  padding: 32px 0 var(--section-y);
+}
+.lo-in {
+  width: min(760px, 100% - var(--gutter) * 2);
+  margin: 0 auto;
+}
+.lo h1 {
+  margin: 0;
+  font-size: var(--fs-40);
+}
+.lo h1:focus {
+  outline: none; /* focused only so screen readers start here; it is not a control */
+}
+.lo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.lo-head .mine-add {
+  margin-top: 0;
+}
+.lo-back {
+  margin: 0 0 12px;
+}
+.lo-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-decoration: none;
+}
+.lo-back a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lo-back-ic {
+  width: 18px;
+  height: 18px;
+  rotate: 90deg; /* the chevron points down; turn it to point back */
+}
+
+/* the pitch for guests and students */
+.lo-pitch {
+  padding: 40px 0 16px;
+}
+.lo-lead {
+  max-width: 36em;
+  margin: 14px 0 0;
+  font-size: var(--fs-19);
+  color: var(--mute);
+}
+.lo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 24px;
+}
+.lo-actions .mine-add {
+  margin-top: 0;
+}
+.lo-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  cursor: pointer;
+}
+.lo-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- the list ---------- */
+
+.mine-saved {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--r-card);
+  background: var(--track);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+}
+.mine-empty {
+  max-width: 44ch;
+  margin: 10px 0 0;
+  color: var(--mute);
+}
+.mine-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mine-list > li {
+  padding: 14px 16px;
+  border-radius: var(--r-box);
+  background: var(--fill);
+}
+.mine-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.mine-head h2 {
+  margin: 0;
+  font-size: var(--fs-19);
+}
+.mine-chip {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.mine-chip-published {
+  background: #e4f3e8;
+  color: #1c6b36;
+}
+.mine-chip-pending {
+  background: #fff3d1;
+  color: var(--goldink);
+}
+.mine-chip-draft {
+  background: var(--tint);
+  color: var(--mute);
+}
+.mine-chip-back {
+  background: #fde8e6;
+  color: #b42318;
+}
+.mine-reason {
+  margin-top: 10px;
+}
+.mine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 6px;
+}
+.mine-actions .mine-edit {
+  margin-top: 0;
+}
+/* blue, not gold: "Add a place" is this screen's one gold action */
+.mine-send {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.mine-send:hover {
+  background: var(--ink);
+}
+.mine-send:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.mine-meta,
+.mine-note {
+  margin: 4px 0 0;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.mine-rent {
+  margin: 6px 0 0;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.mine-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 18px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-17);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.mine-add:hover {
+  background: var(--gold-hover);
+}
+.mine-edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-underline-offset: 3px;
+}
+/* a live place leaves the site while an edit is checked; the owner should know before saving */
+.lf-warn {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--r-card);
+  background: #fff3d1;
+  font-size: var(--fs-15);
+  color: var(--goldink);
+}
+
+/* ---------- the form ---------- */
+
+.lf {
+  /* the error red used by .lf-error and the red outline below. styles/tokens.css has no token
+     for it yet, so the value lives here once instead of three times */
+  --lf-bad: #b42318;
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.lf-note {
+  margin: 0;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+.lf-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.lf-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.lf-field > span:first-child {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+.lf-field small {
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.lf-field input:not([type="file"]),
+.lf-field select,
+.lf-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  font-size: var(--fs-17); /* 16px or more stops iPhones zooming into the field */
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lf-field textarea {
+  resize: vertical;
+  line-height: var(--lh-body);
+}
+.lf-field input:focus,
+.lf-field select:focus,
+.lf-field textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+
+/* Room type and Near use the shared Dropdown (components/Dropdown), because a native select
+   menu takes its colours from the OS and went dark-on-dark. Drawn here as one of this form's
+   boxes; the button carries the height so the whole 48px is a real tap target. */
+.lf-dd {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lf-dd .dd-btn {
+  min-height: 46px;
+  padding: 0 38px 0 13px;
+  font-size: var(--fs-17);
+  font-weight: var(--fw-body); /* the boxes next to it are body weight, not the hero's semibold */
+}
+.lf-dd .sel .ic {
+  right: 13px;
+}
+.lf-dd.is-open {
+  z-index: 5; /* over the fields below it */
+}
+.lf-dd.is-open .sel .ic {
+  transform: rotate(180deg);
+}
+.lf-dd:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.lf-dd .dd-list {
+  left: 0;
+  top: calc(100% + 6px);
+  min-width: 100%;
+  max-height: 240px; /* a long menu stays a tidy size */
+}
+/* nothing chosen yet: read it as a placeholder, like the empty boxes around it */
+.lf-dd-empty .dd-value {
+  color: var(--mute);
+}
+
+/* ---------- required fields ---------- */
+
+.lf-req {
+  color: var(--lf-bad);
+  font-weight: var(--fw-bold);
+}
+/* red only after a submit or after the person left the field empty (see ListingForm.jsx),
+   and never colour on its own: the label carries a * and the message says what is missing */
+.lf-field input.lf-bad,
+.lf-field .lf-dd.lf-bad {
+  border-color: var(--lf-bad);
+  box-shadow: 0 0 0 1px var(--lf-bad);
+}
+.lf-field input.lf-bad:focus,
+.lf-field .lf-dd.lf-bad:focus-within {
+  border-color: var(--lf-bad);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
+}
+.lf-hint {
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.lf-place {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-card);
+  background: var(--track);
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.lf-error {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.lf-error:empty {
+  display: none;
+}
+.lf-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+.lf-go {
+  min-height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-17);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+.lf-go:hover {
+  background: var(--gold-hover);
+}
+.lf-go:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* the quieter way to finish: an outline, so "Submit for review" stays the one gold button */
+.lf-draft {
+  min-height: 50px;
+  padding: 0 22px;
+  border: 1px solid var(--brand);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--brand);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.lf-draft:hover {
+  background: var(--tint);
+}
+.lf-draft:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.lf-cancel {
+  min-height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--mute);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.lf-cancel:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .lo h1 {
+    font-size: var(--fs-32);
+  }
+  .lf-row {
+    grid-template-columns: 1fr;
+  }
+  .lf-foot {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+/* ---------- photos on one of your listings ---------- */
+
+.pstrip {
+  margin-top: 12px;
+}
+.pstrip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.pstrip-row:empty {
+  display: none;
+}
+.pstrip-row li {
+  position: relative;
+  width: 96px;
+  height: 72px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--track);
+}
+.pstrip-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the first photo is the one on the card, so it says so */
+.pstrip-cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+}
+.pstrip-row button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+.pstrip-row button:hover {
+  background: rgb(0 0 0 / 0.8);
+}
+.pstrip-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.pstrip-add:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+.pstrip-add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pstrip-hint {
+  margin-left: 8px;
+  font-size: var(--fs-13);
+  color: var(--mute);
+}
+.pstrip-error {
+  margin: 8px 0 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.pstrip-error:empty {
+  display: none;
+}
+
+/* holds the picker's height while Leaflet loads */
+.lf-map-wait {
+  height: 320px;
+  border-radius: var(--r-card);
+  background: var(--fill);
+}
+
+/* Delete: a quiet red word at the end of the row, then a question before anything happens */
+.mine-del {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+  cursor: pointer;
+}
+.mine-del:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mine-confirm {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid #f1c4c0;
+  border-radius: 14px;
+  background: #fef3f2;
+}
+.mine-confirm p {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.mine-confirm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.mine-del-yes,
+.mine-del-no {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+.mine-del-yes {
+  border: 0;
+  background: #b42318;
+  color: #fff;
+}
+.mine-del-yes:hover:not(:disabled) {
+  background: #912018;
+}
+.mine-del-no {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.mine-del-yes:disabled,
+.mine-del-no:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

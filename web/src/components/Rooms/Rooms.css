@@ -1,0 +1,215 @@
+/* Rooms.css - the Rooms section: heading, layout, results bar with Sort, card grid and empty state. */
+
+/* ---------- Rooms: filter panel on the left, room cards on the right ----------
+   One filled control per card (the blue "View details"); gold only for the stars and the
+   heading underline. Groups are made by spacing and fills, not extra lines. */
+.rooms {
+  padding: var(--section-y) 0;
+  background: var(--bg);
+}
+.sh {
+  margin-bottom: 40px;
+}
+.sh h2 {
+  font-size: var(--fs-40);
+}
+.sh h2:focus {
+  outline: none;
+}
+/* a short, straight gold bar under the heading */
+.h-line {
+  display: block;
+  width: 96px;
+  height: 5px;
+  margin-top: 12px;
+  background: var(--gold);
+  border-radius: var(--r-pill);
+}
+.sh p {
+  max-width: 36em;
+  margin-top: 14px;
+  color: var(--mute);
+}
+
+.finder {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+/* ---------- results bar ---------- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: -6px 0 14px;
+  font-size: var(--fs-15);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+#res b {
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.sort {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-right: -10px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sort:hover,
+.sort.is-open {
+  background: var(--fill);
+}
+.sort-l {
+  white-space: nowrap;
+}
+.sort-i {
+  display: none;
+  width: 17px;
+  height: 17px;
+  color: var(--mute);
+}
+/* small phones: the sort icon stands in for the "Sort by" words so the bar stays on one line */
+@media (max-width: 419px) {
+  .sort-i {
+    display: block;
+  }
+  .sort-l {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.sort .dd-btn {
+  width: auto;
+  padding-right: 22px;
+  font-size: var(--fs-15);
+  border-radius: 4px;
+}
+.sort .dd-btn:focus-visible {
+  outline-offset: 4px;
+}
+.sort .dd-list {
+  top: calc(100% + 4px);
+  left: auto;
+  right: 0;
+  min-width: 230px;
+}
+
+.f-near .dd-opt,
+.sort .dd-opt {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: var(--fs-15);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* empty state: talks like a friend, then one way back */
+.empty {
+  padding: 44px 24px;
+  text-align: center;
+  color: var(--mute);
+  background: var(--fill);
+  border-radius: var(--r-card);
+}
+.empty-h {
+  font: var(--fw-bold) var(--fs-21) / 1.2 var(--font-display);
+  letter-spacing: var(--track-head);
+  color: var(--ink);
+}
+#emptyMsg {
+  max-width: 30em;
+  margin: 8px auto 20px;
+}
+
+@media (max-width: 1023px) {
+  .finder {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* phones: the panel folds behind a Filters button above the results */
+@media (max-width: 734px) {
+  .sh h2 {
+    font-size: var(--fs-32);
+  }
+  .sh {
+    margin-bottom: 28px;
+  }
+  .finder {
+    display: block;
+  }
+  /* Filters, the count and the sort menu are one job: control the list. A hairline under
+     them makes them one band, so the cards below start cleanly (common region). */
+  .bar {
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .grid {
+    gap: 20px;
+  }
+}
+
+/* the List / Map switch and the note above the map */
+.view-sw {
+  margin-left: auto; /* beside Sort, at the right end of the bar */
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+}
+.view-sw button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--mute);
+  cursor: pointer;
+}
+.view-sw button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on);
+}
+.rm-note {
+  margin: 0 0 10px;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.rm-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+  text-decoration: underline;
+  cursor: pointer;
+}

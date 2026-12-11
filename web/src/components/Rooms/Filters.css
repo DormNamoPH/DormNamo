@@ -1,0 +1,373 @@
+/* Filters.css - the filter panel: search, Distance, Max price, chips. Folds behind a button on phones. */
+
+/* ---------- filter panel ---------- */
+/* no box around it: a plain column beside the rooms, so the rooms stay the thing to look at */
+.filters {
+  padding: 2px 4px 8px 0;
+  background: var(--bg);
+}
+.f-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 12px;
+}
+.f-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-19);
+}
+.f-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font: var(--fw-bold) var(--fs-12) / 1 var(--font);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+  background: var(--tint);
+  border-radius: var(--r-pill);
+}
+.f-toggle {
+  display: none;
+}
+.f-clear {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  color: var(--brand);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.f-clear:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.f-body {
+  display: grid;
+  gap: 18px;
+}
+.f-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.f-lab {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+legend.f-lab {
+  float: left;
+  width: 100%;
+}
+/* a quiet aside after a label: "straight line from MSU-IIT" */
+.f-lab span {
+  font-weight: var(--fw-body);
+}
+.f-note {
+  clear: both;
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  line-height: 1.4;
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+
+/* search box: a light fill, no border, a ring on focus */
+.f-search {
+  position: relative;
+  display: block;
+}
+.f-search .ic {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  color: var(--mute);
+  pointer-events: none;
+}
+.f-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 6px 0 34px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: var(--fs-15);
+  color: var(--ink);
+  outline-offset: 0;
+}
+.f-search input::placeholder {
+  font-size: var(--fs-14);
+  color: var(--mute);
+  opacity: 0.8;
+}
+.f-search input:hover {
+  background: var(--tint);
+}
+
+/* Near: one line, "Near" left and the school right as plain text, like the Sort by menu */
+.f-near {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  margin: -4px 0 -6px;
+  cursor: pointer;
+}
+.f-near .f-lab {
+  margin: 0;
+}
+.f-near .sel {
+  min-width: 0;
+}
+.f-near .dd-btn {
+  width: auto;
+  max-width: 100%;
+  padding-right: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+  border-radius: 4px;
+}
+.f-near:hover .dd-btn {
+  color: var(--brand);
+}
+.f-near .dd-list {
+  top: calc(100% + 4px);
+  left: auto;
+  right: 0;
+  min-width: 250px;
+}
+
+/* Distance and Max price: a thin track, filled in brand blue up to the thumb (--fill is set by Filters.jsx) */
+.f-range-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.f-range-h .f-lab {
+  margin-bottom: 0;
+}
+.f-range-h output {
+  font-size: var(--fs-15);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.f-range {
+  --fill: 100%;
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 2px 0 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.f-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--brand), var(--brand)) 0 0 / var(--fill) 100% no-repeat,
+    var(--line);
+}
+.f-range::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow:
+    0 1px 4px rgba(10, 47, 115, 0.28),
+    0 0 0 1px rgba(10, 47, 115, 0.1);
+  -webkit-appearance: none;
+}
+.f-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.f-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+.f-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow:
+    0 1px 4px rgba(10, 47, 115, 0.28),
+    0 0 0 1px rgba(10, 47, 115, 0.1);
+}
+
+/* chips: toggle buttons. Pressed = tinted with a blue edge and a check, never a solid fill */
+.chips {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.chip:hover {
+  background: var(--fill);
+}
+.chip[aria-pressed="true"] {
+  padding-left: 10px;
+  background: var(--tint);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.chip[aria-pressed="true"]::before {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin: -3px 2px 0 2px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* The panel follows the scroll, always pinned just under the header so the navbar never covers
+   it. A window too short for the whole panel gets a scrollbar inside the panel instead. */
+@media (min-width: 735px) {
+  .filters {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    max-height: calc(100vh - var(--header-h) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain; /* reaching the panel's end does not start scrolling the page */
+    /* A scrolling box clips its sides too, which cut off the focus ring (5 px outside a control,
+       base.css) of the search box, chips and sliders. Room for the ring on every side, given
+       back by the margin, so nothing moves. */
+    padding: 6px 6px 8px;
+    margin: -4px -6px 0;
+    scrollbar-width: thin;
+  }
+}
+/* With a mouse, tighter spacing lets the whole panel fit a 1440x743 laptop window without that
+   scrollbar. Touch screens keep the roomier 44px targets. */
+@media (min-width: 735px) and (pointer: fine) {
+  .f-head {
+    margin-bottom: 10px;
+  }
+  .f-body {
+    gap: 16px;
+  }
+  .f-search input {
+    height: 40px;
+    min-height: 40px;
+  }
+  .chip {
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: var(--fs-13);
+  }
+}
+
+@media (max-width: 734px) {
+  .filters {
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  .f-head {
+    margin-bottom: 10px;
+  }
+  .f-head h3 {
+    display: none;
+  }
+  .f-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    font-size: var(--fs-15);
+    font-weight: var(--fw-semi);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .f-toggle[aria-expanded="true"] {
+    background: var(--fill);
+  }
+  .f-toggle .ic {
+    width: 18px;
+    height: 18px;
+  }
+  .f-clear {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .f-body {
+    display: none;
+  }
+  .filters.is-open .f-body {
+    display: grid;
+    margin-bottom: 20px;
+    padding: 18px 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-box);
+  }
+  .f-search input {
+    font-size: 16px; /* at least 16px stops iOS zooming into the field */
+  }
+  .f-near {
+    min-height: 44px;
+  }
+  .f-range {
+    height: 44px;
+  }
+  .chip {
+    min-height: 44px;
+  }
+}

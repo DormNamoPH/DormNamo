@@ -1,0 +1,53 @@
+/* ProfileDialog.css - the dialog shell; the fields reuse Setup.css. Reuses .dlg-x and the dlg-in
+   entrance from styles/dialog.css. Never give it a position: a modal <dialog> lives in the top layer. */
+.pd {
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.pd[open] {
+  animation: dlg-in 0.2s ease-out;
+}
+.pd::backdrop {
+  background: var(--scrim);
+}
+.pd .dlg-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.pd-body {
+  display: grid;
+  gap: 20px;
+  padding: 32px 28px 28px;
+}
+.pd h2 {
+  margin: 0 0 -14px;
+  font-size: var(--fs-28);
+}
+.pd-who {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.pd-ok {
+  margin: -8px 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #1e7a3c;
+}
+.pd-ok:empty {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .pd-body {
+    padding: 28px 20px 20px;
+  }
+}

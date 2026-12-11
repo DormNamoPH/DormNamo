@@ -1,174 +1,53 @@
-<div align="center">
-
 # DormNamo
 
-### Your home away from home.
+DormNamo helps students find a room near the colleges of Iligan City and helps landowners list one. Students compare boarding houses and dorms by price, room type, straight-line distance from campus and rating, then message the landowner, without visiting every place first.
 
-Find a dorm near MSU-IIT. Swipe, match, message the landowner.
+Status: in development on the `revamp` branch, not yet deployed. The original site lives on `main`.
 
-<br>
+## What it does
 
-<a href="https://dormnamoph.github.io/DormNamo/"><img src="https://img.shields.io/badge/OPEN%20THE%20APP-0a47a9?style=for-the-badge" alt="Open the app"></a>
-&nbsp;
-<a href="docs/system-map.html"><img src="https://img.shields.io/badge/SYSTEM%20MAP-0f1f3d?style=for-the-badge" alt="System map"></a>
+- **Rooms:** search and filter the listings near MSU-IIT, Iligan Capitol College, Iligan Medical Center College, Lyceum of Iligan Foundation, St. Michael's College and St. Peter's College, as a list or on a map.
+- **Room pages:** photos, details, a map pin, nearby shops and services, and reviews from students who agreed a deal through DormNamo.
+- **Discover:** one room per screen, ranked by the student's preferences and by what they save or pass on. The ranking is learned in the browser and never leaves it.
+- **Namo:** a helper on the home page that turns a plain question ("aircon near MSU-IIT under 3000") into a search.
+- **Messages:** chats between students and landowners, offers, and group chats for tenants of one place.
+- **Landowners and admins:** a landowner adds and edits listings, an admin approves them, and anyone can report a listing, chat or review.
 
-<br>
+Sign-in is with Google only.
 
-![Web](https://img.shields.io/badge/platform-web-2f8f55?style=flat-square)
-![JavaScript](https://img.shields.io/badge/HTML%20%7C%20CSS%20%7C%20JS-no%20build-f7df1e?style=flat-square&labelColor=24292e)
-![Supabase](https://img.shields.io/badge/backend-Supabase-3ecf8e?style=flat-square)
-![Cloudflare](https://img.shields.io/badge/worker-Cloudflare-f38020?style=flat-square)
-![GitHub Pages](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-24292e?style=flat-square)
+## Stack
 
-</div>
+- **Frontend:** React 19 with Vite, JavaScript (JSX) and plain CSS, Leaflet for maps, in `web/`
+- **Backend:** Node 20+ with Hono, Better Auth and zod, in `server/`
+- **Database:** PostgreSQL 19, migrations as numbered `.sql` files in `server/sql/`
+- **Services:** Cloudinary (photos), Groq (part of Namo), OpenStreetMap (maps, nearby places) and FOSSGIS (walking routes)
 
-<br>
+## Run it
 
-<p align="center">
-  <a href="docs/screenshots/rooms.png"><img src="docs/screenshots/rooms.png" width="32%" alt="Rooms"></a>
-  <a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="32%" alt="Discover"></a>
-  <a href="docs/screenshots/messages.png"><img src="docs/screenshots/messages.png" width="32%" alt="Messages"></a>
-</p>
+Needs Node 20 or newer, and PostgreSQL for the API. The database setup and the keys `server/.env` takes are in [specs.md](docs/specs.md#local-setup).
 
-<br>
-
-<h2 align="center">Why DormNamo</h2>
-
-<p align="center">
-Compare boarding houses and dorms by price, distance, and what reviewers say,<br>
-without visiting every one. Where rent or amenities are not published, we say so instead of guessing.
-</p>
-
-<br>
-
-<table align="center">
-  <tr>
-    <td align="center" width="33%"><h3>1. Tell us what you need</h3>Budget, walk to campus, water, electricity, Wi-Fi, curfew.</td>
-    <td align="center" width="33%"><h3>2. Swipe</h3>Up to like, down to pass. The match score learns your taste.</td>
-    <td align="center" width="33%"><h3>3. Message the owner</h3>Ask, make an offer, agree on a deal, join the tenant group.</td>
-  </tr>
-</table>
-
-<br>
-
-<h2 align="center">Features</h2>
-
-<table align="center">
-  <tr>
-    <td valign="top" width="33%">
-      <h3 align="center">For students</h3>
-      <ul>
-        <li>Search, filters, and compare</li>
-        <li>Match % with a plain reason</li>
-        <li>Photos, amenities, tenant ratings</li>
-        <li>Map, nearby stores, walking routes</li>
-        <li>Saved rooms from likes and hearts</li>
-      </ul>
-    </td>
-    <td valign="top" width="33%">
-      <h3 align="center">Namo, your assistant</h3>
-      <ul>
-        <li>Ask about any listing</li>
-        <li>Compare two places</li>
-        <li>Explains why a room is your best fit</li>
-        <li>Searches for more places when nothing fits</li>
-        <li>Never makes up prices or facts</li>
-      </ul>
-    </td>
-    <td valign="top" width="33%">
-      <h3 align="center">For landowners</h3>
-      <ul>
-        <li>List places with photos and house rules</li>
-        <li>Basic (2 places) and Owner Pro (5)</li>
-        <li>Boosts for featured spots</li>
-        <li>Chats, offers, deal status</li>
-        <li>Tenant group chat</li>
-      </ul>
-    </td>
-  </tr>
-</table>
-
-<br>
-
-<h2 align="center">More screens</h2>
-
-<p align="center">
-  <a href="docs/screenshots/my-listings.png"><img src="docs/screenshots/my-listings.png" width="32%" alt="My listings"></a>
-  <a href="docs/screenshots/people.png"><img src="docs/screenshots/people.png" width="32%" alt="People"></a>
-  <a href="docs/screenshots/about.png"><img src="docs/screenshots/about.png" width="32%" alt="About"></a>
-</p>
-
-<br>
-
-<h2 align="center">Get started</h2>
-
-<p align="center">
-<b>Just use it:</b> open the <a href="https://dormnamoph.github.io/DormNamo/">live site</a>. No install, no build.
-</p>
-
-<details>
-<summary><b>Run it locally</b></summary>
-
-<br>
-
-Clone the repo and open `index.html`, or serve the folder with any static server. Without Supabase settings the site falls back to browser storage.
-
-Copy `.env.example` to `.env` for keys, then:
-
-```
+```bash
+# terminal 1: the API on http://localhost:8787
+cd server
 npm install
-npm test
-npm run config
+npm run dev
+
+# terminal 2: the page on http://localhost:5173 (open this one)
+cd web
+npm install
+npm run dev
 ```
 
-Other scripts: `npm run nearby`, `npm run geocode`, `npm run worker:deploy`, `npm run db:test`.
+The page works without the API: it falls back to the listings in `web/src/data/houses.js`.
 
-</details>
+In `web/`, `npm run lint` checks the code and `npm run build` writes the production files to `web/dist`. In `server/`, `npm run fetch-places` refreshes the nearby places (monthly) and `npm run sweep-photos` lists photo files nothing uses (`-- --delete` removes them).
 
-<details>
-<summary><b>Backend and Worker</b></summary>
+## Docs
 
-<br>
-
-`supabase/` holds the migrations, `setup.sql`, and tests. Run `npm run db:bundle` and paste `setup.sql` into the Supabase SQL editor. Plans and boosts are set only by the team through `admin.sql`.
-
-The Worker in `worker/` keeps the Gemini key out of the browser. Namo decides every fact itself; Gemini only rewords, and a fact check drops any reply that adds something.
-
-</details>
-
-<details>
-<summary><b>Pinning dorms</b></summary>
-
-<br>
-
-Each dorm needs its map location pinned once with the tool at `/pin/`. Download `pins.js`, replace `shared/js/data/pins.js`, run `npm run nearby`, then push. Use your own sources (a visit, the owner, satellite imagery), not coordinates copied from Google Maps.
-
-</details>
-
-<details>
-<summary><b>Project structure</b></summary>
-
-<br>
-
-`index.html` Rooms, `discover/`, `my-listings/`, `people/`, `messages/`, `about/`, `pin/`, `shared/` common code, `supabase/`, `worker/`, `tools/`, `tests/`, `img/`.
-
-</details>
-
-<br>
-
-<div align="center">
-
-<h2>Built with</h2>
-
-HTML, CSS, JavaScript, Supabase, Cloudflare Workers, Google Gemini, Leaflet, OpenStreetMap, Overpass, Nominatim, OSRM
-
-<sub>Area photos from Wikimedia Commons under CC BY-SA 4.0. Dorm photos are used with the uploader's permission.</sub>
-
-<br>
-<br>
-
-**DormNamo** · CCC100, Team Gwapo
-
-<sub>All rights reserved unless a license file says otherwise.</sub>
-
-</div>
+- [Specification](docs/specs.md): what the site does, the architecture, data model and milestones
+- [API](docs/api.md): what each route promises
+- [Schema](docs/schema.md): the tables
+- [Considerations](docs/considerations.md): what the site may learn about students, and from where
+- [Backend explained](docs/architecture.md): servers, HTTP, Hono, PostgreSQL and migrations, for beginners
+- [Frontend explained](docs/frontend-explained.md): React, Vite, components, state and hooks, for beginners
+- [Build process](docs/build-process.md)

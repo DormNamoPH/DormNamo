@@ -1,0 +1,263 @@
+/* RoomCard.css - one room card: area photo with credit, heart, name, rating, facts, price. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--fill);
+  border-radius: var(--r-card);
+}
+.ph {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--tint);
+}
+.ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ph-label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px 9px;
+  font-size: var(--fs-11);
+  line-height: 1.35;
+  letter-spacing: var(--track-small);
+  color: var(--on);
+  background: var(--photo-label);
+  border-radius: var(--r-pill);
+}
+.ph-label a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 2px;
+}
+.ph-label a:hover {
+  text-decoration-color: currentColor;
+}
+.ph-label a:focus-visible {
+  outline-color: var(--gold);
+}
+.heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.heart::after {
+  content: "";
+  position: absolute;
+  inset: -2px; /* a 44px hit area around the 40px circle */
+}
+.heart .ic {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.15s;
+}
+.heart:hover {
+  color: var(--heart);
+}
+.heart:active .ic {
+  transform: scale(0.88);
+}
+.heart[aria-pressed="true"] {
+  color: var(--heart);
+  background: var(--heart-bg);
+}
+.heart[aria-pressed="true"] .ic {
+  fill: currentColor;
+}
+
+.cb {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 18px 16px;
+}
+.c-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card h3 {
+  min-width: 0;
+  font-size: var(--fs-19);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.rate {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.rate .star {
+  width: 15px;
+  height: 15px;
+  fill: var(--gold);
+  color: var(--star);
+  stroke-width: 1.6;
+}
+.rate .rc {
+  font-weight: var(--fw-body);
+  color: var(--mute);
+}
+.c-meta {
+  margin-top: 4px;
+  font-size: var(--fs-14);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+/* the taste neuron's reason, in "For you" order: a heart, because it is about the student */
+.c-why {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+}
+.c-why .ic {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--heart);
+}
+.c-dist {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: var(--fs-14);
+  letter-spacing: var(--track-small);
+  font-variant-numeric: tabular-nums;
+}
+.c-dist .ic {
+  width: 15px;
+  height: 15px;
+  color: var(--brand);
+}
+.price {
+  margin: 10px 0 14px;
+  font-size: var(--fs-19);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.price small {
+  margin-left: 2px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-body);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+.price.np {
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+.c-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.c-phone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  font-size: var(--fs-13);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+.c-phone .ic {
+  width: 14px;
+  height: 14px;
+}
+.btn-blue {
+  padding: 0 20px;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semi);
+  background: var(--brand);
+  color: var(--on);
+}
+.btn-blue:hover {
+  background: var(--ink);
+}
+sup {
+  font-size: 0.7em;
+  line-height: 0;
+  color: var(--mute);
+}
+
+/* Phone: the same card, packed tighter. A 16:10 photo pushed every card to about
+   450px, so a screen held one and a half of them and comparing two meant scrolling.
+   A shorter photo and tighter padding fit three to a screen without losing a word. */
+@media (max-width: 734px) {
+  .heart {
+    width: 44px;
+    height: 44px;
+  }
+  .ph {
+    aspect-ratio: auto;
+    height: 150px;
+  }
+  .cb {
+    padding: 14px 16px;
+  }
+  .card h3 {
+    font-size: var(--fs-17);
+  }
+  .c-dist {
+    margin-top: 6px;
+  }
+  .price {
+    margin: 8px 0 10px;
+  }
+  .c-foot {
+    padding-top: 12px;
+  }
+  /* the credit must stay readable: it shrinks with the photo, it does not go */
+  .ph-label {
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    padding: 5px 10px;
+  }
+  /* an attribution link is not a main action, so it is not 44px; 24px is the smallest
+     a finger can hit at all, and the licence needs the link to stay a link */
+  .ph-label a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+}

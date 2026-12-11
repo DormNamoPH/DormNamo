@@ -1,0 +1,121 @@
+.map {
+  display: grid;
+  gap: 10px;
+}
+
+.map-box {
+  /* Leaflet stacks its panes up to z-index 1000; isolation keeps all of that inside this box,
+     so the map never draws over the sticky header or an open menu */
+  isolation: isolate;
+  width: 100%;
+  height: 280px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--fill);
+  font: inherit; /* Leaflet sets Helvetica on its box */
+}
+.map-box:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* placing a pin: a crosshair, and a mark at the centre for "Pin the centre" */
+.map-box-pick {
+  height: 320px;
+  cursor: crosshair;
+}
+.map-box-pick::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* the pin: a blue drop with a white dot, its point on the spot */
+.map-pin span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--brand);
+  border: 2px solid var(--bg);
+  box-shadow: 0 2px 6px rgba(10, 47, 115, 0.35);
+  transform: translateY(2px) rotate(-45deg);
+}
+.map-pin span::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.map-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-15);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* a nearby place: a dot in its category's colour (--c), ringed in white so it reads on any
+   street or building. The chosen one grows and gets a halo in its own colour. */
+.map-dot {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.map-dot span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 3px rgba(10, 47, 115, 0.35);
+  transition: transform 0.15s ease;
+}
+/* whole pixels, so the icon stays sharp and centred */
+.map-dot svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map-dot:hover span {
+  transform: scale(1.25);
+}
+.map-dot.is-chosen svg {
+  width: 16px;
+  height: 16px;
+}
+.map-dot.is-chosen span {
+  border-width: 3px;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent),
+    0 2px 6px rgba(10, 47, 115, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-dot span {
+    transition: none;
+  }
+}

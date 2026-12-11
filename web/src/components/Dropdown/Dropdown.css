@@ -1,0 +1,135 @@
+/* Dropdown.css - the custom dropdown: a button showing the value and a white rounded list with a
+   blue check on the chosen row. The hit area is the whole field (.field in the hero, .dd in Rooms). */
+
+.sel {
+  position: relative;
+  display: block;
+}
+
+.sel .ic {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--mute);
+  pointer-events: none;
+}
+
+.dd-btn {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 24px 0 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-17);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.dd-btn:focus-visible {
+  outline: none; /* the whole field shows focus instead */
+}
+.sel .ic {
+  transition: transform 0.16s;
+}
+.field.is-open .sel .ic {
+  transform: rotate(180deg);
+}
+.field {
+  position: relative;
+}
+.field.is-open {
+  background: var(--tint);
+  z-index: 20;
+}
+.dd-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: max(220px, 100%);
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg);
+  border-radius: var(--r-box);
+  box-shadow: var(--shadow-menu), 0 0 0 1px rgba(10, 47, 115, 0.06);
+  cursor: default;
+  animation: dd-in 0.16s ease-out;
+}
+.dd-list:focus {
+  outline: none; /* the active row is the focus indicator */
+}
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+.dd-opt {
+  position: relative;
+  padding: 11px 16px 11px 38px;
+  border-radius: var(--r-card);
+  font-size: var(--fs-17);
+  font-weight: var(--fw-semi);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dd-opt.is-active {
+  background: var(--tint);
+}
+.dd-opt[aria-selected="true"] {
+  background: var(--track);
+}
+.dd-opt.is-active[aria-selected="true"] {
+  background: var(--tint);
+}
+/* the check: a rotated L drawn with borders, so it needs no font glyph */
+.dd-opt[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 6px;
+  height: 11px;
+  margin-top: -7px;
+  border: solid var(--brand);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.dd .dd-btn:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 0;
+}
+.dd.is-open {
+  z-index: 20;
+}
+.dd.is-open .sel .ic {
+  transform: rotate(180deg);
+}
+
+/* Phone: the sort menu is only as tall as its text, about 24px, which is below what a
+   thumb hits reliably (Fitts). Only the sort one: the filter panel's Near menu puts its
+   label above the field, and making every .dd a flex row would sit the two side by side. */
+@media (max-width: 734px) {
+  .dd.sort {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .dd.sort .dd-btn {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

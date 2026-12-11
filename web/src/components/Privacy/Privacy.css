@@ -1,0 +1,54 @@
+/* Privacy.css - the privacy notice: one readable column, nothing else on the page.
+   Classes start .privacy: .pv is taken by the photo viewer. */
+
+.privacy {
+  max-width: calc(68ch + 2 * var(--gutter));
+  padding-top: 28px;
+  padding-bottom: 64px;
+}
+.privacy-back {
+  margin: 0 0 18px;
+  font-size: var(--fs-14);
+}
+.privacy-back a {
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+}
+.privacy h1 {
+  margin: 0;
+  font-size: var(--fs-40);
+}
+.privacy h1:focus {
+  outline: none; /* focused by the page on arrival, for screen readers; not a control */
+}
+.privacy-lead {
+  margin: 8px 0 0;
+  font-size: var(--fs-17);
+  color: var(--mute);
+}
+.privacy h2 {
+  margin: 32px 0 8px;
+  font-size: var(--fs-21);
+}
+.privacy p,
+.privacy li {
+  font-size: var(--fs-17);
+  line-height: 1.55;
+}
+.privacy p {
+  margin: 8px 0 0;
+}
+.privacy ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.privacy b {
+  color: var(--ink);
+}
+.privacy-contact {
+  padding: 12px 14px;
+  border-radius: var(--r-card);
+  background: var(--fill);
+}

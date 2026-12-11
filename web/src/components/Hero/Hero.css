@@ -1,0 +1,180 @@
+/* Hero.css - headline, subhead and the search bar (a white pill that stacks on phones). */
+
+/* the original's pale blue-to-white wash, with its warm glow toned right down */
+.hero {
+  padding: 36px 0 0; /* no bottom: the strip's hairline ends the hero, and Rooms pads its own top */
+  text-align: center;
+  background:
+    radial-gradient(circle at 86% 50%, var(--hero-glow), transparent 28%),
+    linear-gradient(180deg, var(--hero-top) 0%, var(--bg) 100%);
+}
+
+.hero h1 {
+  max-width: 14ch;
+  margin: 0 auto;
+  font-size: var(--fs-64);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+/* thick rounded gold underline that sweeps in under the second "home" */
+.scribble {
+  position: relative;
+  padding: 0 4px;
+}
+.scribble::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0.02em;
+  height: 0.085em;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  transform-origin: left center;
+  animation: sweep 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  pointer-events: none;
+}
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.lead {
+  max-width: 30em;
+  margin: 16px auto 0;
+  font-size: var(--fs-19);
+  line-height: 1.47;
+  color: var(--mute);
+}
+
+/* ---------- search bar: a quiet white pill under the subhead ----------
+   A hairline and the faintest lift instead of a floating shadow; thin dividers between the
+   fields; light labels; a round gold button that is only the search icon. */
+.search {
+  display: flex;
+  align-items: center;
+  max-width: 760px;
+  margin: 36px auto 0;
+  padding: 6px;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 2px rgba(10, 47, 115, 0.04);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  padding: 8px 22px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.field:hover {
+  background: var(--fill);
+}
+/* each field shows its own focus ring; the bar as a whole never glows */
+.field:focus-within {
+  background: var(--fill);
+  outline: 3px solid var(--brand);
+  outline-offset: -3px;
+}
+.sep {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+  transition: opacity 0.15s;
+}
+/* hide the dividers next to a tinted field, so the tint reads as one segment */
+.sep:has(+ .field:hover),
+.field:hover + .sep,
+.sep:has(+ .field:focus-within),
+.field:focus-within + .sep {
+  opacity: 0;
+}
+.pl {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--track-small);
+  color: var(--mute);
+}
+.search .dd-btn {
+  font-size: var(--fs-15);
+}
+.search .sel .ic {
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  opacity: 0.6;
+}
+/* a gap between the last field and Search, so a tinted or focused field never runs into it */
+.search-go {
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  margin-left: 6px;
+  padding: 0;
+}
+.search-go .ic {
+  width: 20px;
+  height: 20px;
+}
+.search-go-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .hero h1 {
+    font-size: var(--fs-48);
+  }
+}
+@media (max-width: 734px) {
+  .hero {
+    padding-top: 40px;
+  }
+  .hero h1 {
+    font-size: var(--fs-40);
+  }
+  /* the search card is what the hero is for, so the words above it stay short
+     and it starts higher up the screen, nearer the thumb (Fitts) */
+  .lead {
+    max-width: 30ch;
+    margin-inline: auto;
+    font-size: var(--fs-17);
+  }
+  /* search stacks into a card with a full-width gold button */
+  .search {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 28px;
+    padding: 6px;
+    border-radius: var(--r-bar-sm);
+  }
+  .sep {
+    display: none;
+  }
+  .field {
+    padding: 10px 18px;
+    border-radius: var(--r-card);
+  }
+  .search-go {
+    width: auto;
+    min-height: 50px;
+    margin: 4px 0 0;
+  }
+  .search-go-text {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}

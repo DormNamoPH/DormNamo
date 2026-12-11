@@ -1,0 +1,90 @@
+/* Skeleton.css - grey shapes while the server answers. A soft light sweeps across them; under
+   reduced motion they stand still. Colours are the site's own pale blues, not grey. */
+.sk {
+  display: grid;
+  gap: 14px;
+  padding: 4px 0;
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sk-col {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+
+.sk-bone {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--track) 0%, var(--tint) 40%, var(--track) 80%) 0 0 / 300% 100%;
+  animation: sk-sweep 1.4s ease-in-out infinite;
+}
+@keyframes sk-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.sk-thin {
+  height: 10px;
+}
+.sk-title {
+  height: 16px;
+}
+.sk-dot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.sk-small {
+  width: 28px;
+  height: 28px;
+}
+
+/* the chat list: rows as tall as a real chat row */
+.sk-threads {
+  gap: 0;
+}
+.sk-threads .sk-row {
+  padding: 12px 14px;
+}
+
+/* bubbles: theirs left, mine right */
+.sk-chat {
+  padding: 8px 0;
+}
+.sk-bubble {
+  height: 38px;
+  max-width: 70%;
+  border-radius: 18px;
+}
+.sk-bubble.is-mine {
+  margin-left: auto;
+}
+
+/* cards: the shape of a Review or My listings entry */
+.sk-cards {
+  gap: 12px;
+}
+.sk-card {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-bone {
+    animation: none;
+    background: var(--track);
+  }
+}

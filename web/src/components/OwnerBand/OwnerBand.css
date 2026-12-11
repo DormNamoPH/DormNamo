@@ -1,0 +1,45 @@
+/* OwnerBand.css - the landowner band: the one dark section. */
+
+.owners {
+  padding: calc(var(--section-y) + 16px) 0;
+  text-align: center;
+  background: var(--ink);
+  color: var(--on);
+}
+.owners h2 {
+  font-size: var(--fs-48);
+}
+.owners p {
+  max-width: 30em;
+  margin: 12px auto 0;
+  font-size: var(--fs-21);
+  letter-spacing: 0.011em;
+  color: var(--on-ink-mute);
+}
+.owners-go {
+  min-height: 50px;
+  margin-top: 26px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--goldink);
+  font-size: var(--fs-17);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.owners-go:hover {
+  background: var(--gold-hover);
+}
+.owners :focus-visible {
+  outline-color: var(--gold);
+}
+@media (max-width: 734px) {
+  .owners h2 {
+    font-size: var(--fs-32);
+  }
+  .owners p {
+    font-size: var(--fs-19);
+  }
+}

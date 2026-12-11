@@ -1,0 +1,139 @@
+/* AuthDialog.css - sign in and create account, both through Google. Reuses .dlg-x and the dlg-in
+   entrance from styles/dialog.css. The Google button is the one main control; the rest are links. */
+
+.auth {
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.auth[open] {
+  animation: dlg-in 0.2s ease-out;
+}
+.auth::backdrop {
+  background: var(--scrim);
+}
+.auth .dlg-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.auth-body {
+  display: grid;
+  gap: 16px;
+  padding: 32px 28px 28px;
+}
+
+.auth-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--track);
+  color: var(--brand);
+}
+.auth-mark .ic {
+  width: 22px;
+  height: 22px;
+}
+.auth h2 {
+  margin: 2px 0 -8px;
+  font-size: var(--fs-28);
+}
+.auth-lead {
+  margin: 0;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+
+.auth-error {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: #b42318;
+}
+.auth-error:empty {
+  display: none;
+}
+
+.auth-switch {
+  margin: -8px 0 -12px;
+  text-align: center;
+  font-size: var(--fs-15);
+  color: var(--mute);
+}
+.auth-terms {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-14);
+  color: var(--mute);
+}
+.auth-terms a {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* a comfortable tap on phones, even for a text link */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-weight: var(--fw-semi);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth-guest {
+  justify-self: center;
+  min-height: 44px;
+  font-size: var(--fs-14);
+}
+
+@media (max-width: 420px) {
+  .auth-body {
+    padding: 28px 20px 20px;
+  }
+}
+
+/* Continue with Google: white and outlined, as Google's branding asks */
+.auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: #1f1f1f;
+  font-size: var(--fs-17);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.auth-google:hover {
+  background: var(--fill);
+  border-color: var(--mute);
+}
+.auth-google:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.auth-google:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.auth-g {
+  width: 20px;
+  height: 20px;
+}
+

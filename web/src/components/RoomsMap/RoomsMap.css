@@ -1,0 +1,76 @@
+/* The home page's map of results. The box itself is .map-box (PinMap.css): border, radius and
+   the isolation that keeps Leaflet's layers under the sticky header. */
+.rm-box {
+  height: 560px;
+}
+@media (max-width: 734px) {
+  .rm-box {
+    height: 70svh;
+    min-height: 360px;
+  }
+}
+
+/* a pin: the rent on a white pill, its point on the spot */
+.rm-chip {
+  width: auto !important; /* Leaflet sets a size; the text decides it here */
+  height: auto !important;
+}
+.rm-chip span {
+  display: block;
+  transform: translate(-50%, -100%);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgba(10, 47, 115, 0.22);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rm-chip:hover span,
+.rm-chip:focus-visible span {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on);
+}
+.rm-chip:focus-visible {
+  outline: none; /* the pill turns blue instead */
+}
+
+/* a school: a gold ring, the colour the site keeps for what matters most */
+.rm-school span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--gold);
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* the card that opens on a pin */
+.rm-card {
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  font: inherit;
+  color: var(--ink);
+}
+.rm-card b {
+  font-size: var(--fs-15);
+}
+.rm-card span {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+}
+.rm-card small {
+  font-size: var(--fs-12);
+  color: var(--mute);
+}
+.rm-card a {
+  margin-top: 6px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  color: var(--brand);
+}
